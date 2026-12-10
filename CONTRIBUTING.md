@@ -6,9 +6,9 @@ Every PR is checked strictly for **license safety** and **mathematical accuracy*
 
 - **Approved licenses:** `CC-BY-4.0`, `CC-BY-3.0`, `CC-BY-SA-4.0`, `CC-BY-SA-3.0`, `CC-BY-NC-4.0`, `CC-BY-NC-3.0`, `CC-BY-NC-SA-4.0`, `CC-BY-NC-SA-3.0`, `CC0-1.0`, `Public-Domain`.
 - **Compatibility:** You cannot remove `-NC` from a NonCommercial source, and ShareAlike (`-SA`) derivatives must keep the exact same license.
-- **No source PDFs:** Only `<topic>/note/build/*.pdf` may exist in the repo.
+- **No source PDFs:** Only `notes/<topic>/note/build/*.pdf` may exist in the repo.
 
-Add `<topic>/SOURCE.toml` to every book folder:
+Add `notes/<topic>/SOURCE.toml` to every book folder:
 
 ```toml
 kind = "condensed-textbook"

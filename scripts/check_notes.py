@@ -55,9 +55,12 @@ OVERFULL_HBOX_RE = re.compile(r"Overfull \\hbox")
 
 
 def discover_books(repo_root: Path) -> list[Path]:
-    """Return sorted top-level book/note directories containing note/main.tex."""
+    """Return sorted book directories under notes/ containing note/main.tex."""
+    notes_root = repo_root / "notes"
+    if not notes_root.is_dir():
+        return []
     books: list[Path] = []
-    for entry in sorted(repo_root.iterdir()):
+    for entry in sorted(notes_root.iterdir()):
         if not entry.is_dir():
             continue
         if entry.name.startswith(".") or entry.name.startswith("_"):
@@ -270,7 +273,14 @@ def check_latex_build(book_dir: Path, *, strict_overfull: bool = True) -> list[s
 
 def _resolve_targets(repo_root: Path, book_args: list[str] | None) -> list[Path]:
     """Return deduplicated book directories to validate."""
-    raw_dirs = [repo_root / raw for raw in book_args] if book_args else discover_books(repo_root)
+    if book_args:
+        raw_dirs: list[Path] = []
+        for raw in book_args:
+            direct = repo_root / raw
+            nested = repo_root / "notes" / raw
+            raw_dirs.append(nested if not direct.exists() and nested.is_dir() else direct)
+    else:
+        raw_dirs = discover_books(repo_root)
     targets: list[Path] = []
     seen: set[Path] = set()
     for path in raw_dirs:

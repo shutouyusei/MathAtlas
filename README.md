@@ -17,7 +17,7 @@ MathAtlas distills them into plain-English motivation, exact definitions, full t
 
 ## Notes
 
-- [Analysis](analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, initialized)
+- [Analysis](notes/analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, initialized)
 
 ## AI Skills & Tools
 
@@ -28,7 +28,7 @@ MathAtlas distills them into plain-English motivation, exact definitions, full t
 ## Contributing
 
 1. Open a **New Book Proposal** issue to verify the source license before starting.
-2. Add `<topic>/SOURCE.toml` and `<topic>/note/` (2-column LaTeX using `tex/macros.sty`).
+2. Add `notes/<topic>/SOURCE.toml` and `notes/<topic>/note/` (2-column LaTeX using `tex/macros.sty`).
 3. Run `python3 scripts/check_notes.py` and open a small PR (one chapter per PR).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full rules and PR checklist.

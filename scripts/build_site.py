@@ -84,6 +84,7 @@ a:hover { text-decoration: underline; }
 @dataclass(frozen=True)
 class BookMetadata:
     slug: str
+    rel_path: str
     title: str
     kind: str
     output_license: str
@@ -108,7 +109,7 @@ def _get_pdf_pages(pdf_path: Path) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def _load_book_metadata(book_dir: Path, pdf_path: Path) -> BookMetadata:
+def _load_book_metadata(repo_root: Path, book_dir: Path, pdf_path: Path) -> BookMetadata:
     source_toml = book_dir / "SOURCE.toml"
     data = tomllib.loads(source_toml.read_text(encoding="utf-8")) if source_toml.is_file() else {}
     kind = str(data.get("kind", "condensed-textbook"))
@@ -121,9 +122,11 @@ def _load_book_metadata(book_dir: Path, pdf_path: Path) -> BookMetadata:
     refs = data.get("references") if isinstance(data.get("references"), list) else []
     year_raw = src.get("year")
     year = year_raw if isinstance(year_raw, int) and not isinstance(year_raw, bool) else None
+    rel_path = book_dir.resolve().relative_to(repo_root.resolve()).as_posix()
 
     return BookMetadata(
         slug=book_dir.name,
+        rel_path=rel_path,
         title=str(data.get("title") or book_dir.name.replace("-", " ").title()),
         kind=kind,
         output_license=str(data.get("output_license") or "Open License"),
@@ -169,10 +172,11 @@ def _render_book_reader(book: BookMetadata, repo_url: str) -> str:
     pages_badge = (
         f'<span class="badge badge-neutral">{book.pages} pp.</span>' if book.pages else ""
     )
-    source_tex_url = f"{repo_url.rstrip('/')}/tree/main/{html.escape(book.slug)}/note"
+    rel_esc = html.escape(book.rel_path)
+    source_tex_url = f"{repo_url.rstrip('/')}/tree/main/{rel_esc}/note"
     ai_prompt = (
         f"I am reading '{book.title}' from MathAtlas. Using the exact notation from "
-        f"{book.slug}/note/section/, explain [Theorem/Definition] intuitively with a "
+        f"{book.rel_path}/note/section/, explain [Theorem/Definition] intuitively with a "
         "concrete example, and show what breaks if one hypothesis is dropped:\n\n[Paste text here]"
     )
     ai_prompt_js = json.dumps(ai_prompt)
@@ -283,7 +287,8 @@ def _render_index(books: list[BookMetadata], repo_url: str, *, has_hero: bool) -
         )
         summary_esc = html.escape(book.summary_changes)
         summary_p = f'<p class="card-summary">{summary_esc}</p>' if summary_esc else ""
-        source_tex_url = f"{repo_url.rstrip('/')}/tree/main/{slug_esc}/note"
+        rel_esc = html.escape(book.rel_path)
+        source_tex_url = f"{repo_url.rstrip('/')}/tree/main/{rel_esc}/note"
 
         cards.append(
             f"""<article class="card">
@@ -405,7 +410,7 @@ def build_site(repo_root: Path, out_dir: Path, *, repo_url: str = DEFAULT_REPO_U
                 "Run python3 scripts/check_notes.py first."
             )
 
-        meta = _load_book_metadata(book_dir, pdf_src)
+        meta = _load_book_metadata(repo_root, book_dir, pdf_src)
         books.append(meta)
 
         book_out = out_dir / "books" / meta.slug
