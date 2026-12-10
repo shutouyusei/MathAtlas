@@ -1,0 +1,77 @@
+\section*{Motivation}
+
+Most quantities we care about cannot be computed exactly in finitely many
+steps. We can only compute approximations $x_1, x_2, x_3, \dots$ that get
+better and better. A \emph{limit} is the exact value that such a sequence of
+approximations approaches: we write $x_n \to x$ if the error $|x_n - x|$
+becomes as small as we like once $n$ is large enough.
+
+Many basic quantities are defined in this way.
+\begin{itemize}
+  \item \emph{Velocity}: average speed over a time interval is distance
+        divided by time. 
+  \item \emph{Area}: the area of finitely many rectangles is easy to compute.
+  \item \emph{Numbers}: no finite decimal equals $\sqrt{2}$. It is the limit
+        of the approximations $1,\ 1.4,\ 1.41,\ 1.414,\ \dots$.
+\end{itemize}
+Computers work the same way: an algorithm produces approximations and stops
+after finitely many steps. Training a model by gradient descent, estimating
+an expectation by averaging samples, and simulating motion in small time
+steps are all processes of this kind. Their output is useful only if the
+approximations converge, and converge to the right answer.
+
+Analysis is the study of limits. Calculus teaches how to compute with
+limits: derivatives, integrals, and sums of series. Analysis asks when these
+limits exist and which manipulations of them are valid. 
+We need answers to three questions.
+\begin{itemize}
+  \item \emph{Existence}: does the sequence of approximations converge to
+        anything?
+  \item \emph{Meaning of ``close''}: in what sense is an approximation near
+        the true object? For functions there are many different senses, and
+        they do not agree.
+  \item \emph{Exchange of limits}: if $f_k \to f$, is it true that
+        \[
+          \lim_{k \to \infty} \int f_k = \int f \, ?
+        \]
+        The same question arises for derivatives and for sums. The answer is
+        not always yes.
+\end{itemize}
+
+The tools of calculus do not answer these questions well. The Riemann
+integral, in particular, behaves badly under limits: a limit of Riemann
+integrable functions need not be Riemann integrable. For example, list the
+rational numbers in $[0,1]$ as $r_1, r_2, r_3, \dots$ and define
+\[
+  f_k(x) =
+  \begin{cases}
+    1 & \text{if } x \in \{r_1, \dots, r_k\}, \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+Each $f_k$ is $0$ except at $k$ points, so it is Riemann integrable and
+$\int_0^1 f_k = 0$. As $k \to \infty$, every rational number is eventually
+included, so $f_k$ converges at every point to
+\[
+  f(x) =
+  \begin{cases}
+    1 & \text{if } x \text{ is rational}, \\
+    0 & \text{if } x \text{ is irrational.}
+  \end{cases}
+\]
+This limit $f$ is not Riemann integrable. Every subinterval of $[0,1]$
+contains both rational and irrational numbers, so on every subinterval the
+largest value of $f$ is $1$ and the smallest is $0$. Hence every upper
+Riemann sum equals $1$ and every lower Riemann sum equals $0$, and they never
+come together. The answer we expect, $\int_0^1 f = \lim_{k \to \infty}
+\int_0^1 f_k = 0$, cannot even be stated with the Riemann integral.
+
+Analysis replaces the Riemann integral with measure and the Lebesgue integral, for which the exchange of limit and
+integral holds under simple conditions. It also organizes functions into
+spaces with a notion of length and with completeness, so that limits of
+approximations are guaranteed to exist.
+
+These ideas are the foundation of several other subjects. Probability
+theory is built on measure and integration: an expectation is an integral.
+Optimization and machine learning search for a function in a space of
+functions, and their convergence arguments use norms and completeness.
