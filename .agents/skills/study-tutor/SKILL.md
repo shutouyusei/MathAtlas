@@ -12,7 +12,7 @@ Zoom in on demand when a reader finishes scanning the compact 2-column map and w
 ## Steps
 
 1. **Load the exact MathAtlas context.**
-   - Read the referenced `<topic>/note/section/*.tex` chapter and `tex/macros.sty` so your explanation uses the **exact same symbols and conventions** as the note.
+   - Read the referenced `notes/<topic>/note/section/*.tex` chapter and `tex/macros.sty` so your explanation uses the **exact same symbols and conventions** as the note.
 
 2. **Explain in three concise layers.**
    - **Intuition:** 2–3 plain-English sentences describing what the result means geometrically or operationally.
