@@ -1,0 +1,35 @@
+name: PR Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pr-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install TeX Live and poppler-utils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            texlive-science \
+            latexmk \
+            poppler-utils
+      - name: Validate SOURCE.toml, hygiene, and LaTeX builds
+        run: python3 scripts/check_notes.py
+      - name: Upload built PDFs for reviewer inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: built-pdfs
+          path: "**/note/build/*.pdf"
+          if-no-files-found: ignore

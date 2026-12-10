@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# LaTeX build files (only the PDF in build/ is kept)
+**/build/*
+!**/build/*.pdf
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# OS and editor
+.DS_Store
+.vscode/
+
+# Claude Code session data
+.claude/
+
+# Lean build files
+.lake/

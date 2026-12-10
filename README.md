@@ -1,0 +1,34 @@
+![MathAtlas: Future Study Method with AI](assets/study-workflow.png)
+
+# MathAtlas
+
+Compact maps of open math textbooks for applied researchers.
+
+## Idea
+
+**Read the short map first → ask AI when you get stuck.**  
+Standard textbooks are too long to scan quickly.
+MathAtlas distills them into plain-English motivation, exact definitions, full theorem hypotheses, and examples—while dropping formal proofs and exercises.
+
+## License Policy
+
+- **Allowed:** Open-licensed textbooks (`CC-BY-*`, `CC-BY-SA-*`, `CC-BY-NC-*`, `CC-BY-NC-SA-*`, `CC0-1.0`, `Public-Domain`) or original multi-source guides.
+- **Forbidden:** Condensing copyrighted, all-rights-reserved textbooks or committing source PDFs.
+
+## Notes
+
+- **Analysis** — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, coming soon via PR)
+
+## AI Skills & Tools
+
+- [AGENTS.md](AGENTS.md) — Repository rules for AI coding and study assistants.
+- `.agents/skills/` — Reusable workflows (`condense-textbook`, `audit-math-pr`, `study-tutor`).
+- `scripts/` — [check_notes.py](scripts/check_notes.py) (PR/LaTeX/license gate) and [extract_pdf.py](scripts/extract_pdf.py) (safe external PDF extraction).
+
+## Contributing
+
+1. Open a **New Book Proposal** issue to verify the source license before starting.
+2. Add `<topic>/SOURCE.toml` and `<topic>/note/` (2-column LaTeX using `tex/macros.sty`).
+3. Run `python3 scripts/check_notes.py` and open a small PR (one chapter per PR).
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full rules and PR checklist.
