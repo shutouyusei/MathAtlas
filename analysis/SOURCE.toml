@@ -2,7 +2,7 @@ kind = "condensed-textbook"
 title = "Analysis Notes: Measure, Integration & Real Analysis"
 output_license = "CC-BY-NC-4.0"
 summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
-human_verified = false
+human_verified = true
 
 [source]
 title = "Measure, Integration & Real Analysis"
