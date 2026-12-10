@@ -1,0 +1,98 @@
+\section{Differentiation}
+
+\subsection{Markov's Inequality and the Maximal Function}
+
+\subsubsection*{Motivation}
+
+In calculus, taking the derivative of $\int_{-\infty}^x f(t)\,dt$ gives back
+$f(x)$ when $f$ is continuous. What if $f \in \mathcal{L}^1(\R)$ is not
+continuous? To show that differentiation still recovers $f(x)$ almost
+everywhere, we need to bound how large the local averages of $|f|$ can get.
+The starting tool is Markov's Inequality, which is also one of the most useful
+tail bounds in probability and machine learning.
+
+\begin{theorem}[Markov's Inequality]\label{thm:ch04-markov}
+Suppose $(X, \mathcal{S}, \mu)$ is a measure space and $h \in \mathcal{L}^1(\mu)$.
+Then for every $c > 0$,
+\[
+  \mu(\{x \in X : |h(x)| \ge c\}) \le \frac{1}{c} \|h\|_1 = \frac{1}{c} \int |h|\,d\mu.
+\]
+\end{theorem}
+
+The idea is simple: if the total integral of $|h|$ is finite, $|h|$ cannot
+stay above $c$ on a large set without forcing the integral above
+$c \cdot \mu(\{|h| \ge c\})$. In Chapter~12, Markov's Inequality immediately
+gives Chebyshev's Inequality.
+
+To control local averages of $h$ over all window sizes $t > 0$ at once, we
+look at the largest centered average at each point $b \in \R$.
+
+\begin{definition}[Hardy--Littlewood maximal function]\label{def:ch04-hl-max}
+For a Lebesgue measurable function $h : \R \to \R$, its
+\emph{Hardy--Littlewood maximal function} $h^* : \R \to [0, \infty]$ is
+\[
+  h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|.
+\]
+\end{definition}
+
+Even though taking the supremum over all $t > 0$ usually makes $h^*$ too big
+to be in $\mathcal{L}^1(\R)$, $h^*$ still satisfies a Markov-style bound with
+a factor of $3$ (coming from the Vitali Covering Lemma).
+
+\begin{theorem}[Hardy--Littlewood Maximal Inequality]\label{thm:ch04-hl-ineq}
+For every $h \in \mathcal{L}^1(\R)$ and every $c > 0$,
+\[
+  \lambda(\{b \in \R : h^*(b) > c\}) \le \frac{3}{c} \|h\|_1.
+\]
+\end{theorem}
+
+\subsection{Derivatives of Integrals}
+
+\subsubsection*{Motivation}
+
+Think of $f \in \mathcal{L}^1(\R)$ as a noisy signal or density that may jump
+almost everywhere. Averaging $f$ over a small window $(b-t, b+t)$ around $b$
+smooths out spikes. By approximating $f$ in $L^1(\R)$ with continuous
+functions and controlling the error via Theorem~\ref{thm:ch04-hl-ineq}, local
+averages still recover $f(b)$ at almost every point $b$.
+
+\begin{theorem}[Lebesgue Differentiation Theorem]\label{thm:ch04-ldt}
+Let $f \in \mathcal{L}^1(\R)$.
+\begin{enumerate}
+  \item \emph{Small local error}: for almost every $b \in \R$,
+        \[
+          \lim_{t \downarrow 0} \frac{1}{2t} \int_{b-t}^{b+t} |f(x) - f(b)|\,dx = 0.
+        \]
+  \item \emph{Local averages}: for almost every $b \in \R$,
+        \[
+          f(b) = \lim_{t \downarrow 0} \frac{1}{2t} \int_{b-t}^{b+t} f(x)\,dx.
+        \]
+  \item \emph{Derivative of an integral}: if $g(x) = \int_{-\infty}^x f$, then
+        $g'(b) = f(b)$ for almost every $b \in \R$ (and at every $b$ where $f$
+        is continuous, giving the usual Fundamental Theorem of Calculus).
+\end{enumerate}
+\end{theorem}
+
+Applying Theorem~\ref{thm:ch04-ldt} to $f = \chi_E$ gives a clean picture of
+how a measurable set $E \subset \R$ looks when you zoom in on a point $b$.
+
+\begin{definition}[density of a set]\label{def:ch04-density}
+The \emph{density} of $E \subset \R$ at $b \in \R$ is
+\[
+  \lim_{t \downarrow 0} \frac{|E \cap (b-t, b+t)|}{2t},
+\]
+when this limit exists.
+\end{definition}
+
+For example, $[0,1]$ has density $1$ inside $(0,1)$, density $1/2$ at the
+endpoints $0$ and $1$, and density $0$ outside $[0,1]$.
+
+\begin{theorem}[Lebesgue Density Theorem]\label{thm:ch04-density-thm}
+For any Lebesgue measurable set $E \subset \R$, the density of $E$ is $1$ at
+almost every point in $E$, and $0$ at almost every point outside $E$.
+\end{theorem}
+
+In plain terms, when you zoom in closely enough, almost every point is either
+completely surrounded by $E$ or completely outside $E$. No measurable set
+$E \subset [0,1]$ can contain half of every interval $[0,b]$ (i.e.,
+$|E \cap [0,b]| = b/2$ for all $b \in [0,1]$ is impossible).
