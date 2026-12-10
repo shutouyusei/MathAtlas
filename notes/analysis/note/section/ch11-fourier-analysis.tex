@@ -1,0 +1,184 @@
+\section{Fourier Analysis}
+
+\subsection{Fourier Series and the Poisson Kernel}
+
+\subsubsection*{Motivation}
+
+In signal processing, vibration analysis, and control, working in frequency
+space turns derivatives and convolutions into simple multiplication. Periodic
+functions on $(-\pi, \pi]$ correspond to functions on the unit circle
+$\partial D = \{z \in \C : |z| = 1\}$ via $t \mapsto e^{it}$, where powers
+$z^n = e^{int}$ make calculations clean. In this chapter we take $\F = \C$.
+
+\begin{definition}[unit circle measure and Fourier coefficients]\label{def:ch11-fourier-coeff}
+Let $D = \{w \in \C : |w| < 1\}$ be the open unit disk and $\partial D =
+\{z \in \C : |z| = 1\}$ the unit circle, with normalized arc-length measure
+$\sigma$ ($\sigma(\partial D) = 1$):
+\[
+  \int_{\partial D} f(z)\,d\sigma(z) = \int_{-\pi}^{\pi} f(e^{it})\,\frac{dt}{2\pi}.
+\]
+For $f \in L^1(\partial D)$ and $n \in \Z$, the $n$-th \emph{Fourier coefficient}
+is
+\[
+  \hat{f}(n) = \int_{\partial D} f(z) \overline{z}^n\,d\sigma(z)
+  = \int_{-\pi}^{\pi} f(e^{it}) e^{-int}\,\frac{dt}{2\pi},
+\]
+and the \emph{Fourier series} of $f$ is $\sum_{n=-\infty}^{\infty} \hat{f}(n) z^n$.
+\end{definition}
+
+The map $f \mapsto \hat{f}(n)$ is linear with $|\hat{f}(n)| \le \|f\|_1$.
+Rapidly oscillating waves cancel out smooth or integrable functions, so high
+frequencies always shrink to $0$.
+
+\begin{theorem}[Riemann--Lebesgue Lemma on $\partial D$]\label{thm:ch11-rl-circle}
+If $f \in L^1(\partial D)$, then $\lim_{n \to \pm\infty} \hat{f}(n) = 0$.
+\end{theorem}
+
+Smoother functions have even faster-shrinking high frequencies: if $f$ has
+$k$ continuous angular derivatives $f^{[k]}$, integration by parts gives
+$(f^{[k]})^\wedge(n) = (in)^k \hat{f}(n)$, so
+\[
+  |\hat{f}(n)| \le \frac{\|f^{[k]}\|_1}{|n|^k} \qquad (n \ne 0).
+\]
+In particular, if $f$ is twice continuously differentiable ($C^2$), then
+$\sum_n |\hat{f}(n)| < \infty$ and its Fourier series converges uniformly to $f$.
+
+For general continuous or $L^1$ functions, raw Fourier series need not converge
+at every point. Multiplying the $n$-th term by $r^{|n|}$ ($0 \le r < 1$) gives
+$(P_r f)(z) = \sum_{n=-\infty}^{\infty} r^{|n|} \hat{f}(n) z^n$, which averages
+$f$ against the \emph{Poisson kernel}
+\[
+  P_r(\zeta) = \frac{1 - r^2}{|1 - r\zeta|^2} > 0, \qquad
+  \int_{\partial D} P_r(\zeta)\,d\sigma(\zeta) = 1.
+\]
+As $r \uparrow 1$, $P_r(\zeta)$ spikes sharply near $\zeta = 1$, so $P_r f \to f$
+uniformly for continuous $f$. Writing $w = rz \in D$ turns $P_r f$ into a
+harmonic function ($\Delta u = 0$) on $D$ matching $f$ on the boundary
+$\partial D$ (solving the Dirichlet problem on the disk).
+
+\subsection{Fourier Series in \texorpdfstring{$L^2(\partial D)$}{L2(dD)} and Convolution}
+
+\subsubsection*{Motivation}
+
+While pointwise convergence of Fourier series can fail, convergence in the
+$L^2$ energy norm always holds because $\{z^n\}_{n \in \Z}$ is an orthonormal
+basis of $L^2(\partial D)$. Also, Fourier coefficients turn convolution
+(sliding-window filtering) into simple multiplication.
+
+\begin{theorem}[orthonormal basis and Parseval on $\partial D$]\label{thm:ch11-l2-circle}
+$\{z^n\}_{n \in \Z}$ is an orthonormal basis of $L^2(\partial D)$. Therefore,
+for every $f \in L^2(\partial D)$:
+\begin{align*}
+  f &= \sum_{n=-\infty}^{\infty} \hat{f}(n) z^n \quad \text{in } L^2(\partial D), \\
+  \|f\|_2^2 &= \sum_{n=-\infty}^{\infty} |\hat{f}(n)|^2 \quad \text{(Parseval's identity)}.
+\end{align*}
+\end{theorem}
+
+\begin{example}[Euler's sum via Parseval]\label{ex:ch11-basel}
+Taking $f(e^{it}) = t$ on $(-\pi, \pi]$ gives $\hat{f}(0) = 0$,
+$\hat{f}(n) = (-1)^n i / n$ ($n \ne 0$), and $\|f\|_2^2 = \pi^2/3$. Parseval's
+identity immediately gives $\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}$.
+\end{example}
+
+\begin{definition}[convolution on $\partial D$]\label{def:ch11-conv-circle}
+For $f, g \in L^1(\partial D)$, their \emph{convolution} is
+\[
+  (f * g)(z) = \int_{\partial D} f(w) g(z\overline{w})\,d\sigma(w),
+\]
+defined for almost every $z \in \partial D$.
+\end{definition}
+
+Convolution is commutative, associative, and satisfies Young's bound
+$\|f * g\|_p \le \|f\|_1 \|g\|_p$ for $f \in L^1(\partial D)$ and
+$g \in L^p(\partial D)$ ($1 \le p \le \infty$). For $1 \le p < \infty$,
+$P_r f = f * P_r \to f$ in $L^p(\partial D)$, which proves that any $f \in L^1(\partial D)$
+is uniquely fixed by its Fourier coefficients ($\hat{f}(n) = 0$ for all $n
+\implies f = 0$). Best of all, convolution becomes multiplication in frequency:
+\[
+  (f * g)^\wedge(n) = \hat{f}(n)\hat{g}(n) \quad \text{for all } n \in \Z.
+\]
+
+\subsection{The Fourier Transform on \texorpdfstring{$\R$}{R}}
+
+\subsubsection*{Motivation}
+
+Non-periodic signals, PDFs, and filter impulse responses live on the whole
+line $\R$ instead of the circle $\partial D$. Replacing integer frequencies
+$n \in \Z$ by continuous frequencies $t \in \R$ gives the Fourier transform.
+
+\begin{definition}[Fourier transform on $L^1(\R)$]\label{def:ch11-ft}
+For $f \in L^1(\R)$, its \emph{Fourier transform} $\hat{f} : \R \to \C$ is
+\[
+  \hat{f}(t) = \int_{-\infty}^{\infty} f(x) e^{-2\pi i t x}\,dx \quad (t \in \R).
+\]
+\end{definition}
+
+Putting $2\pi$ in the exponent keeps the $L^2$ norm and inversion formulas
+free of extra $2\pi$ factors.
+
+\begin{theorem}[Riemann--Lebesgue Lemma on $\R$]\label{thm:ch11-rl-line}
+If $f \in L^1(\R)$, then $\hat{f}$ is uniformly continuous on $\R$, obeys
+$\|\hat{f}\|_\infty \le \|f\|_1$, and satisfies $\lim_{t \to \pm\infty} \hat{f}(t) = 0$.
+\end{theorem}
+
+\begin{proposition}[key properties of $\hat{f}$]\label{prop:ch11-ft-props}
+Let $f \in L^1(\R)$ and $b \in \R$.
+\begin{enumerate}
+  \item \emph{Shift $\leftrightarrow$ phase}: if $g(x) = f(x - b)$, then
+        $\hat{g}(t) = e^{-2\pi i b t}\hat{f}(t)$; if $g(x) = e^{2\pi i b x}f(x)$,
+        then $\hat{g}(t) = \hat{f}(t - b)$.
+  \item \emph{Scaling}: if $b \ne 0$ and $g(x) = f(bx)$, then
+        $\hat{g}(t) = \frac{1}{|b|} \hat{f}(t/b)$ (squeezing time stretches frequency).
+  \item \emph{Derivatives $\leftrightarrow$ polynomials}: if $f$ is $C^1$ with
+        $f' \in L^1(\R)$, then $(f')^\wedge(t) = 2\pi i t \hat{f}(t)$.
+        If $xf(x) \in L^1(\R)$, then $\hat{f}$ is $C^1$ and
+        $(\hat{f})'(t) = -2\pi i (xf)^\wedge(t)$.
+  \item \emph{Gaussian}: $f(x) = e^{-\pi x^2}$ satisfies $\hat{f} = f$.
+\end{enumerate}
+\end{proposition}
+
+\begin{definition}[convolution on $\R$]\label{def:ch11-conv-r}
+For measurable $f, g : \R \to \C$, their \emph{convolution} is
+\[
+  (f * g)(x) = \int_{-\infty}^{\infty} f(t) g(x - t)\,dt
+\]
+wherever the integral is defined. If $f \in L^1(\R)$ and $g \in L^p(\R)$
+($1 \le p \le \infty$), then $f * g$ exists a.e.\ and $\|f * g\|_p \le \|f\|_1 \|g\|_p$.
+\end{definition}
+
+For $f, g \in L^1(\R)$, convolution is commutative, associative, and satisfies
+the \emph{Convolution Theorem}:
+\[
+  (f * g)^\wedge(t) = \hat{f}(t)\hat{g}(t) \quad \text{for all } t \in \R.
+\]
+In control and signal processing, passing input $f$ through a linear
+time-invariant filter with impulse response $g$ gives $f * g$, which simply
+multiplies $\hat{f}$ by the frequency response $\hat{g}$.
+
+To invert $\hat{f}$ back to $f$, we damp high frequencies with the half-plane
+Poisson kernel $P_y(x) = \frac{1}{\pi}\frac{y}{x^2 + y^2}$ ($y > 0$, whose
+Fourier transform is $e^{-2\pi y |t|}$) and let $y \downarrow 0$.
+
+\begin{theorem}[Fourier Inversion Formula]\label{thm:ch11-inversion}
+If $f \in L^1(\R)$ and $\hat{f} \in L^1(\R)$, then for almost every $x \in \R$,
+\[
+  f(x) = \int_{-\infty}^{\infty} \hat{f}(t) e^{2\pi i x t}\,dt = (\hat{f})^\wedge(-x).
+\]
+Hence $\hat{f} = 0 \implies f = 0$ in $L^1(\R)$.
+\end{theorem}
+
+Finally, finite-energy signals live in $L^2(\R)$, not necessarily $L^1(\R)$.
+Because $L^1(\R) \cap L^2(\R)$ is dense in $L^2(\R)$ and the Fourier transform
+keeps $L^2$ energy unchanged, it extends uniquely to a unitary operator on
+all of $L^2(\R)$.
+
+\begin{theorem}[Plancherel's Theorem and $L^2$ extension]\label{thm:ch11-plancherel}
+If $f \in L^1(\R) \cap L^2(\R)$, then $\hat{f} \in L^2(\R)$ and $\|\hat{f}\|_2 = \|f\|_2$.
+Thus $f \mapsto \hat{f}$ extends uniquely to a unitary operator $\mathcal{F} :
+L^2(\R) \to L^2(\R)$ (preserving norms and inner products), with
+$\mathcal{F}^4 = I$ and $\operatorname{sp}(\mathcal{F}) = \{1, i, -1, -i\}$.
+\end{theorem}
+
+Note: if $f \in L^2(\R) \setminus L^1(\R)$, compute $\mathcal{F}f$ as the
+$L^2$-limit of $(f\chi_{[-n,n]})^\wedge$, not by plugging $f$ directly into
+the $L^1$ integral.
