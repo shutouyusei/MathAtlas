@@ -4,7 +4,7 @@ Always follow these repository rules when authoring, auditing, or explaining not
 
 ## 1. License & Hygiene (Hard Rule)
 - Never condense copyrighted, all-rights-reserved textbooks—only approved open licenses (`CC-BY-*`, `CC-BY-SA-*`, `CC-BY-NC-*`, `CC-BY-NC-SA-*`, `CC0-1.0`, `Public-Domain`) or `original-guide` syntheses.
-- Every `<topic>/` folder with `note/main.tex` must define `<topic>/SOURCE.toml` and preserve `-NC` / `-SA` terms.
+- Every `notes/<topic>/` folder with `note/main.tex` must define `notes/<topic>/SOURCE.toml` and preserve `-NC` / `-SA` terms.
 - Never commit source textbook PDFs or extracted text files into the repository (extract source PDFs to `/tmp/` only).
 
 ## 2. Mathematical Fidelity

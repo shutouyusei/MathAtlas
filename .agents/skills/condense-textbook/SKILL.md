@@ -21,11 +21,11 @@ Produce a plain-English, 2-column LaTeX map that preserves every mathematical hy
    ```
    Never write source PDFs or extracted `.txt` files inside the git repository.
 
-3. **Initialize `<topic>/SOURCE.toml` and notation.**
-   - Create `<topic>/SOURCE.toml` following `CONTRIBUTING.md`, keeping `human_verified = false` until the user reviews the output.
+3. **Initialize `notes/<topic>/SOURCE.toml` and notation.**
+   - Create `notes/<topic>/SOURCE.toml` following `CONTRIBUTING.md`, keeping `human_verified = false` until the user reviews the output.
    - Read `tex/macros.sty` and reuse its number sets, probability operators, and theorem environments (`theorem`, `lemma`, `proposition`, `corollary`, `definition`, `example`, `remark`).
 
-4. **Draft one chapter at a time (`<topic>/note/section/chNN-slug.tex`).**
+4. **Draft one chapter at a time (`notes/<topic>/note/section/chNN-slug.tex`).**
    - Start with 2–4 sentences of plain-English motivation.
    - Write exact definitions and theorems with **all hypotheses** and source citations (e.g., `\begin{theorem}[Name; Source Thm.~1.2]`).
    - Add `\leavevmode` if an `enumerate` or `itemize` immediately follows a theorem header.
