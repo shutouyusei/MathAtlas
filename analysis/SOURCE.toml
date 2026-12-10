@@ -1,0 +1,13 @@
+kind = "condensed-textbook"
+title = "Analysis Notes: Measure, Integration & Real Analysis"
+output_license = "CC-BY-NC-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+human_verified = true
+
+[source]
+title = "Measure, Integration & Real Analysis"
+authors = ["Sheldon Axler"]
+year = 2020
+url = "https://doi.org/10.1007/978-3-030-33143-6"
+license = "CC-BY-NC-4.0"
+license_url = "https://creativecommons.org/licenses/by-nc/4.0/"
