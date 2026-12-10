@@ -1,0 +1,126 @@
+\section{Real and Complex Measures}
+
+\subsection{Total Variation}
+
+\subsubsection*{Motivation}
+
+Measures in Chapter~2 only take nonnegative values in $[0, \infty]$. Often we
+also want set functions that can be negative or complex---for instance, the
+difference $\P - \mathbb{Q}$ between two probability distributions, or a
+weighted integral $\int_E h\,d\mu$ where $h$ changes sign. Allowing finite
+values in $\R$ or $\C$ (never $\pm\infty$) gives real and complex measures,
+plus a natural norm called total variation.
+
+\begin{definition}[real and complex measures]\label{def:ch09-real-complex}
+Let $(X, \mathcal{S})$ be a measurable space. A function $\nu : \mathcal{S} \to \F$
+is \emph{countably additive} if
+\[
+  \nu\left( \bigcup_{k=1}^{\infty} E_k \right) = \sum_{k=1}^{\infty} \nu(E_k)
+\]
+for every disjoint sequence $E_1, E_2, \dots \in \mathcal{S}$. If $\F = \R$, $\nu$
+is a \emph{real measure} (signed measure); if $\F = \C$, $\nu$ is a
+\emph{complex measure}.
+\end{definition}
+
+Because $\pm\infty$ are not allowed, we automatically get $\nu(\emptyset) = 0$
+and $\sum_{k=1}^{\infty} |\nu(E_k)| < \infty$ for every disjoint sequence.
+Also, if $\mu$ is a positive measure and $h \in \mathcal{L}^1(\mu)$, then
+\[
+  (h\,d\mu)(E) = \int_E h\,d\mu \qquad (E \in \mathcal{S})
+\]
+is a real or complex measure (written $d\nu = h\,d\mu$).
+
+\begin{definition}[total variation measure and norm]\label{def:ch09-tv}
+For a complex (or real) measure $\nu$ on $(X, \mathcal{S})$, its
+\emph{total variation measure} $|\nu|$ is
+\begin{multline*}
+  |\nu|(E) = \sup\Biggl\{ \sum_{k=1}^n |\nu(E_k)| : E_1, \dots, E_n \in \mathcal{S} \\
+  \text{ disjoint and } \bigcup_{k=1}^n E_k \subset E \Biggr\}.
+\end{multline*}
+The \emph{total variation norm} of $\nu$ is $\|\nu\| = |\nu|(X)$.
+\end{definition}
+
+Think of $|\nu|(E)$ as measuring the total ``unsigned'' size of $\nu$ on $E$:
+it is a finite positive measure, and if $d\nu = h\,d\mu$ then $|\nu| = |h|\,d\mu$
+and $\|\nu\| = \|h\|_1$. With this norm, the space $\mathcal{M}_\F(\mathcal{S})$
+of real or complex measures on $(X, \mathcal{S})$ is a Banach space.
+
+For two probability measures $P$ and $Q$, $P - Q$ is a real measure, and
+$\frac{1}{2}\|P - Q\| = \sup_{E \in \mathcal{S}} |P(E) - Q(E)|$ is the
+\emph{total variation distance} between $P$ and $Q$---a common way to measure
+how far apart two probability models are.
+
+\subsection{Decomposition Theorems and the Radon--Nikodym Theorem}
+
+\subsubsection*{Motivation}
+
+Just as a real number splits into positive and negative parts, a real measure
+splits into a positive measure and a negative measure on disjoint regions.
+More broadly, comparing any measure $\nu$ to a reference measure $\mu$
+(such as Lebesgue measure $\lambda$) splits $\nu$ into a density part $h\,d\mu$
+and a part concentrated on a $\mu$-null set.
+
+\begin{theorem}[Hahn and Jordan Decompositions]\label{thm:ch09-hahn-jordan}
+Let $\nu$ be a real measure on $(X, \mathcal{S})$.
+\begin{enumerate}
+  \item \emph{Hahn Decomposition}: $X$ splits into two disjoint measurable sets
+        $A \cup B = X$ such that $\nu(E) \ge 0$ for every measurable $E \subset A$
+        and $\nu(E) \le 0$ for every measurable $E \subset B$.
+  \item \emph{Jordan Decomposition}: there are unique finite positive measures
+        $\nu^+$ and $\nu^-$ living on disjoint measurable sets ($\nu^+ \perp \nu^-$)
+        such that
+        \[
+          \nu = \nu^+ - \nu^- \quad \text{and} \quad |\nu| = \nu^+ + \nu^-.
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{definition}[singular vs.\ absolutely continuous]\label{def:ch09-abs-cont}
+Let $\mu$ be a positive measure and $\nu$ a complex (or positive) measure on
+$(X, \mathcal{S})$.
+\begin{itemize}
+  \item $\nu$ and $\mu$ are \emph{singular} ($\nu \perp \mu$) if they live on
+        disjoint measurable sets $A, B$ with $A \cup B = X$.
+  \item $\nu$ is \emph{absolutely continuous} with respect to $\mu$ ($\nu \ll \mu$)
+        if $\mu(E) = 0 \implies \nu(E) = 0$ for every $E \in \mathcal{S}$.
+\end{itemize}
+\end{definition}
+
+For instance, a point mass $\delta_0$ on $\R$ is singular with respect to
+Lebesgue measure $\lambda$ (since $\lambda(\{0\}) = 0$), whereas $h\,d\lambda$
+is always absolutely continuous with respect to $\lambda$. Only the zero measure
+can be both $\ll \mu$ and $\perp \mu$.
+
+\begin{theorem}[Lebesgue Decomposition Theorem]\label{thm:ch09-lebesgue-decomp}
+For any positive measure $\mu$ and complex measure $\nu$ on $(X, \mathcal{S})$,
+$\nu$ splits uniquely as $\nu = \nu_a + \nu_s$, where $\nu_a \ll \mu$ and
+$\nu_s \perp \mu$.
+\end{theorem}
+
+When $\nu_s = 0$ (so $\nu \ll \mu$) and $\mu$ is $\sigma$-finite, $\nu$ is
+given completely by an integrable density function against $\mu$.
+
+\begin{theorem}[Radon--Nikodym Theorem]\label{thm:ch09-radon-nikodym}
+Suppose $\mu$ is a $\sigma$-finite positive measure and $\nu$ is a complex
+measure on $(X, \mathcal{S})$ with $\nu \ll \mu$. Then there is a unique
+function $h \in L^1(\mu)$ such that $d\nu = h\,d\mu$, meaning
+\[
+  \nu(E) = \int_E h\,d\mu \qquad \text{for every } E \in \mathcal{S}.
+\]
+\end{theorem}
+
+We call $h$ the \emph{Radon--Nikodym derivative} of $\nu$ with respect to
+$\mu$, often written $h = \frac{d\nu}{d\mu}$. In statistics and machine
+learning, this is what makes probability density functions (PDFs), likelihood
+ratios $\frac{dP}{dQ}$, KL divergence, and importance-sampling weights
+($\E_P[f] = \E_Q\bigl[f\frac{dP}{dQ}\bigr]$) work rigorously.
+
+As a bonus, the Radon--Nikodym Theorem finishes identifying the dual space of
+$L^p(\mu)$ from Chapter~7:
+
+\begin{theorem}[dual space of $L^p(\mu)$]\label{thm:ch09-lp-dual}
+Let $\mu$ be a positive measure and $1 \le p < \infty$ ($\mu$ $\sigma$-finite
+if $p = 1$). Then mapping $h \in L^{p'}(\mu)$ to $\phi_h(f) = \int fh\,d\mu$
+is a one-to-one, norm-preserving map onto $(L^p(\mu))'$. Thus
+$(L^p(\mu))' \cong L^{p'}(\mu)$.
+\end{theorem}
