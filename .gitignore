@@ -26,3 +26,6 @@ __pycache__/
 
 # Lean build files
 .lake/
+
+# GitHub Pages build output
+_site/

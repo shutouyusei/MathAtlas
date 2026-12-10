@@ -2,7 +2,7 @@
 
 # MathAtlas
 
-Compact maps of open math textbooks for applied researchers.
+Compact maps of open math textbooks for applied researchers — [Read online (GitHub Pages)](https://shutouyusei.github.io/MathAtlas/).
 
 ## Idea
 
@@ -23,7 +23,7 @@ MathAtlas distills them into plain-English motivation, exact definitions, full t
 
 - [AGENTS.md](AGENTS.md) — Repository rules for AI coding and study assistants.
 - `.agents/skills/` — Reusable workflows (`condense-textbook`, `audit-math-pr`, `study-tutor`).
-- `scripts/` — [check_notes.py](scripts/check_notes.py) (PR/LaTeX/license gate) and [extract_pdf.py](scripts/extract_pdf.py) (safe external PDF extraction).
+- `scripts/` — [check_notes.py](scripts/check_notes.py) (PR/LaTeX/license gate), [extract_pdf.py](scripts/extract_pdf.py) (safe external PDF extraction), and [build_site.py](scripts/build_site.py) (GitHub Pages PDF reader).
 
 ## Contributing
 
