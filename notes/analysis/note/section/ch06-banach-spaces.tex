@@ -1,0 +1,279 @@
+\section{Banach Spaces}
+
+\subsection{Metric Spaces and Completeness}
+
+\subsubsection*{Motivation}
+
+In analysis we often construct an object as the limit of approximations: a
+real number from its decimal expansion, the sum of a series from its partial
+sums, or the output of an iterative algorithm. Before we can use the limit, we
+must know that it exists. The usual definition of convergence does not help,
+because it mentions the limit itself, which is the thing we do not have yet.
+
+To talk about limits in general sets of vectors or functions, we first pick
+out the one geometric tool we need: a distance function.
+
+\begin{definition}[metric space]\label{def:ch06-metric}
+A \emph{metric} on a nonempty set $V$ is a distance function
+$d : V \times V \to [0, \infty)$ such that for all $f, g, h \in V$:
+\begin{enumerate}
+  \item $d(f, f) = 0$, and $d(f, g) = 0 \implies f = g$;
+  \item $d(f, g) = d(g, f)$;
+  \item $d(f, h) \le d(f, g) + d(g, h)$ (triangle inequality).
+\end{enumerate}
+The pair $(V, d)$ is called a \emph{metric space}.
+\end{definition}
+
+In $(V, d)$, the \emph{open ball} $B(f, r) = \{g \in V : d(f,g) < r\}$ plays
+the role of an open interval. A set $G \subset V$ is \emph{open} if every
+$f \in G$ has a ball $B(f, r) \subset G$; a set $F \subset V$ is \emph{closed}
+if $V \setminus F$ is open (meaning $F$ contains the limit of every convergent
+sequence inside $F$); and the \emph{closure} $\overline{E}$ of $E$ is the set
+of all limits of sequences in $E$. A map $T : V \to W$ between metric spaces
+is \emph{continuous} if $f_k \to f \implies T(f_k) \to T(f)$ (or equivalently,
+$T^{-1}(G)$ is open in $V$ for every open $G \subset W$).
+
+We therefore want a test for convergence that looks only at the terms of
+the sequence. The natural test is that the terms get close to each other.
+A space is complete when this test is always enough.
+
+\begin{definition}[Cauchy sequence]\label{def:cauchy}
+A sequence $f_1, f_2, \dots$ in a metric space $(V, d)$ (for instance, a
+normed vector space with $d(f,g) = \|f - g\|$) is called a
+\emph{Cauchy sequence} if for every $\varepsilon > 0$ there exists $n \in \N$
+such that
+\[
+  d(f_j, f_k) < \varepsilon \quad \text{for all } j \ge n \text{ and } k \ge n.
+\]
+\end{definition}
+
+\begin{definition}[complete]\label{def:complete}
+A metric space (or normed vector space) $V$ is called \emph{complete} if every
+Cauchy sequence in $V$ converges to some element of $V$.
+\end{definition}
+
+The two definitions fit together as follows.
+\begin{itemize}
+  \item \emph{Cauchy}: the terms of the sequence get arbitrarily close to
+        each other. The condition involves only the terms, not a limit.
+  \item \emph{Complete}: whenever the terms get close to each other, there is
+        a point of $V$ that they get close to.
+\end{itemize}
+Every convergent sequence is Cauchy, in any metric space: if $f_k \to f$, then
+$d(f_j, f_k) \le d(f_j, f) + d(f, f_k)$, and both terms on the right are small
+when $j$ and $k$ are large. Completeness is the converse statement, and it can
+fail.
+
+For example, in the rational numbers $\Q$ with $d(x,y) = |x - y|$, the sequence
+\[
+  1,\ 1.4,\ 1.41,\ 1.414,\ 1.4142,\ \dots
+\]
+of decimal truncations of $\sqrt{2}$ is Cauchy, but it has no rational limit,
+because the only possible limit is $\sqrt{2}$. So $\Q$ is not complete: there
+is a ``hole'' where $\sqrt{2}$ should be. The real numbers $\R$ are complete,
+and so is $\R^n$ with the Euclidean distance. Inside any complete space, a
+subset is complete if and only if it is closed.
+
+\subsection{Complex Integration and Vector Spaces}
+
+\subsubsection*{Motivation}
+
+Fourier analysis (Chapter~11) and eigenvalues (Chapter~10) naturally use
+complex numbers $\C$, because waves $e^{i\omega t}$ and eigenvalues of real
+matrices can be complex. To cover both $\R$ and $\C$ at once, write $\F$ for
+either $\R$ or $\C$.
+
+A function $f : X \to \C$ is $\mathcal{S}$-measurable if both its real part
+$\operatorname{Re} f$ and imaginary part $\operatorname{Im} f$ are
+$\mathcal{S}$-measurable. When $\int |f|\,d\mu < \infty$ (written
+$f \in \mathcal{L}^1(\mu)$), its integral is simply
+\[
+  \int f\,d\mu = \int (\operatorname{Re} f)\,d\mu + i \int (\operatorname{Im} f)\,d\mu.
+\]
+This keeps linearity and the bound $\left|\int f\,d\mu\right| \le \int |f|\,d\mu$.
+A \emph{vector space} $V$ over $\F$ is any set where you can add elements and
+multiply by scalars in $\F$ using the usual arithmetic rules (like $\F^n$,
+$C([0,1])$, or $\mathcal{L}^1(\mu)$).
+
+\subsection{Banach Spaces and Bounded Linear Maps}
+
+\subsubsection*{Motivation}
+
+Analysis on $\R$ works because $\R$ is complete: a sequence of numbers that
+ought to converge really does have a limit in $\R$. This is what lets us
+define a number as the limit of approximations, for example the sum of an
+infinite series or the value of an integral.
+
+Many problems ask for a function instead of a number: the solution of a
+differential equation, the sum of a series of functions, or the limit of a
+sequence of approximations. To handle them in the same way, we treat functions
+as points of a vector space and ask for two things.
+\begin{itemize}
+  \item A way to measure how far apart two functions are, so that
+        ``$f_k$ approaches $f$'' has a precise meaning. A norm provides this.
+  \item A guarantee that a sequence of better and better approximations has
+        a limit inside the space, so the object we are constructing actually
+        exists. Completeness provides this.
+\end{itemize}
+A Banach space is a vector space with both properties. It keeps the two
+features of $\R^n$ that analysis depends on, length and completeness, while
+allowing the space to be infinite-dimensional, as spaces of functions usually
+are.
+
+\begin{definition}[norm and normed vector space]\label{def:ch06-norm}
+A \emph{norm} on a vector space $V$ over $\F$ is a length function
+$\|\cdot\| : V \to [0, \infty)$ such that for all $f, g \in V$ and $\alpha \in \F$:
+\begin{enumerate}
+  \item $\|f\| = 0 \iff f = 0$;
+  \item $\|\alpha f\| = |\alpha|\,\|f\|$;
+  \item $\|f + g\| \le \|f\| + \|g\|$ (triangle inequality).
+\end{enumerate}
+Then $d(f,g) = \|f - g\|$ makes $V$ a metric space.
+\end{definition}
+
+\begin{definition}[Banach space]\label{def:ch06-banach}
+A complete normed vector space is called a \emph{Banach space}.
+\end{definition}
+
+The definition combines two ideas.
+\begin{itemize}
+  \item \emph{Normed}: every vector $f$ has a length $\|f\|$, so the distance
+        between $f$ and $g$ is $\|f - g\|$.
+  \item \emph{Complete}: every Cauchy sequence converges to a limit that is
+        still inside the space (Definition~\ref{def:complete}).
+\end{itemize}
+Informally, a Banach space has no ``holes'': a sequence whose terms get
+closer and closer together always has a limit in the space. Equivalently,
+$V$ is a Banach space if and only if every series with $\sum_{k=1}^{\infty}
+\|g_k\| < \infty$ converges in $V$.
+
+\begin{example}[Banach spaces vs.\ spaces with holes]\label{ex:ch06-banach-ex}
+$\R^n$ with the Euclidean norm, $\ell^1$, and the space $C([0,1])$ of
+continuous functions on $[0,1]$ with the sup norm
+\[
+  \|f\|_\infty = \sup_{x \in [0,1]} |f(x)|
+\]
+are all Banach spaces. The same space $C([0,1])$ with the integral norm
+\[
+  \|f\|_1 = \int_0^1 |f|
+\]
+is \emph{not} a Banach space: a sequence of continuous functions can be Cauchy
+in this norm while approaching a discontinuous step function.
+\end{example}
+
+Linear maps between normed spaces are the infinite-dimensional version of
+matrices. Unlike in finite dimensions, a linear map in infinite dimensions
+can blow up unit vectors unless it is bounded.
+
+\begin{definition}[bounded linear map and operator norm]\label{def:ch06-bounded-op}
+For normed vector spaces $V, W$ over $\F$, a linear map $T : V \to W$ has
+\emph{operator norm}
+\[
+  \|T\| = \sup\{ \|Tf\| : f \in V \text{ and } \|f\| \le 1 \},
+\]
+which is the smallest number $c$ with $\|Tf\| \le c\|f\|$ for all $f \in V$.
+We call $T$ \emph{bounded} if $\|T\| < \infty$, and write $\mathcal{B}(V, W)$
+for the space of all bounded linear maps from $V$ to $W$.
+\end{definition}
+
+\begin{theorem}[continuity and completeness of $\mathcal{B}(V, W)$]\label{thm:ch06-bvw}\leavevmode
+\begin{enumerate}
+  \item A linear map $T : V \to W$ is continuous if and only if it is bounded.
+  \item With the operator norm, $\mathcal{B}(V, W)$ is a normed vector space,
+        and it is a Banach space whenever $W$ is a Banach space.
+\end{enumerate}
+\end{theorem}
+
+For an example of an unbounded (and hence discontinuous) linear map, take
+$T(a_1, a_2, \dots) = (a_1, 2a_2, 3a_3, \dots)$ on finite-length sequences
+under $\|\cdot\|_\infty$: the $k$-th basis vector has length $1$, while $T$
+stretches it to length $k$.
+
+\subsection{Linear Functionals and the Hahn--Banach Theorem}
+
+\subsubsection*{Motivation}
+
+A \emph{linear functional} is a linear map $\phi : V \to \F$ that turns a
+vector or function into a single number---like taking an integral, reading a
+coordinate, or evaluating a cost. In optimization, bounded linear functionals
+act as separating hyperplanes and Lagrange multipliers.
+
+\begin{definition}[linear functional and dual space]\label{def:ch06-dual}
+A \emph{linear functional} on $V$ is a linear map $\phi : V \to \F$. The
+\emph{dual space} $V'$ is the Banach space $\mathcal{B}(V, \F)$ of all bounded
+linear functionals on $V$.
+\end{definition}
+
+For a nonzero linear functional $\phi$, being bounded is equivalent to being
+continuous, and also equivalent to $\operatorname{null}\phi = \{f \in V : \phi(f) = 0\}$
+being closed in $V$. (Using Zorn's Lemma, one can show every
+infinite-dimensional normed space also has discontinuous linear functionals,
+though you never meet them in normal computations.)
+
+On the bright side, the Hahn--Banach Theorem guarantees that $V'$ has plenty
+of continuous linear functionals.
+
+\begin{theorem}[Hahn--Banach Theorem]\label{thm:ch06-hahn-banach}
+Suppose $U$ is a subspace of a normed vector space $V$, and $\psi : U \to \F$
+is a bounded linear functional on $U$. Then $\psi$ can be extended to a
+bounded linear functional $\phi \in V'$ on all of $V$ with the exact same
+norm: $\|\phi\| = \|\psi\|$.
+\end{theorem}
+
+Two practical consequences follow right away:
+\begin{itemize}
+  \item \emph{Duals detect norm}: for every $f \in V \setminus \{0\}$, there
+        is some $\phi \in V'$ with $\|\phi\| = 1$ and $\phi(f) = \|f\|$.
+  \item \emph{Separating points from subspaces}: $h \in \overline{U}$ if and
+        only if $\phi(h) = 0$ for every $\phi \in V'$ that is $0$ on $U$.
+\end{itemize}
+In optimization and control, this is the theoretical basis for hyperplane
+separation and duality.
+
+\subsection{Consequences of Baire's Theorem}
+
+\subsubsection*{Motivation}
+
+When both $V$ and $W$ are complete (Banach spaces), bounded linear maps
+behave much more rigidly than on incomplete spaces. These properties all come
+from Baire's Theorem, which says you cannot build a complete metric space out
+of countably many ``thin'' closed sets (sets with empty interior).
+
+\begin{theorem}[Baire's Theorem]\label{thm:ch06-baire}
+A complete metric space $V$ cannot be written as a countable union of closed
+sets that each have empty interior. Equivalently, the intersection of countably
+many dense open subsets of $V$ is never empty.
+\end{theorem}
+
+From Baire's Theorem come three famous tools for Banach spaces:
+
+\begin{theorem}[Open Mapping and Bounded Inverse Theorems]\label{thm:ch06-open-mapping}
+Suppose $V$ and $W$ are Banach spaces and $T \in \mathcal{B}(V, W)$ covers all
+of $W$ (surjective). Then $T$ maps open sets in $V$ to open sets in $W$
+(\emph{Open Mapping Theorem}). In particular, if $T$ is also one-to-one, its
+inverse $T^{-1} : W \to V$ is automatically bounded (\emph{Bounded Inverse
+Theorem}).
+\end{theorem}
+
+So if $Tf = g$ has a unique solution $f$ for every $g \in W$ and $T$ is
+bounded on Banach spaces, the solution $f = T^{-1}g$ automatically depends
+continuously on $g$.
+
+\begin{theorem}[Closed Graph Theorem]\label{thm:ch06-closed-graph}
+Let $V$ and $W$ be Banach spaces and $T : V \to W$ be linear. Then $T$ is
+bounded if and only if its graph $\{(f, Tf) : f \in V\}$ is closed in
+$V \times W$ (meaning whenever $f_k \to f$ and $Tf_k \to g$, we must have
+$g = Tf$).
+\end{theorem}
+
+Often checking $f_k \to f$ and $Tf_k \to g \implies g = Tf$ is far easier
+than bounding $\|Tf\|/\|f\|$ directly.
+
+\begin{theorem}[Principle of Uniform Boundedness]\label{thm:ch06-pub}
+Let $V$ be a Banach space, $W$ a normed space, and $\mathcal{A} \subset
+\mathcal{B}(V, W)$ a collection of bounded linear maps. If $\sup_{T \in \mathcal{A}}
+\|Tf\| < \infty$ for every fixed $f \in V$, then $\sup_{T \in \mathcal{A}} \|T\| < \infty$.
+\end{theorem}
+
+In short, if a family of operators does not blow up at any single vector $f$,
+then their operator norms cannot blow up either.
