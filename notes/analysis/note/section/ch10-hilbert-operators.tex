@@ -1,0 +1,189 @@
+\section{Linear Maps on Hilbert Spaces}
+
+\subsection{Adjoints and Invertibility}
+
+\subsubsection*{Motivation}
+
+In finite-dimensional linear algebra, every matrix $K$ has a conjugate transpose
+$K^*$, and tools like symmetric diagonalization and the Singular Value
+Decomposition (SVD) power PCA, least squares, and control. On an
+infinite-dimensional Hilbert space (such as $L^2$), the Hilbert-space adjoint
+$T^*$ replaces the conjugate transpose.
+
+\begin{definition}[adjoint]\label{def:ch10-adjoint}
+Let $V$ and $W$ be Hilbert spaces and $T \in \mathcal{B}(V, W)$. The
+\emph{adjoint} of $T$ is the unique map $T^* \in \mathcal{B}(W, V)$ such that
+\[
+  \langle Tf, g \rangle = \langle f, T^* g \rangle \quad
+  \text{for all } f \in V,\ g \in W.
+\]
+\end{definition}
+
+Existence and uniqueness of $T^*$ come straight from the Riesz Representation
+Theorem (Theorem~\ref{thm:ch08-riesz}). It obeys $(T^*)^* = T$,
+$\|T^*\| = \|T\|$, $(ST)^* = T^* S^*$, and $(\alpha T)^* = \overline{\alpha}T^*$.
+
+\begin{example}[common adjoints]\label{ex:ch10-adjoints}
+\begin{itemize}
+  \item \emph{Matrices}: for $K : \F^n \to \F^m$, $K^*$ is its conjugate transpose.
+  \item \emph{Multiplication}: on $L^2(\mu)$, if $M_h f = fh$ ($h \in L^\infty(\mu)$),
+        then $(M_h)^* = M_{\overline{h}}$.
+  \item \emph{Integral operators}: if $K \in L^2(\mu \times \nu)$ gives
+        $(I_K f)(x) = \int_Y K(x,y)f(y)\,d\nu(y)$ from $L^2(\nu)$ to $L^2(\mu)$,
+        then $\|I_K\| \le \|K\|_{L^2(\mu\times\nu)}$ and $(I_K)^* = I_{K^*}$
+        with $K^*(y,x) = \overline{K(x,y)}$.
+\end{itemize}
+\end{example}
+
+The four subspace rules from linear algebra still hold (using closures on
+ranges, since ranges need not be closed):
+\begin{align*}
+  \operatorname{null} T^* &= (\operatorname{range} T)^\perp, \\
+  \overline{\operatorname{range} T} &= (\operatorname{null} T^*)^\perp,
+\end{align*}
+and the same with $T$ and $T^*$ swapped. Thus $T$ has dense range if and only
+if $T^*$ is one-to-one.
+
+An operator $T \in \mathcal{B}(V)$ is \emph{invertible} if it is one-to-one
+and covers all of $V$ (by the Bounded Inverse Theorem, $T^{-1}$ is then
+automatically bounded), and $(T^*)^{-1} = (T^{-1})^*$. Whenever $\|T\| < 1$,
+the geometric series gives the inverse of $I - T$:
+\[
+  (I - T)^{-1} = \sum_{k=0}^{\infty} T^k.
+\]
+Hence the invertible operators form an open subset of $\mathcal{B}(V)$. Unlike
+in finite dimensions, an operator on $\ell^2$ can have a one-sided inverse
+without being invertible: the right shift $T(a_1, a_2, \dots) = (0, a_1, a_2, \dots)$
+has left inverse $T^*$ (the left shift) with $T^* T = I$, yet $T$ is not
+onto $V$.
+
+\subsection{Spectrum, Self-Adjoint, Normal, and Unitary Operators}
+
+\subsubsection*{Motivation}
+
+For matrices, $T - \alpha I$ fails to be invertible only at eigenvalues $\alpha$.
+In infinite dimensions, $T - \alpha I$ can also fail to be invertible by not
+covering the whole space. The \emph{spectrum} collects all $\alpha$ where
+$T - \alpha I$ fails to be invertible.
+
+\begin{definition}[spectrum and eigenvalues]\label{def:ch10-spectrum}
+For $T \in \mathcal{B}(V)$ on a Banach space $V$, $\alpha \in \F$ is an
+\emph{eigenvalue} of $T$ if $T - \alpha I$ is not one-to-one ($Tf = \alpha f$
+for some $f \ne 0$). The \emph{spectrum} of $T$ is
+\[
+  \operatorname{sp}(T) = \{ \alpha \in \F : T - \alpha I \text{ is not invertible} \}.
+\]
+\end{definition}
+
+For every $T \in \mathcal{B}(V)$, $\operatorname{sp}(T)$ is a closed subset of
+$\{\alpha \in \F : |\alpha| \le \|T\|\}$, and when $V \ne \{0\}$ is complex
+($\F = \C$), $\operatorname{sp}(T)$ is never empty and obeys
+$\operatorname{sp}(p(T)) = p(\operatorname{sp}(T))$ for any complex polynomial $p$.
+Notice how infinite dimensions differ from matrices:
+\begin{itemize}
+  \item The right shift on $\ell^2$ has \emph{no} eigenvalues, yet its spectrum
+        is the whole closed disk $\{\alpha \in \F : |\alpha| \le 1\}$.
+  \item Multiplication $(M_x f)(x) = xf(x)$ on $L^2([0,1])$ has no eigenvalues,
+        yet $\operatorname{sp}(M_x) = [0, 1]$.
+\end{itemize}
+
+Three special types of Hilbert-space operators behave especially cleanly:
+\begin{definition}[self-adjoint, normal, and unitary operators]\label{def:ch10-classes}
+Let $T \in \mathcal{B}(V)$ on a Hilbert space $V$.
+\begin{itemize}
+  \item $T$ is \emph{self-adjoint} if $T^* = T$ (like a real symmetric/Hermitian matrix).
+  \item $T$ is \emph{normal} if $T^* T = T T^*$ (equivalently, $\|Tf\| = \|T^*f\|$
+        for every $f \in V$).
+  \item $T$ is an \emph{isometry} if $\|Tf\| = \|f\|$ for all $f$ ($T^* T = I$),
+        and \emph{unitary} if $T^* T = T T^* = I$ (an energy-preserving bijection).
+\end{itemize}
+\end{definition}
+
+Every self-adjoint operator is normal and has real spectrum
+($\operatorname{sp}(T) \subset \R$). For any normal operator, eigenvectors with
+different eigenvalues are orthogonal, and one-sided invertibility automatically
+implies two-sided invertibility.
+
+\subsection{Compact Operators and the Fredholm Alternative}
+
+\subsubsection*{Motivation}
+
+General bounded operators can have continuous spectra (like $[0,1]$) with no
+eigenvectors at all. \emph{Compact operators} behave much more like finite-rank
+matrices: they squeeze bounded sequences so that images always have convergent
+subsequences, which forces their nonzero spectrum to be pure eigenvalues.
+
+\begin{definition}[compact operator]\label{def:ch10-compact}
+An operator $T$ on a Hilbert space $V$ is \emph{compact} (written
+$T \in \mathcal{C}(V)$) if for every bounded sequence $f_1, f_2, \dots \in V$,
+the sequence $Tf_1, Tf_2, \dots$ has a convergent subsequence.
+\end{definition}
+
+Every bounded operator with finite-dimensional range is compact. Also,
+$\mathcal{C}(V)$ is closed under addition, scalar multiplication, operator
+products, and norm limits (so any limit of finite-rank operators is compact),
+and $T$ is compact iff $T^*$ is compact. Every integral operator $I_K$ with
+kernel $K \in L^2(\mu \times \mu)$ is compact (including the Volterra operator
+$(Vf)(x) = \int_0^x f(y)\,dy$ on $L^2([0,1])$). On an infinite-dimensional
+Hilbert space, $I$ is not compact, and no compact operator is invertible
+($0 \in \operatorname{sp}(T)$).
+
+\begin{theorem}[Fredholm Alternative and compact spectrum]\label{thm:ch10-fredholm}
+Let $T \in \mathcal{C}(V)$ be a compact operator on a Hilbert space $V$.
+\begin{enumerate}
+  \item \emph{Fredholm Alternative}: for every $\alpha \ne 0$, $\alpha \in
+        \operatorname{sp}(T)$ iff $\alpha$ is an eigenvalue of $T$, iff
+        $T - \alpha I$ is not onto $V$. Moreover, $\dim\operatorname{null}(T - \alpha I) =
+        \dim\operatorname{null}(T^* - \overline{\alpha}I) < \infty$.
+  \item \emph{Discrete spectrum}: for every $\delta > 0$, only finitely many
+        points in $\operatorname{sp}(T)$ have $|\alpha| \ge \delta$. Thus
+        $\operatorname{sp}(T)$ is countable and can only pile up at $0$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Spectral Theorem and Singular Value Decomposition}
+
+\subsubsection*{Motivation}
+
+Combining compactness with self-adjointness (or normality over $\C$) lets us
+diagonalize the operator in an orthonormal basis. Dropping self-adjointness
+still gives the Singular Value Decomposition (SVD), the infinite-dimensional
+version of matrix SVD and PCA.
+
+\begin{theorem}[Spectral Theorem for compact operators]\label{thm:ch10-spectral}\leavevmode
+\begin{enumerate}
+  \item If $T$ is a self-adjoint compact operator on a Hilbert space $V$, then
+        $V$ has an orthonormal basis of eigenvectors of $T$, and there exist a
+        countable set $\Omega$, an orthonormal family $\{e_k\}_{k \in \Omega}$,
+        and nonzero real numbers $\{\alpha_k\}_{k \in \Omega}$ such that
+        \[
+          Tf = \sum_{k \in \Omega} \alpha_k \langle f, e_k \rangle e_k
+          \quad \text{for all } f \in V.
+        \]
+  \item On a \emph{complex} Hilbert space, a compact operator $T$ has an
+        orthonormal basis of eigenvectors if and only if $T$ is normal.
+\end{enumerate}
+\end{theorem}
+
+When $T$ is not self-adjoint, applying Theorem~\ref{thm:ch10-spectral} to the
+self-adjoint compact operator $T^* T$ gives two orthonormal families---input
+and output singular vectors.
+
+\begin{theorem}[Singular Value Decomposition]\label{thm:ch10-svd}
+Let $T$ be a compact operator on a Hilbert space $V$. There exist a countable
+set $\Omega$, orthonormal families $\{e_k\}_{k \in \Omega}$ and
+$\{h_k\}_{k \in \Omega}$ in $V$, and numbers $s_k > 0$ such that
+\[
+  Tf = \sum_{k \in \Omega} s_k \langle f, e_k \rangle h_k
+  \quad \text{for all } f \in V.
+\]
+Sorting these numbers from largest to smallest (with repeats for multiplicity)
+gives the \emph{singular values} $s_1(T) \ge s_2(T) \ge \dots \ge 0$ (square
+roots of eigenvalues of $T^* T$), with $s_1(T) = \|T\|$.
+\end{theorem}
+
+Keeping only the largest $n-1$ singular values gives the best rank-$(n-1)$
+approximation to $T$ (with error $s_n(T)$), which is the core idea of matrix
+SVD, PCA, and low-rank compression. For an integral operator $I_K$ with
+$K \in L^2(\mu \times \mu)$, the singular values also satisfy
+$\sum_{n=1}^{\infty} s_n(I_K)^2 = \|K\|_{L^2(\mu \times \mu)}^2$.
