@@ -1,0 +1,129 @@
+\section{Riemann Integration}
+
+\subsection{Review of the Riemann Integral}
+
+\subsubsection*{Motivation}
+
+Before we build a better integral, we need to see how the usual calculus
+integral works and why it gets stuck. The Riemann integral estimates the area
+under a bounded function $f : [a,b] \to \R$ by cutting the input interval
+$[a,b]$ into pieces and trapping the graph between rectangles below and above.
+
+\begin{definition}[partition; Axler~1.1]\label{def:ch01-partition}
+Let $a < b$ be real numbers. A \emph{partition} of $[a,b]$ is a finite list
+$P = (x_0, x_1, \dots, x_n)$ with
+\[
+  a = x_0 < x_1 < \dots < x_n = b.
+\]
+\end{definition}
+
+For any subset $A$ of the domain of $f$, write $\inf_A f$ for the greatest
+lower bound of $f$ on $A$, and $\sup_A f$ for the least upper bound of $f$ on
+$A$.
+
+\begin{definition}[lower and upper Riemann sums; Axler~1.3]\label{def:ch01-riemann-sums}
+Suppose $a < b$ are real numbers, $f : [a,b] \to \R$ is bounded, and
+$P = (x_0, \dots, x_n)$ is a partition of $[a,b]$. The \emph{lower Riemann sum}
+and \emph{upper Riemann sum} are
+\begin{align*}
+  L(f, P, [a,b]) &= \sum_{j=1}^n (x_j - x_{j-1}) \inf_{[x_{j-1}, x_j]} f, \\
+  U(f, P, [a,b]) &= \sum_{j=1}^n (x_j - x_{j-1}) \sup_{[x_{j-1}, x_j]} f.
+\end{align*}
+\end{definition}
+
+Adding more cut points to a partition makes the inner rectangles taller and the
+outer rectangles shorter: if $P'$ includes all points of $P$, then
+\begin{align*}
+  L(f, P, [a,b]) &\le L(f, P', [a,b]) \\
+  &\le U(f, P', [a,b]) \le U(f, P, [a,b]).
+\end{align*}
+Also, every lower sum is at most every upper sum, even for different
+partitions $P$ and $P'$: $L(f, P, [a,b]) \le U(f, P', [a,b])$. Taking the best
+lower bound and best upper bound over all partitions gives the lower and upper
+integrals.
+
+\begin{definition}[Riemann integrable and Riemann integral; Axler~1.7, 1.9]\label{def:ch01-riemann-integral}
+Let $a < b$ be real numbers and $f : [a,b] \to \R$ be bounded. Its
+\emph{lower} and \emph{upper Riemann integrals} are
+\begin{align*}
+  L(f, [a,b]) &= \sup_{P} L(f, P, [a,b]), \\
+  U(f, [a,b]) &= \inf_{P} U(f, P, [a,b]).
+\end{align*}
+Always $L(f, [a,b]) \le U(f, [a,b])$. We say $f$ is \emph{Riemann integrable}
+if $L(f, [a,b]) = U(f, [a,b])$. When they are equal, this common number is the
+\emph{Riemann integral} $\int_a^b f$, also written $\int_a^b f(x)\,dx$.
+\end{definition}
+
+\begin{example}[integrating $x^2$ on {$[0,1]$}; Axler~1.4, 1.10]\label{ex:ch01-x2}
+Take $f(x) = x^2$ on $[0,1]$ with the equal partition
+$P_n = (0, 1/n, \dots, 1)$. Because $x^2$ increases, the minimum on each piece
+is at the left endpoint and the maximum is at the right endpoint, giving
+\begin{align*}
+  L(x^2, P_n, [0,1]) &= \frac{2n^2 - 3n + 1}{6n^2}, \\
+  U(x^2, P_n, [0,1]) &= \frac{2n^2 + 3n + 1}{6n^2}.
+\end{align*}
+As $n \to \infty$, both sums approach $1/3$, so $L(f,[0,1]) = U(f,[0,1]) = 1/3$
+and $\int_0^1 x^2\,dx = 1/3$.
+\end{example}
+
+\begin{theorem}[continuous functions are Riemann integrable; Axler~1.11]\label{thm:ch01-continuous-integrable}
+Let $a < b$ be real numbers. Every continuous function $f : [a,b] \to \R$ is
+Riemann integrable.
+\end{theorem}
+
+This works because a continuous function on a closed bounded interval $[a,b]$ is
+uniformly continuous. With a fine enough grid, the gap
+$\sup_{[x_{j-1}, x_j]} f - \inf_{[x_{j-1}, x_j]} f$ is small on every piece at
+once. The same holds for increasing or decreasing functions, and for functions
+with finitely many jumps. The Riemann integral is linear, respects order
+($f \le g \implies \int_a^b f \le \int_a^b g$), and for every Riemann
+integrable function $f : [a,b] \to \R$ satisfies (Axler~1.13)
+\[
+  (b - a)\inf_{[a,b]} f \le \int_a^b f \le (b - a)\sup_{[a,b]} f.
+\]
+
+\subsection{Why the Riemann Integral Is Not Good Enough}
+
+\subsubsection*{Motivation}
+
+In robotics, signal processing, and probability, we often take limits of
+functions, integrate over the whole line $(-\infty, \infty)$, or work with
+functions that blow up or jump often. The Riemann integral breaks in three
+places:
+\begin{enumerate}
+  \item \emph{Functions with dense jumps.} Because Riemann sums look at the
+        $\inf$ and $\sup$ on whole subintervals $[x_{j-1}, x_j]$, a function
+        that jumps between $0$ and $1$ near every point forces $L(f, [a,b]) = 0$
+        and $U(f, [a,b]) = 1$. As shown with the rational-number indicator in
+        the Motivation section, even a function that is $0$ almost everywhere
+        can fail to be Riemann integrable.
+  \item \emph{Unbounded functions and domains.} Definition~\ref{def:ch01-riemann-integral}
+        requires both a closed bounded interval $[a,b]$ and a bounded function
+        $f$. Improper integrals handle one blow-up like $x^{-1/2}$ on $(0,1]$,
+        but they fail if blow-ups occur near every point. For instance, let
+        $r_1, r_2, \dots$ list all rational numbers in $(0,1)$, and set
+        \[
+          f_k(x) =
+          \begin{cases}
+            (x - r_k)^{-1/2} & \text{if } x > r_k, \\
+            0 & \text{if } x \le r_k,
+          \end{cases}
+        \]
+        and $f(x) = \sum_{k=1}^{\infty} f_k(x)/2^k$. Then $f$ is unbounded on
+        every subinterval of $[0,1]$, even though the area under $f$ ought to
+        be less than $2$.
+  \item \emph{Pointwise limits.} As seen in the Motivation section, a bounded
+        sequence of Riemann integrable functions $f_k$ can converge at every
+        point to a limit $f$ that is not Riemann integrable. Even if $f$ happens
+        to be integrable, getting $\lim_{k\to\infty} \int_a^b f_k = \int_a^b f$
+        requires knowing ahead of time that $f$ is Riemann integrable.
+\end{enumerate}
+
+\begin{remark}[Lebesgue's idea]
+Riemann cuts the \emph{input axis} $[a,b]$ into intervals and expects $f$ to
+stay nearly flat on each piece. That fails when $f$ jumps wildly at nearby
+inputs. Lebesgue's idea (Chapters~2 and~3) is to cut the \emph{output axis}
+instead: collect all inputs $x$ whose output $f(x)$ falls between $y_{j-1}$
+and $y_j$, measure the size of that input set, and multiply by $y_{j-1}$. Once
+we can measure general sets of inputs, all three problems disappear.
+\end{remark}
