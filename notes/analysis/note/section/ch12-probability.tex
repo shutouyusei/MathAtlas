@@ -1,0 +1,210 @@
+\section{Probability Measures}
+
+\subsection{Probability Spaces and Measure-Theoretic Translation}
+
+\subsubsection*{Motivation}
+
+Modern probability theory---which underlies Bayesian filtering, SLAM,
+stochastic control, and reinforcement learning---is just measure theory on a
+space of total size $1$. The math is the same as in Chapters~2--9, only with
+different names and symbols. Table~\ref{tab:ch12-dictionary} gives the
+translation.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Measure Theory (Ch.~2--9)} & \textbf{Probability Theory (Ch.~12)} \\
+\midrule
+Measurable space $(X, \mathcal{S})$ & Sample space $\Omega$, $\sigma$-algebra of events $\mathcal{F}$ \\
+Measure $\mu$ with $\mu(X) = 1$ & Probability measure $\P$ with $\P(\Omega) = 1$ \\
+Measurable set $E \in \mathcal{S}$ & Event $A \in \mathcal{F}$ \\
+Characteristic function $\chi_E$ & Indicator function $1_A$ \\
+Almost everywhere ($\mu$-a.e.) & Almost surely (a.s., probability $1$) \\
+Measurable function $f : X \to \R$ & Random variable $X : \Omega \to \R$ \\
+Integral $\int_X f\,d\mu$ & Expectation $\E[X] = \int_\Omega X\,d\P$ \\
+Product measure $\mu \times \nu$ & Joint law of independent random variables \\
+Radon--Nikodym derivative $d\nu/d\lambda$ & Probability density function (PDF) $h$ \\
+\bottomrule
+\end{tabular}
+\caption{Dictionary between measure theory and probability theory.}
+\label{tab:ch12-dictionary}
+\end{table*}
+
+\begin{definition}[probability space and almost surely]\label{def:ch12-prob-space}
+A \emph{probability space} is a measure space $(\Omega, \mathcal{F}, \P)$ with
+$\P(\Omega) = 1$. Sets in $\mathcal{F}$ are \emph{events}. An event $A$
+happens \emph{almost surely} if $\P(A) = 1$ (same as $\P(\Omega \setminus A) = 0$).
+\end{definition}
+
+Note that ``almost surely'' does not mean ``no exceptions exist'': a random
+number picked uniformly from $[0,1]$ is almost surely irrational, even though
+$[0,1]$ contains infinitely many rational numbers.
+
+\begin{lemma}[Borel--Cantelli Lemma]\label{lem:ch12-borel-cantelli}
+Let $(\Omega, \mathcal{F}, \P)$ be a probability space and $A_1, A_2, \dots \in \mathcal{F}$.
+\begin{enumerate}
+  \item If $\sum_{n=1}^{\infty} \P(A_n) < \infty$, then with probability $1$,
+        only finitely many events $A_n$ occur.
+  \item Conversely, if $\{A_n\}_{n \in \N}$ are \emph{independent} and
+        $\sum_{n=1}^{\infty} \P(A_n) = \infty$, then with probability $1$,
+        infinitely many events $A_n$ occur.
+\end{enumerate}
+\end{lemma}
+
+\subsection{Independence, Expectation, Variance, and Chebyshev's Inequality}
+
+\subsubsection*{Motivation}
+
+What separates probability from general measure theory is \emph{independence}---how
+we model separate sensor readings or noise samples that do not influence one
+another. Below, all random variables map $\Omega$ into $\R$.
+
+\begin{definition}[independence]\label{def:ch12-indep}
+Let $(\Omega, \mathcal{F}, \P)$ be a probability space.
+\begin{itemize}
+  \item Events $\{A_k\}_{k \in \Gamma}$ are \emph{independent} if for every
+        finite list $k_1, \dots, k_n$,
+        \[
+          \P(A_{k_1} \cap \dots \cap A_{k_n}) = \P(A_{k_1}) \cdots \P(A_{k_n}).
+        \]
+  \item Random variables $\{X_k\}_{k \in \Gamma}$ are \emph{independent} if
+        the events $\{X_k \in U_k\}_{k \in \Gamma}$ are independent for any
+        choice of Borel sets $U_k \subset \R$.
+\end{itemize}
+\end{definition}
+
+Applying Borel functions preserves independence: if $X, Y$ are independent,
+then $f(X)$ and $g(Y)$ are independent too. Product measures
+$\P_1 \times \P_2$ on $\Omega_1 \times \Omega_2$ naturally create independent
+random variables.
+
+\begin{definition}[expectation, variance, standard deviation]\label{def:ch12-exp-var}
+On a probability space $(\Omega, \mathcal{F}, \P)$:
+\begin{itemize}
+  \item For $X \in L^1(\P)$, its \emph{expectation} (mean) is
+        $\E[X] = \int_\Omega X\,d\P$.
+  \item For $X \in L^2(\P)$, its \emph{variance} is
+        \begin{align*}
+          \sigma^2(X) &= \Var(X) = \E\bigl[(X - \E[X])^2\bigr] \\
+          &= \E[X^2] - (\E[X])^2,
+        \end{align*}
+        and its \emph{standard deviation} is $\sigma(X) = \sqrt{\Var(X)}$.
+\end{itemize}
+\end{definition}
+
+Expectation is always linear ($\E[aX + bY] = a\E[X] + b\E[Y]$) \emph{even
+without independence}. When variables are independent, expectations also
+multiply and variances add:
+
+\begin{proposition}[moments under independence]\label{prop:ch12-indep-moments}
+If $X, Y, X_1, \dots, X_n \in L^2(\P)$ are independent, then
+\begin{align*}
+  \E[XY] &= \E[X]\,\E[Y], \\
+  \sigma^2(X_1 + \dots + X_n) &= \sigma^2(X_1) + \dots + \sigma^2(X_n).
+\end{align*}
+\end{proposition}
+
+Applying Markov's Inequality (Theorem~\ref{thm:ch04-markov}) to $(X - \E[X])^2$
+limits how far $X$ can stray from its mean.
+
+\begin{theorem}[Chebyshev's Inequality]\label{thm:ch12-chebyshev}
+If $X \in L^2(\P)$ and $t > 0$, then
+\[
+  \P\bigl(|X - \E[X]| \ge t\sigma(X)\bigr) \le \frac{1}{t^2}.
+\]
+\end{theorem}
+
+\subsection{Conditional Probability and Bayes' Theorem}
+
+\subsubsection*{Motivation}
+
+In robotics and state estimation, we start with a prior belief over states
+$A_k$ and update it when a sensor sees an observation $B$. Conditioning
+shrinks the sample space to $B$ and rescales probabilities to sum to $1$.
+
+\begin{definition}[conditional probability]\label{def:ch12-cond}
+Let $B \in \mathcal{F}$ have $\P(B) > 0$. The \emph{conditional probability}
+of $A$ given $B$ is
+\[
+  \P_B(A) = \P(A \mid B) = \frac{\P(A \cap B)}{\P(B)},
+\]
+which is itself a probability measure on $(\Omega, \mathcal{F})$.
+\end{definition}
+
+Events $A$ and $B$ are independent iff $\P_B(A) = \P(A)$. Rewriting
+$\P(A \cap B)$ in two ways gives Bayes' rule for updating beliefs from data.
+
+\begin{theorem}[Bayes' Theorem]\label{thm:ch12-bayes}
+Let $B \in \mathcal{F}$ satisfy $\P(B) > 0$.
+\begin{enumerate}
+  \item For any event $A$ with $\P(A) > 0$,
+        \[
+          \P_B(A) = \frac{\P_A(B)\,\P(A)}{\P(B)}.
+        \]
+  \item If $A_1, \dots, A_n$ are disjoint events covering $\Omega$, each with
+        $\P(A_j) > 0$, then for every $k \in \{1, \dots, n\}$,
+        \[
+          \P_B(A_k) = \frac{\P_{A_k}(B)\,\P(A_k)}{\sum_{j=1}^n \P_{A_j}(B)\,\P(A_j)}.
+        \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Distributions, Densities, and the Weak Law of Large Numbers}
+
+\subsubsection*{Motivation}
+
+Usually we care about the values a random variable $X$ takes in $\R$ rather
+than the abstract sample space $\Omega$. That information lives in $X$'s
+distribution, CDF, and (when smooth) PDF.
+
+\begin{definition}[distribution, CDF, and density]\label{def:ch12-dist-pdf}
+Let $X$ be a random variable on $(\Omega, \mathcal{F}, \P)$.
+\begin{itemize}
+  \item Its \emph{probability distribution} $\P_X$ on $(\R, \mathcal{B})$ is
+        $\P_X(B) = \P(X \in B) = \P(X^{-1}(B))$.
+  \item Its \emph{distribution function} (CDF) is $\tilde{X}(s) = \P(X \le s)$
+        for $s \in \R$.
+  \item If there is $h \in L^1(\R)$ with $\tilde{X}(s) = \int_{-\infty}^s h\,d\lambda$
+        for all $s \in \R$, then $h$ is the \emph{density function} (PDF) of $X$
+        (unique a.e., $h \ge 0$ a.e., $\int_{-\infty}^\infty h\,d\lambda = 1$,
+        and $\tilde{X}' = h$ a.e.\ by Theorem~\ref{thm:ch04-ldt}).
+\end{itemize}
+\end{definition}
+
+A function $H : \R \to [0,1]$ is the CDF of some random variable iff it is
+increasing, right-continuous, approaches $0$ as $t \to -\infty$, and
+approaches $1$ as $t \to \infty$. When $X$ has density $h$, expectations
+become standard integrals on $\R$:
+\begin{align*}
+  \E[X] &= \int_{-\infty}^{\infty} x h(x)\,dx, \\
+  \sigma^2(X) &= \int_{-\infty}^{\infty} x^2 h(x)\,dx - (\E[X])^2.
+\end{align*}
+Common densities are the uniform density $1_{[0,1]}$ ($\E[X] = 1/2$,
+$\sigma(X) = 1/(2\sqrt{3})$), the exponential density $\alpha e^{-\alpha x} 1_{[0,\infty)}$
+($\E[X] = \sigma(X) = 1/\alpha$), and the standard normal density
+$\frac{1}{\sqrt{2\pi}} e^{-x^2/2}$ ($\E[X] = 0$, $\sigma(X) = 1$).
+
+Finally, repeating independent experiments gives the basis for Monte Carlo
+estimation and empirical averages.
+
+\begin{definition}[i.i.d.\ random variables]\label{def:ch12-iid}
+Random variables $\{X_k\}_{k \in \Gamma}$ are \emph{independent and
+identically distributed} (\emph{i.i.d.}) if they are independent and all share
+the same CDF.
+\end{definition}
+
+\begin{theorem}[Weak Law of Large Numbers]\label{thm:ch12-wlln}
+Suppose $\{X_k\}_{k \in \N}$ are i.i.d.\ random variables in $L^2(\P)$ with
+mean $\mu = \E[X_1]$ and variance $\sigma^2 = \sigma^2(X_1)$. Then for every
+$\varepsilon > 0$,
+\[
+  \P\left( \left| \frac{1}{n} \sum_{k=1}^n X_k - \mu \right| \ge \varepsilon \right)
+  \le \frac{\sigma^2}{n\varepsilon^2}
+  \to 0 \quad \text{as } n \to \infty.
+\]
+\end{theorem}
+
+This follows immediately from Chebyshev's Inequality because the variance of
+the sample mean $\frac{1}{n}\sum_{k=1}^n X_k$ shrinks as $\sigma^2/n$. Thus
+averaging enough independent samples reliably estimates the true mean $\mu$.

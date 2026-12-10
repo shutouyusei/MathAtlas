@@ -4,7 +4,7 @@ Condensed, intuition-first 2-column notes based on Sheldon Axler's *Measure, Int
 
 ## Status
 
-- Initialized (book shell & license attribution; chapters to be added one per PR)
+- Complete across Motivation and Chapters 1–12 (open for theorem/hypothesis review)
 
 ## Structure
 

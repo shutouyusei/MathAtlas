@@ -17,7 +17,7 @@ MathAtlas distills them into plain-English motivation, exact definitions, full t
 
 ## Notes
 
-- [Analysis](notes/analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, initialized)
+- [Analysis](notes/analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, Chapters 1–12)
 
 ## AI Skills & Tools
 
