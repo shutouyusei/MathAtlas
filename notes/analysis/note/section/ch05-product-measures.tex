@@ -1,0 +1,167 @@
+\section{Product Measures}
+
+\subsection{Products of Measure Spaces}
+
+\subsubsection*{Motivation}
+
+In robotics and machine learning, problems rarely live on a single $1$-D line.
+We integrate over joint state spaces $X \times Y$, take expectations over
+several random variables, and integrate out variables one at a time. To do
+this cleanly, we build a product measure $\mu \times \nu$ on $X \times Y$ so
+that any rectangle $A \times B$ has size $\mu(A)\nu(B)$.
+
+\begin{definition}[product $\sigma$-algebra and rectangles]\label{def:ch05-prod-sigma}
+Let $(X, \mathcal{S})$ and $(Y, \mathcal{T})$ be measurable spaces. A
+\emph{measurable rectangle} is a set $A \times B$ with $A \in \mathcal{S}$ and
+$B \in \mathcal{T}$. The \emph{product $\sigma$-algebra}
+$\mathcal{S} \otimes \mathcal{T}$ is the smallest $\sigma$-algebra on
+$X \times Y$ containing all measurable rectangles.
+\end{definition}
+
+If you slice a measurable set $E \in \mathcal{S} \otimes \mathcal{T}$ at a
+fixed $a \in X$, the slice $[E]_a = \{y \in Y : (a,y) \in E\}$ stays in
+$\mathcal{T}$ (and similarly for $[E]_b \in \mathcal{S}$). The same holds for
+functions: slicing an $\mathcal{S} \otimes \mathcal{T}$-measurable function
+$f(x,y)$ at $x = a$ gives a $\mathcal{T}$-measurable function $y \mapsto f(a,y)$.
+
+To build a unique product measure, each space must avoid uncountably big
+infinite blocks.
+
+\begin{definition}[finite and $\sigma$-finite measure]\label{def:ch05-sigma-finite}
+A measure $\mu$ on $(X, \mathcal{S})$ is \emph{finite} if $\mu(X) < \infty$,
+and \emph{$\sigma$-finite} if $X$ can be written as a countable union
+$X = \bigcup_{k=1}^{\infty} X_k$ with $X_k \in \mathcal{S}$ and
+$\mu(X_k) < \infty$ for every $k$.
+\end{definition}
+
+For example, Lebesgue measure on $\R$ is $\sigma$-finite (since $\R =
+\bigcup_{k=1}^{\infty} [-k, k]$), while counting measure on $\R$ is \emph{not}
+$\sigma$-finite.
+
+\begin{theorem}[product measure]\label{thm:ch05-prod-measure}
+Let $(X, \mathcal{S}, \mu)$ and $(Y, \mathcal{T}, \nu)$ be $\sigma$-finite
+measure spaces. For each $E \in \mathcal{S} \otimes \mathcal{T}$, the slice
+measures $x \mapsto \nu([E]_x)$ and $y \mapsto \mu([E]_y)$ are measurable, and
+\[
+  (\mu \times \nu)(E) = \int_X \left(\int_Y \chi_E(x,y)\,d\nu(y)\right) d\mu(x)
+\]
+defines a measure $\mu \times \nu$ on $(X \times Y, \mathcal{S} \otimes \mathcal{T})$
+with $(\mu \times \nu)(A \times B) = \mu(A)\nu(B)$.
+\end{theorem}
+
+Uniqueness of $\mu \times \nu$ comes from the \emph{Monotone Class Theorem},
+which guarantees that the smallest collection closed under increasing unions
+and decreasing intersections containing an algebra of sets equals the smallest
+$\sigma$-algebra containing it.
+
+\subsection{Iterated Integrals: Tonelli and Fubini}
+
+\subsubsection*{Motivation}
+
+When can you evaluate a double integral over $X \times Y$ as two $1$-D integrals
+one after the other, and when can you swap the order ($dx\,dy$ vs.\ $dy\,dx$)?
+Tonelli's Theorem handles nonnegative functions, and Fubini's Theorem handles
+functions whose absolute integral is finite.
+
+\begin{theorem}[Tonelli's Theorem]\label{thm:ch05-tonelli}
+Let $(X, \mathcal{S}, \mu)$ and $(Y, \mathcal{T}, \nu)$ be $\sigma$-finite
+measure spaces. If $f : X \times Y \to [0, \infty]$ is
+$\mathcal{S} \otimes \mathcal{T}$-measurable, then $x \mapsto \int_Y f(x,y)\,d\nu(y)$
+and $y \mapsto \int_X f(x,y)\,d\mu(x)$ are measurable, and
+\begin{align*}
+  \int_{X \times Y} f\,d(\mu \times \nu)
+  &= \int_X \int_Y f(x,y)\,d\nu(y)\,d\mu(x) \\
+  &= \int_Y \int_X f(x,y)\,d\mu(x)\,d\nu(y).
+\end{align*}
+\end{theorem}
+
+For nonnegative functions on $\sigma$-finite spaces, swapping the order of
+integration is \emph{always} valid---even if the answer is $\infty$ (and it
+also lets you swap double sums of nonnegative numbers
+$\sum_j \sum_k x_{j,k} = \sum_k \sum_j x_{j,k}$). Dropping $\sigma$-finiteness
+breaks Tonelli: on $[0,1]^2$ with Lebesgue measure $\lambda$ on one axis and
+counting measure $\mu$ on the other, the diagonal $D = \{(x,x)\}$ integrates
+to $1$ in one order and $0$ in the other.
+
+\begin{theorem}[Fubini's Theorem]\label{thm:ch05-fubini}
+Let $(X, \mathcal{S}, \mu)$ and $(Y, \mathcal{T}, \nu)$ be $\sigma$-finite
+measure spaces, and let $f : X \times Y \to [-\infty, \infty]$ be
+$\mathcal{S} \otimes \mathcal{T}$-measurable with
+\[
+  \int_{X \times Y} |f|\,d(\mu \times \nu) < \infty.
+\]
+Then the inner integrals are finite a.e., and
+\begin{align*}
+  \int_{X \times Y} f\,d(\mu \times \nu)
+  &= \int_X \int_Y f(x,y)\,d\nu(y)\,d\mu(x) \\
+  &= \int_Y \int_X f(x,y)\,d\mu(x)\,d\nu(y).
+\end{align*}
+\end{theorem}
+
+In practice, use Tonelli and Fubini together as a two-step rule: first apply
+Tonelli's Theorem to $|f|$ to see if one of the iterated integrals of $|f|$ is
+finite; if it is, then $\int |f|\,d(\mu \times \nu) < \infty$, so Fubini's
+Theorem lets you swap the integrals for $f$.
+
+\begin{example}[Fubini fails if $\int |f| = \infty$]\label{ex:ch05-fubini-fail}
+On $[0,1]^2$ with Lebesgue measure $\lambda$, let
+$f(x,y) = \frac{x^2 - y^2}{(x^2 + y^2)^2}$ (and $0$ at $(0,0)$). Then
+\begin{align*}
+  \int_0^1 \int_0^1 f(x,y)\,dy\,dx &= \frac{\pi}{4}, \\
+  \int_0^1 \int_0^1 f(x,y)\,dx\,dy &= -\frac{\pi}{4}.
+\end{align*}
+Both iterated integrals exist, yet they disagree because
+$\int_{[0,1]^2} |f|\,d(\lambda \times \lambda) = \infty$.
+\end{example}
+
+Tonelli's Theorem also shows that the integral of a nonnegative function $f$
+equals the product measure of the region $U_f = \{(x,t) : 0 < t < f(x)\}$
+under its graph, and equals the slice integral:
+\[
+  \int_X f\,d\mu = \int_{(0, \infty)} \mu(\{x \in X : f(x) > t\})\,d\lambda(t).
+\]
+
+\subsection{Lebesgue Integration on \texorpdfstring{$\R^n$}{Rn}}
+
+\subsubsection*{Motivation}
+
+Joint probability distributions, robot joint angles, and multivariable
+calculus all live in $\R^n$. Product measures give us $n$-dimensional volume
+$\lambda_n$ directly from $1$-D length $\lambda_1$.
+
+\begin{definition}[Borel sets and Lebesgue measure on $\R^n$]\label{def:ch05-lebesgue-rn}
+The \emph{Borel sets} $\mathcal{B}_n$ on $\R^n$ form the smallest
+$\sigma$-algebra containing all open subsets (or all open cubes) of $\R^n$.
+Identifying $\R^m \times \R^n$ with $\R^{m+n}$, we have
+$\mathcal{B}_m \otimes \mathcal{B}_n = \mathcal{B}_{m+n}$.
+\emph{Lebesgue measure} $\lambda_n$ on $(\R^n, \mathcal{B}_n)$ is defined
+step-by-step by $\lambda_n = \lambda_{n-1} \times \lambda_1$.
+\end{definition}
+
+When no measure is written in an integral over $\R^n$, $\lambda_n$ is assumed.
+By Tonelli and Fubini, any nonnegative or integrable function on $\R^n$ can be
+integrated one coordinate at a time in any order.
+
+\begin{proposition}[scaling and volume of the unit ball]\label{prop:ch05-scaling-ball}
+For any $t > 0$ and $E \in \mathcal{B}_n$, scaling by $t$ multiplies volume by
+$t^n$: $\lambda_n(tE) = t^n \lambda_n(E)$. Using this scaling and Tonelli's
+Theorem, the open unit ball $B_n = \{x \in \R^n : x_1^2 + \dots + x_n^2 < 1\}$
+has volume
+\[
+  \lambda_n(B_n) =
+  \begin{cases}
+    \dfrac{\pi^{n/2}}{(n/2)!} & \text{if } n \text{ is even}, \\[1.2ex]
+    \dfrac{2^{(n+1)/2}\pi^{(n-1)/2}}{1 \cdot 3 \cdot 5 \cdots n} & \text{if } n \text{ is odd}.
+  \end{cases}
+\]
+\end{proposition}
+
+Interestingly, $\lambda_n(B_n)$ reaches its peak at $n = 5$ ($\approx 5.26$)
+and then drops toward $0$ as $n \to \infty$, while the surrounding cube
+$[-1,1]^n$ has volume $2^n \to \infty$. In high dimensions, almost all volume
+sits in the corners outside the unit ball.
+
+Finally, Fubini's Theorem proves the classic calculus rule on mixed partial
+derivatives: if $f : G \to \R$ on an open set $G \subset \R^2$ has continuous
+partial derivatives $D_1 f$, $D_2 f$, $D_1(D_2 f)$, and $D_2(D_1 f)$, then
+$D_1(D_2 f) = D_2(D_1 f)$ everywhere on $G$.
