@@ -29,3 +29,19 @@
 \newtheorem{example}[theorem]{Example}
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
+
+% Boxed environments: separate definitions/results/examples from prose.
+% Wraps the amsthm environments above, so numbering and labels are unchanged.
+\RequirePackage{xcolor}
+\RequirePackage[most]{tcolorbox}
+\tcbset{mathboxstyle/.style={
+  enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+  borderline west={2pt}{0pt}{#1!70!black}, colback=#1!6,
+  left=5pt, right=4pt, top=2pt, bottom=2pt,
+  before skip=8pt, after skip=8pt}}
+\tcolorboxenvironment{definition}{mathboxstyle=blue}
+\tcolorboxenvironment{theorem}{mathboxstyle=orange}
+\tcolorboxenvironment{lemma}{mathboxstyle=orange}
+\tcolorboxenvironment{proposition}{mathboxstyle=orange}
+\tcolorboxenvironment{corollary}{mathboxstyle=orange}
+\tcolorboxenvironment{example}{mathboxstyle=green}
