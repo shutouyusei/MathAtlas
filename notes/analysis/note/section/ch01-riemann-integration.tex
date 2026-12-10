@@ -1,0 +1,195 @@
+\section{Riemann Integration}
+
+\subsection{Review of the Riemann Integral}
+
+\subsubsection*{Motivation}
+
+Before we build a better integral, we need to see how the usual calculus
+integral works and why it gets stuck. The Riemann integral estimates the area
+under a bounded function $f : [a,b] \to \R$ by cutting the input interval
+$[a,b]$ into pieces and trapping the graph between rectangles below and above
+(Figure~\ref{fig:ch01-riemann-sums}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.5cm, y=1.2cm, font=\footnotesize]
+  % outer (upper) rectangles: height = sup on each piece
+  \foreach \l/\r/\lo/\hi in {0/0.9/1.3/2.242, 0.9/1.7/2.192/2.337,
+      1.7/2.6/1.438/2.192, 2.6/3.3/1.16/1.438, 3.3/4/1.163/1.595} {
+    \fill[red!12] (\l,\lo) rectangle (\r,\hi);
+    \draw[red!70!black, thick] (\l,\lo) -- (\l,\hi) -- (\r,\hi) -- (\r,\lo);
+    \fill[blue!20] (\l,0) rectangle (\r,\lo);
+    \draw[blue!60!black] (\l,0) rectangle (\r,\lo);
+  }
+  % graph of f
+  \draw[very thick, domain=0:4, samples=100, smooth]
+    plot (\x, {1.3 + 0.8*sin(deg(1.4*\x)) + 0.2*\x});
+  \node[above] at (1.3,2.37) {$f$};
+  % axes
+  \draw[->] (-0.2,0) -- (4.35,0) node[right] {$x$};
+  \draw[->] (0,0) -- (0,2.7);
+  % partition points
+  \foreach \t/\lab in {0/x_0, 0.9/x_1, 1.7/x_2, 2.6/x_3, 3.3/x_4, 4/x_5}
+    \draw (\t,0.05) -- (\t,-0.05) node[below] {$\lab$};
+  \node at (0,-0.55) {$a$};
+  \node at (4,-0.55) {$b$};
+\end{tikzpicture}
+\caption{Blue: lower sum. Blue plus red: upper sum. The area under $f$ lies
+between them.}
+\label{fig:ch01-riemann-sums}
+\end{figure}
+
+\begin{definition}[partition; Axler~1.1]\label{def:ch01-partition}
+Let $a < b$ be real numbers. A \emph{partition} of $[a,b]$ is a finite list
+$P = (x_0, x_1, \dots, x_n)$ with
+\[
+  a = x_0 < x_1 < \dots < x_n = b.
+\]
+\end{definition}
+
+For any subset $A$ of the domain of $f$, write $\inf_A f$ for the greatest
+lower bound of $f$ on $A$, and $\sup_A f$ for the least upper bound of $f$ on
+$A$.
+
+\begin{definition}[lower and upper Riemann sums; Axler~1.3]\label{def:ch01-riemann-sums}
+Suppose $a < b$ are real numbers, $f : [a,b] \to \R$ is bounded, and
+$P = (x_0, \dots, x_n)$ is a partition of $[a,b]$. The \emph{lower Riemann sum}
+and \emph{upper Riemann sum} are
+\begin{align*}
+  L(f, P, [a,b]) &= \sum_{j=1}^n (x_j - x_{j-1}) \inf_{[x_{j-1}, x_j]} f, \\
+  U(f, P, [a,b]) &= \sum_{j=1}^n (x_j - x_{j-1}) \sup_{[x_{j-1}, x_j]} f.
+\end{align*}
+\end{definition}
+
+% Placed early in the source so it lands at the bottom of the same page as Section 1.2 (stfloats).
+\begin{table*}[b]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}
+    >{\raggedright\arraybackslash}p{0.3\textwidth}
+    >{\raggedright\arraybackslash}X@{}}
+\toprule
+Problem & Example & What goes wrong \\
+\midrule
+Jumps everywhere
+  & $1$ on rationals, $0$ elsewhere
+  & Lower sum is always $0$, upper sum always $1$. \\
+Unbounded $f$ or infinite interval
+  & $\int_0^1 x^{-1/2}\,dx$, $\int_{-\infty}^{\infty} e^{-x^2}\,dx$
+  & Definition~\ref{def:ch01-riemann-integral} needs bounded $f$ on $[a,b]$. \\
+Limits of functions
+  & $f_k$ in Motivation
+  & Each $f_k$ is integrable, the limit is not. \\
+\bottomrule
+\end{tabularx}
+\caption{Three failures of the Riemann integral.}
+\label{tab:ch01-riemann-failures}
+\end{table*}
+
+Adding more cut points to a partition makes the inner rectangles taller and the
+outer rectangles shorter (Figure~\ref{fig:ch01-refinement}): if $P'$ includes all points of $P$, then
+\begin{align*}
+  L(f, P, [a,b]) &\le L(f, P', [a,b]) \\
+  &\le U(f, P', [a,b]) \le U(f, P, [a,b]).
+\end{align*}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.5cm, y=0.9cm, font=\footnotesize]
+  \foreach \l/\r/\lo/\hi in {0/1.7/1.3/2.337, 1.7/3.3/1.16/2.192, 3.3/4/1.163/1.595} {
+    \fill[red!12] (\l,\lo) rectangle (\r,\hi);
+    \draw[red!70!black, thick] (\l,\lo) -- (\l,\hi) -- (\r,\hi) -- (\r,\lo);
+    \fill[blue!20] (\l,0) rectangle (\r,\lo);
+    \draw[blue!60!black] (\l,0) rectangle (\r,\lo);
+  }
+  \draw[very thick, domain=0:4, samples=100, smooth]
+    plot (\x, {1.3 + 0.8*sin(deg(1.4*\x)) + 0.2*\x});
+  \draw[->] (-0.2,0) -- (4.35,0) node[right] {$x$};
+  \draw[->] (0,0) -- (0,2.6);
+  \foreach \t in {0,1.7,3.3,4}
+    \draw (\t,0.06) -- (\t,-0.06) node[below] {$\t$};
+  \node[anchor=west] at (0.05,2.6) {Partition $P$};
+\end{tikzpicture}
+
+\vspace{0.6em}
+\begin{tikzpicture}[x=1.5cm, y=0.9cm, font=\footnotesize]
+  \foreach \l/\r/\lo/\hi in {0/0.9/1.3/2.242, 0.9/1.7/2.192/2.337, 1.7/2.6/1.438/2.192, 2.6/3.3/1.16/1.438, 3.3/4/1.163/1.595} {
+    \fill[red!12] (\l,\lo) rectangle (\r,\hi);
+    \draw[red!70!black, thick] (\l,\lo) -- (\l,\hi) -- (\r,\hi) -- (\r,\lo);
+    \fill[blue!20] (\l,0) rectangle (\r,\lo);
+    \draw[blue!60!black] (\l,0) rectangle (\r,\lo);
+  }
+  \draw[very thick, domain=0:4, samples=100, smooth]
+    plot (\x, {1.3 + 0.8*sin(deg(1.4*\x)) + 0.2*\x});
+  \draw[->] (-0.2,0) -- (4.35,0) node[right] {$x$};
+  \draw[->] (0,0) -- (0,2.6);
+  \foreach \t in {0,1.7,3.3,4}
+    \draw (\t,0.06) -- (\t,-0.06) node[below] {$\t$};
+  \foreach \t in {0.9,2.6}
+    \draw[green!50!black, very thick] (\t,0.06) -- (\t,-0.06) node[below] {$\t$};
+  \node[anchor=west] at (0.05,2.6) {Refinement $P'$ (new points in green)};
+\end{tikzpicture}
+
+\vspace{0.6em}
+\begin{tikzpicture}[x=1.5cm, font=\footnotesize]
+  \draw[->] (-0.2,0) -- (4.35,0);
+  \foreach \t/\lab/\c in {0.339/L(P)/blue, 3.642/U(P)/red}
+    \draw[\c!70!black, thick] (\t,0.1) -- (\t,-0.1) node[below] {$\lab$};
+  \foreach \t/\lab/\c in {1.195/L(P')/blue, 3.096/U(P')/red}
+    \draw[\c!70!black, thick] (\t,-0.1) -- (\t,0.1) node[above] {$\lab$};
+  \fill (2.158,0) circle (2pt) node[below=2pt] {$\int_a^b f$};
+  \draw[->, blue!70!black, thick] (0.339,0.75) -- (2.08,0.75)
+    node[midway, above] {$\sup_P$};
+  \draw[->, red!70!black, thick] (3.642,0.75) -- (2.24,0.75)
+    node[midway, above] {$\inf_P$};
+  \node[anchor=west] at (-0.2,1.35) {Lower and upper integrals};
+\end{tikzpicture}
+\caption{Top: adding points to $P$ grows the lower sum (blue) and shrinks
+the upper sum (blue plus red). Bottom: lower sums rise and upper sums fall
+until they meet at $\int_a^b f$.}
+\label{fig:ch01-refinement}
+\end{figure}
+Also, every lower sum is at most every upper sum, even for different
+partitions $P$ and $P'$: $L(f, P, [a,b]) \le U(f, P', [a,b])$. Taking the best
+lower bound and best upper bound over all partitions gives the lower and upper
+integrals (Figure~\ref{fig:ch01-refinement}, bottom).
+
+\begin{definition}[Riemann integrable and Riemann integral; Axler~1.7, 1.9]\label{def:ch01-riemann-integral}
+Let $a < b$ be real numbers and $f : [a,b] \to \R$ be bounded. Its
+\emph{lower} and \emph{upper Riemann integrals} are
+\begin{align*}
+  L(f, [a,b]) &= \sup_{P} L(f, P, [a,b]), \\
+  U(f, [a,b]) &= \inf_{P} U(f, P, [a,b]).
+\end{align*}
+Always $L(f, [a,b]) \le U(f, [a,b])$. We say $f$ is \emph{Riemann integrable}
+if $L(f, [a,b]) = U(f, [a,b])$. When they are equal, this common number is the
+\emph{Riemann integral} $\int_a^b f$, also written $\int_a^b f(x)\,dx$.
+\end{definition}
+
+\begin{theorem}[continuous functions are Riemann integrable; Axler~1.11]\label{thm:ch01-continuous-integrable}
+Let $a < b$ be real numbers. Every continuous function $f : [a,b] \to \R$ is
+Riemann integrable.
+\end{theorem}
+
+This works because a continuous function on a closed bounded interval $[a,b]$ is
+uniformly continuous. With a fine enough grid, the gap
+$\sup_{[x_{j-1}, x_j]} f - \inf_{[x_{j-1}, x_j]} f$ is small on every piece at
+once, so the lower and upper sums can be made as close as we like.
+
+\subsection{Why the Riemann Integral Is Not Good Enough}
+
+\subsubsection*{Motivation}
+
+In robotics, signal processing, and probability, we often take limits of
+functions, integrate over the whole line, or meet functions that jump or blow
+up. The Riemann integral fails in three places
+(Table~\ref{tab:ch01-riemann-failures}).
+
+
+\begin{remark}[Lebesgue's idea]
+Riemann cuts the \emph{input axis} $[a,b]$ into intervals, which fails when
+$f$ jumps wildly. Lebesgue cuts the \emph{output axis} instead and measures
+the set of inputs that land in each slice. Chapters~2 and~3 build this. It
+fixes the first two problems and gives simple conditions for the third.
+\end{remark}
