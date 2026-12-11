@@ -1,0 +1,177 @@
+\section{Hilbert Spaces}
+
+\subsection{Inner Product Spaces}
+
+\subsubsection*{Motivation}
+
+Banach spaces give us length and completeness, but no angles or perpendicular
+directions. In robotics, control, and machine learning, we constantly project
+vectors onto subspaces, solve least-squares problems, and use orthogonal
+components. A Hilbert space is a Banach space whose length comes from an
+inner product, bringing Euclidean geometry into infinite dimensions.
+
+\begin{definition}[inner product and inner product space]\label{def:ch08-inner-prod}
+An \emph{inner product} on a vector space $V$ over $\F$ ($\R$ or $\C$) takes
+each pair $f, g \in V$ to a number $\langle f, g \rangle \in \F$ such that:
+\begin{enumerate}
+  \item \emph{Positivity}: $\langle f, f \rangle \in [0, \infty)$;
+  \item \emph{Definiteness}: $\langle f, f \rangle = 0 \iff f = 0$;
+  \item \emph{Linearity in the first slot}: $\langle f + g, h \rangle =
+        \langle f, h \rangle + \langle g, h \rangle$ and $\langle \alpha f, g \rangle =
+        \alpha \langle f, g \rangle$;
+  \item \emph{Conjugate symmetry}: $\langle f, g \rangle = \overline{\langle g, f \rangle}$.
+\end{enumerate}
+Because of conjugate symmetry, scalars pull out of the second slot with a
+conjugate: $\langle f, \alpha g \rangle = \overline{\alpha}\langle f, g \rangle$.
+(When $\F = \R$, just ignore all complex conjugates.)
+\end{definition}
+
+The standard examples are $\F^n$ with $\langle a, b \rangle = \sum_{k=1}^n a_k \overline{b_k}$,
+$\ell^2$ with $\langle a, b \rangle = \sum_{k=1}^\infty a_k \overline{b_k}$,
+and $L^2(\mu)$ with
+\[
+  \langle f, g \rangle = \int f \overline{g}\,d\mu.
+\]
+Using $L^2(\mu)$ (functions equal a.e.\ identified) ensures $\langle f, f \rangle = 0
+\implies f = 0$.
+
+\begin{definition}[norm and orthogonality]\label{def:ch08-norm-ortho}
+In an inner product space $V$, the length of $f$ is $\|f\| = \sqrt{\langle f, f \rangle}$.
+Two vectors $f, g \in V$ are \emph{orthogonal} (perpendicular) if
+$\langle f, g \rangle = 0$.
+\end{definition}
+
+\begin{theorem}[basic inner-product facts]\label{thm:ch08-ineq}
+For all $f, g$ in an inner product space $V$:
+\begin{enumerate}
+  \item \emph{Pythagorean Theorem}: if $\langle f, g \rangle = 0$, then
+        $\|f + g\|^2 = \|f\|^2 + \|g\|^2$.
+  \item \emph{Cauchy--Schwarz Inequality}: $|\langle f, g \rangle| \le \|f\|\,\|g\|$,
+        with equality iff one vector is a scalar multiple of the other.
+  \item \emph{Triangle Inequality}: $\|f + g\| \le \|f\| + \|g\|$, so $\|\cdot\|$
+        is a genuine norm.
+  \item \emph{Parallelogram Equality}:
+        \[
+          \|f + g\|^2 + \|f - g\|^2 = 2\|f\|^2 + 2\|g\|^2.
+        \]
+\end{enumerate}
+\end{theorem}
+
+The Parallelogram Equality is the exact test for whether a norm comes from an
+inner product: $L^2(\mu)$ passes it, while $L^1$, $L^\infty$, and $C([0,1])$
+with the sup norm fail it.
+
+\subsection{Orthogonal Projections, Complements, and Riesz Representation}
+
+\subsubsection*{Motivation}
+
+Suppose you have a vector $f$ and a closed set or subspace $U$ of allowed
+models, and you want the closest point $P_U f \in U$ to $f$. In a general
+Banach space, a closest point might not exist or might not be unique. In a
+Hilbert space, completeness plus the Parallelogram Equality guarantees there
+is always a single best approximation.
+
+\begin{definition}[Hilbert space]\label{def:ch08-hilbert}
+A \emph{Hilbert space} is an inner product space that is complete under its
+norm $\|f\| = \sqrt{\langle f, f \rangle}$ (a Banach space with an inner
+product).
+\end{definition}
+
+Every $L^2(\mu)$ (including $\F^n$ and $\ell^2$) is a Hilbert space, and any
+closed subspace of a Hilbert space is again a Hilbert space.
+
+\begin{theorem}[closest point in a closed convex set]\label{thm:ch08-best-approx}
+Let $V$ be a Hilbert space, $U \subset V$ be nonempty, closed, and convex
+(containing the line segment $(1-t)u + tv$ between any $u,v \in U$), and
+$f \in V$. Then there is a unique point $P_U f \in U$ closest to $f$:
+\[
+  \|f - P_U f\| = \inf_{g \in U} \|f - g\|.
+\]
+The map $P_U : V \to V$ is the \emph{orthogonal projection} onto $U$.
+\end{theorem}
+
+When $U$ is a closed \emph{subspace}, $P_U$ is linear and works just like
+least-squares projection in finite dimensions:
+
+\begin{theorem}[projection onto a closed subspace]\label{thm:ch08-proj-subspace}
+Let $U$ be a closed subspace of a Hilbert space $V$ and let $f \in V$. Then:
+\begin{enumerate}
+  \item $P_U f$ is the unique vector $h \in U$ such that the error $f - h$ is
+        orthogonal to every vector in $U$.
+  \item $P_U : V \to V$ is linear with $\|P_U f\| \le \|f\|$,
+        $\operatorname{range} P_U = U$, and $\operatorname{null} P_U = U^\perp$.
+  \item Every $f \in V$ splits uniquely as $f = g + h$ with $g = P_U f \in U$
+        and $h = f - P_U f \in U^\perp$ ($V = U \oplus U^\perp$).
+\end{enumerate}
+\end{theorem}
+
+Here $U^\perp = \{h \in V : \langle g, h \rangle = 0 \text{ for all } g \in U\}$
+is the \emph{orthogonal complement} of $U$, which is always a closed subspace.
+In a Hilbert space, $(U^\perp)^\perp = \overline{U}$, so a subspace $U$ is
+dense in $V$ if and only if $U^\perp = \{0\}$ (no nonzero vector is orthogonal
+to all of $U$).
+
+Inner products also explain every bounded linear functional on a Hilbert
+space: every element of $V'$ is simply taking the inner product with a single
+fixed vector.
+
+\begin{theorem}[Riesz Representation Theorem]\label{thm:ch08-riesz}
+If $\phi \in V'$ is a bounded linear functional on a Hilbert space $V$, then
+there exists a unique $h \in V$ such that
+\[
+  \phi(f) = \langle f, h \rangle \quad \text{for all } f \in V,
+\]
+and moreover $\|\phi\| = \|h\|$.
+\end{theorem}
+
+In particular, $(L^2(\mu))' \cong L^2(\mu)$ directly from inner-product geometry.
+
+\subsection{Orthonormal Bases}
+
+\subsubsection*{Motivation}
+
+In $\R^n$, an orthonormal basis turns vectors into coordinate lists and inner
+products into dot products. In an infinite-dimensional Hilbert space, finite
+sums are not enough; instead we use convergent infinite series, which turn
+every separable Hilbert space into a copy of $\ell^2$.
+
+\begin{definition}[orthonormal family and orthonormal basis]\label{def:ch08-onb}
+A family $\{e_k\}_{k \in \Gamma}$ in an inner product space $V$ is
+\emph{orthonormal} if every $e_k$ has length $1$ and distinct vectors are
+orthogonal ($\langle e_j, e_k \rangle = 0$ for $j \ne k$). In a Hilbert space
+$V$, an orthonormal family is an \emph{orthonormal basis} if the closure of
+its finite linear combinations equals $V$:
+$\overline{\operatorname{span}\{e_k\}_{k\in\Gamma}} = V$.
+\end{definition}
+
+For an orthonormal family $\{e_k\}_{k\in\Gamma}$ in a Hilbert space, an
+unordered infinite sum $\sum_{k\in\Gamma} \alpha_k e_k$ converges in norm if
+and only if $\sum_{k\in\Gamma} |\alpha_k|^2 < \infty$, in which case
+$\left\|\sum_{k\in\Gamma} \alpha_k e_k\right\|^2 = \sum_{k\in\Gamma} |\alpha_k|^2$.
+
+\begin{theorem}[Bessel's Inequality]\label{thm:ch08-bessel}
+For any orthonormal family $\{e_k\}_{k\in\Gamma}$ in an inner product space
+$V$ and any $f \in V$,
+\[
+  \sum_{k \in \Gamma} |\langle f, e_k \rangle|^2 \le \|f\|^2.
+\]
+\end{theorem}
+
+When the family is a full orthonormal basis (so nothing is left out), Bessel's
+inequality becomes an exact equality---conservation of energy.
+
+\begin{theorem}[Parseval's Identity]\label{thm:ch08-parseval}
+If $\{e_k\}_{k\in\Gamma}$ is an orthonormal basis of a Hilbert space $V$, then
+for all $f, g \in V$:
+\begin{enumerate}
+  \item $f = \sum_{k\in\Gamma} \langle f, e_k \rangle e_k$;
+  \item $\langle f, g \rangle = \sum_{k\in\Gamma} \langle f, e_k \rangle \overline{\langle g, e_k \rangle}$;
+  \item $\|f\|^2 = \sum_{k\in\Gamma} |\langle f, e_k \rangle|^2$ (Parseval's identity).
+\end{enumerate}
+\end{theorem}
+
+Every \emph{separable} Hilbert space (meaning it has a countable dense subset,
+which covers $\F^n$, $\ell^2$, $L^2([0,1])$, and $L^2(\R)$, though not
+$L^\infty([0,1])$) has a countable orthonormal basis built by the
+\emph{Gram--Schmidt process}. Using Zorn's Lemma, every Hilbert space has an
+orthonormal basis.

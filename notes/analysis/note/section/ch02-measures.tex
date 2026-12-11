@@ -1,0 +1,303 @@
+\section{Measures}
+
+\subsection{Outer Measure on \texorpdfstring{$\R$}{R}}
+
+\subsubsection*{Motivation}
+
+To build a better integral, we first need a way to measure the ``size'' of a
+general set $A \subset \R$ that matches the usual length when $A$ is an
+interval. A natural idea is to cover $A$ with a sequence of open intervals and
+look for the smallest possible sum of their lengths.
+
+\begin{definition}[length of an open interval]\label{def:ch02-interval-length}
+The \emph{length} $\ell(I)$ of an open interval $I \subset \R$ is $b - a$ if
+$I = (a,b)$ with $a < b$, $0$ if $I = \emptyset$, and $\infty$ if $I$ is
+unbounded.
+\end{definition}
+
+\begin{definition}[outer measure]\label{def:ch02-outer-measure}
+The \emph{outer measure} $|A|$ of a set $A \subset \R$ is
+\begin{multline*}
+  |A| = \inf\Biggl\{ \sum_{k=1}^{\infty} \ell(I_k) : I_1, I_2, \dots \\
+  \text{ are open intervals with } A \subset \bigcup_{k=1}^{\infty} I_k \Biggr\}.
+\end{multline*}
+\end{definition}
+
+Outer measure has four clean properties we want from any notion of size:
+\begin{itemize}
+  \item \emph{Countable sets have size $0$}: every finite or countable set $A
+        \subset \R$ (such as $\Q$) has $|A| = 0$, because we can cover the
+        $k$-th point by an interval of length $\varepsilon / 2^k$.
+  \item \emph{Order}: $A \subset B \implies |A| \le |B|$.
+  \item \emph{Shift invariance}: shifting a set does not change its size,
+        $|t + A| = |A|$ for any $t \in \R$, where $t + A = \{t + a : a \in A\}$.
+  \item \emph{Countable subadditivity}: for any sequence of sets
+        $A_1, A_2, \dots \subset \R$,
+        \[
+          \left| \bigcup_{k=1}^{\infty} A_k \right| \le \sum_{k=1}^{\infty} |A_k|.
+        \]
+\end{itemize}
+
+\begin{proposition}[outer measure of an interval]\label{prop:ch02-interval-outer}
+If $a < b$, then $|[a,b]| = b - a$, and the same holds for $(a,b)$, $[a,b)$,
+and $(a,b]$. Therefore every interval with more than one point is uncountable.
+\end{proposition}
+
+Notice why the last sentence follows: any countable set has size $0$, while
+$|[a,b]| = b - a > 0$. Sadly, outer measure has one fatal flaw if we allow
+\emph{every} subset of $\R$.
+
+\begin{theorem}[outer measure is not additive]\label{thm:ch02-nonadditive}
+There exist disjoint sets $A, B \subset \R$ such that $|A \cup B| \ne
+|A| + |B|$. In fact, no function defined on \emph{all} subsets of $\R$ can
+give open intervals their length, stay unchanged under shifts, and add up over
+all countable disjoint unions.
+\end{theorem}
+
+This theorem (proved using a Vitali set built via the Axiom of Choice) tells
+us something deep: the problem is not a bug in outer measure, but an
+impossibility for the set of all subsets of $\R$. We must restrict to a smaller,
+well-behaved family of ``measurable'' sets.
+
+\subsection{Measurable Spaces and Functions}
+
+\subsubsection*{Motivation}
+
+To work smoothly with limits, our family of measurable sets needs to stay
+closed when we take complements or countable unions. Once we fix such a
+family on a space $X$, we call a function $f : X \to \R$ measurable if pulling
+back simple sets of outputs gives measurable sets of inputs.
+
+\begin{definition}[$\sigma$-algebra and measurable space]\label{def:ch02-sigma-algebra}
+Let $X$ be a set. A collection $\mathcal{S}$ of subsets of $X$ is a
+\emph{$\sigma$-algebra} on $X$ if:
+\begin{enumerate}
+  \item $\emptyset \in \mathcal{S}$;
+  \item if $E \in \mathcal{S}$, then $X \setminus E \in \mathcal{S}$ (complements);
+  \item if $E_1, E_2, \dots \in \mathcal{S}$, then $\bigcup_{k=1}^{\infty} E_k \in \mathcal{S}$
+        (countable unions).
+\end{enumerate}
+The pair $(X, \mathcal{S})$ is a \emph{measurable space}, and sets in
+$\mathcal{S}$ are called \emph{$\mathcal{S}$-measurable}.
+\end{definition}
+
+From these three rules and De Morgan's laws, any $\sigma$-algebra also
+contains $X$ and is closed under finite unions, set differences $D \setminus E$,
+and countable intersections $\bigcap_{k=1}^{\infty} E_k$.
+
+Because the intersection of any collection of $\sigma$-algebras on $X$ is
+again a $\sigma$-algebra, any starting family $\mathcal{A}$ of subsets
+generates a unique \emph{smallest $\sigma$-algebra containing $\mathcal{A}$}.
+
+\begin{definition}[Borel set]\label{def:ch02-borel}
+The \emph{Borel subsets} $\mathcal{B}$ of $\R$ form the smallest
+$\sigma$-algebra on $\R$ that contains all open subsets of $\R$ (or
+equivalently, all open intervals).
+\end{definition}
+
+Every open set, closed set, countable set, countable union of closed sets, and
+countable intersection of open sets is Borel. For practical purposes, every
+subset of $\R$ you can write down explicitly is a Borel set. On the extended
+line $[-\infty, \infty]$, a set $C$ is Borel if $C \cap \R$ is Borel in $\R$.
+
+\begin{definition}[measurable function]\label{def:ch02-measurable-fn}
+Let $(X, \mathcal{S})$ be a measurable space. A function
+$f : X \to [-\infty, \infty]$ is \emph{$\mathcal{S}$-measurable} if
+$f^{-1}(B) \in \mathcal{S}$ for every Borel set $B \subset [-\infty, \infty]$,
+where $f^{-1}(B) = \{x \in X : f(x) \in B\}$. When $X \subset \R$ and
+$\mathcal{S}$ consists of the Borel subsets of $X$, $f$ is called
+\emph{Borel measurable}.
+\end{definition}
+
+You do not have to check every Borel set $B$: checking half-infinite intervals
+is enough.
+
+\begin{proposition}[simple test for measurability]\label{prop:ch02-measurable-crit}
+A function $f : X \to [-\infty, \infty]$ is $\mathcal{S}$-measurable if and
+only if $\{x \in X : f(x) > a\} \in \mathcal{S}$ for every $a \in \R$.
+\end{proposition}
+
+\begin{example}[characteristic functions]\label{ex:ch02-char-fn}
+For $E \subset X$, the \emph{characteristic function} $\chi_E : X \to \R$ is
+$1$ on $E$ and $0$ outside $E$. Then $\chi_E$ is $\mathcal{S}$-measurable if
+and only if $E \in \mathcal{S}$.
+\end{example}
+
+Almost every function we use in practice is measurable, and measurability
+survives all standard operations:
+\begin{itemize}
+  \item Every continuous function and every monotone (increasing or decreasing)
+        function on a Borel set is Borel measurable.
+  \item Sums, differences, products, and quotients (when the denominator is
+        nonzero) of measurable functions are measurable, as is $h \circ f$
+        when $h$ is Borel measurable.
+  \item If $f_1, f_2, \dots : X \to [-\infty, \infty]$ are $\mathcal{S}$-measurable,
+        then $\inf_k f_k$, $\sup_k f_k$, and the pointwise limit
+        $\lim_{k\to\infty} f_k$ (if it exists) are all $\mathcal{S}$-measurable.
+\end{itemize}
+Unlike Riemann integrability in Chapter~1, measurability never breaks under
+pointwise limits.
+
+\subsection{Measures and Their Properties}
+
+\subsubsection*{Motivation}
+
+A measure generalizes length, area, volume, mass, and probability to any
+measurable space $(X, \mathcal{S})$. Countable additivity is the key rule that
+lets us take limits inside integrals.
+
+\begin{definition}[measure and measure space]\label{def:ch02-measure}
+Let $(X, \mathcal{S})$ be a measurable space. A \emph{measure} on
+$(X, \mathcal{S})$ is a function $\mu : \mathcal{S} \to [0, \infty]$ such that
+$\mu(\emptyset) = 0$ and
+\[
+  \mu\left( \bigcup_{k=1}^{\infty} E_k \right) = \sum_{k=1}^{\infty} \mu(E_k)
+\]
+for every pairwise disjoint sequence $E_1, E_2, \dots \in \mathcal{S}$. The
+triple $(X, \mathcal{S}, \mu)$ is called a \emph{measure space}.
+\end{definition}
+
+Countable additivity also gives finite additivity (just pad with $\emptyset$).
+Common examples are:
+\begin{itemize}
+  \item \emph{Counting measure} on $X$: $\mu(E)$ is the number of points in
+        $E$ (or $\infty$ if $E$ is infinite).
+  \item \emph{Dirac measure} $\delta_c$ at a point $c \in X$: $\delta_c(E) = 1$
+        if $c \in E$, and $0$ if $c \notin E$ (models a point mass or sure outcome).
+  \item \emph{Weighted sum measure}: $\mu(E) = \sum_{x \in E} w(x)$ for
+        nonnegative weights $w(x) \ge 0$.
+  \item \emph{Lebesgue measure} on $(\R, \mathcal{B})$ (see next section).
+\end{itemize}
+
+\begin{proposition}[basic rules for measures]\label{prop:ch02-measure-props}
+Let $(X, \mathcal{S}, \mu)$ be a measure space.
+\begin{enumerate}
+  \item \emph{Order and difference}: if $D \subset E$, then $\mu(D) \le \mu(E)$;
+        if also $\mu(D) < \infty$, then $\mu(E \setminus D) = \mu(E) - \mu(D)$.
+  \item \emph{Countable subadditivity}: for any $E_1, E_2, \dots \in \mathcal{S}$
+        (even if they overlap), $\mu\left(\bigcup_{k=1}^{\infty} E_k\right) \le
+        \sum_{k=1}^{\infty} \mu(E_k)$.
+  \item \emph{Increasing unions}: if $E_1 \subset E_2 \subset \dots$, then
+        $\mu\left(\bigcup_{k=1}^{\infty} E_k\right) = \lim_{k\to\infty} \mu(E_k)$.
+  \item \emph{Decreasing intersections}: if $E_1 \supset E_2 \supset \dots$ and
+        $\mu(E_1) < \infty$, then $\mu\left(\bigcap_{k=1}^{\infty} E_k\right) =
+        \lim_{k\to\infty} \mu(E_k)$.
+\end{enumerate}
+\end{proposition}
+
+Watch out for the $\mu(E_1) < \infty$ condition in part~4! On $\R$ with
+Lebesgue measure, $E_k = [k, \infty)$ shrinks down to $\emptyset$ (size $0$),
+even though every $E_k$ has infinite measure.
+
+\subsection{Lebesgue Measure}
+
+\subsubsection*{Motivation}
+
+Theorem~\ref{thm:ch02-nonadditive} showed that outer measure is not additive
+on all subsets of $\R$. If we restrict outer measure to Borel sets (or sets
+that differ from a Borel set by a set of size $0$), additivity works again.
+
+\begin{theorem}[Lebesgue measure]\label{thm:ch02-lebesgue-measure}
+Outer measure is a genuine measure on $(\R, \mathcal{B})$. On $\mathcal{B}$,
+it is called \emph{Lebesgue measure} (often written $\lambda$).
+\end{theorem}
+
+\begin{definition}[Lebesgue measurable set]\label{def:ch02-lebesgue-measurable}
+A set $A \subset \R$ is \emph{Lebesgue measurable} if there is a Borel set
+$B \subset A$ such that $|A \setminus B| = 0$.
+\end{definition}
+
+Equivalently, $A \subset \R$ is Lebesgue measurable if it can be approximated
+arbitrarily closely in outer measure from inside by closed sets and from
+outside by open sets. The collection $\mathcal{L}$ of Lebesgue measurable sets
+is a $\sigma$-algebra containing $\mathcal{B}$ and all sets of outer measure
+$0$, and outer measure is also a measure on $(\R, \mathcal{L})$. Since any
+Lebesgue measurable set matches a Borel set up to a set of measure $0$, and
+measure-$0$ sets do not affect integrals, working on $\mathcal{B}$ or
+$\mathcal{L}$ gives the same practical results.
+
+\begin{example}[the Cantor set]\label{ex:ch02-cantor}
+Start with $[0,1]$ and keep deleting the open middle third of each remaining
+segment: first $(\tfrac{1}{3}, \tfrac{2}{3})$, then $(\tfrac{1}{9}, \tfrac{2}{9})
+\cup (\tfrac{7}{9}, \tfrac{8}{9})$, and so on. The leftover set $C$ consists of
+the numbers in $[0,1]$ that can be written in base~$3$ using only $0$s and $2$s.
+\begin{itemize}
+  \item $C$ is closed and contains no interval with more than one point.
+  \item The removed lengths add up to $\sum_{n=1}^{\infty} 2^{n-1}/3^n = 1$,
+        so $\lambda(C) = 1 - 1 = 0$.
+  \item Yet $C$ is \emph{uncountable} (replacing each $2$ by $1$ and reading in
+        base~$2$ maps $C$ onto $[0,1]$).
+\end{itemize}
+So ``measure $0$'' is much broader than ``countable.''
+\end{example}
+
+\subsection{Convergence of Measurable Functions}
+
+\subsubsection*{Motivation}
+
+Measure theory distinguishes three ways a sequence of functions $f_k$ can
+approach $f$: everywhere at the same speed (uniform), at each input on its
+own schedule (pointwise), or pointwise outside a set of size $0$ (almost
+everywhere). On spaces of finite total measure, Egorov's and Luzin's theorems
+show that measurable functions and pointwise limits are surprisingly close to
+continuous functions and uniform limits.
+
+\begin{definition}[pointwise and uniform convergence]\label{def:ch02-conv}
+Let $f_1, f_2, \dots$ and $f$ map $X$ to $\R$.
+\begin{itemize}
+  \item $f_k \to f$ \emph{pointwise} on $X$ if $\lim_{k\to\infty} f_k(x) = f(x)$
+        for every $x \in X$.
+  \item $f_k \to f$ \emph{uniformly} on $X$ if for every $\varepsilon > 0$
+        there exists $N \in \N$ such that $|f_k(x) - f(x)| < \varepsilon$ for
+        all $k \ge N$ and all $x \in X$ at the same time.
+\end{itemize}
+\end{definition}
+
+A uniform limit of continuous functions is always continuous, while a pointwise
+limit of continuous functions can develop jumps. On a finite measure space,
+however, pointwise convergence becomes uniform once we remove a tiny bad set.
+
+\begin{theorem}[Egorov's Theorem]\label{thm:ch02-egorov}
+Let $(X, \mathcal{S}, \mu)$ be a measure space with $\mu(X) < \infty$. If
+$f_1, f_2, \dots : X \to \R$ are $\mathcal{S}$-measurable and converge
+pointwise to $f : X \to \R$, then for every $\varepsilon > 0$ there is a set
+$E \in \mathcal{S}$ with $\mu(X \setminus E) < \varepsilon$ such that
+$f_k \to f$ uniformly on $E$.
+\end{theorem}
+
+Notice why $\mu(X) < \infty$ is required: on $\R$, the sliding block
+$f_k = \chi_{[k, k+1]}$ goes to $0$ at every point, but never uniformly on any
+set whose complement has finite length.
+
+\begin{definition}[simple function]\label{def:ch02-simple}
+A function is \emph{simple} if it takes only finitely many values. Every
+$\mathcal{S}$-measurable simple function has the form $\sum_{j=1}^n c_j \chi_{E_j}$
+with $E_j \in \mathcal{S}$.
+\end{definition}
+
+\begin{theorem}[approximation by simple functions]\label{thm:ch02-simple-approx}
+Let $(X, \mathcal{S})$ be a measurable space and let $f : X \to [-\infty, \infty]$
+be $\mathcal{S}$-measurable. There exists a sequence $f_1, f_2, \dots$ of
+$\mathcal{S}$-measurable simple functions such that $|f_k(x)| \le |f_{k+1}(x)|
+\le |f(x)|$ for all $k, x$, and $\lim_{k\to\infty} f_k(x) = f(x)$ pointwise
+(and uniformly if $f$ is bounded).
+\end{theorem}
+
+Theorem~\ref{thm:ch02-simple-approx} is the main tool for defining Lebesgue
+integrals: it cuts the output range into dyadic slices of size $2^{-k}$ so
+any measurable function can be built up from simple functions.
+
+\begin{theorem}[Luzin's Theorem]\label{thm:ch02-luzin}
+Let $E \subset \R$ and let $g : E \to \R$ be Borel measurable. For every
+$\varepsilon > 0$, there exist a closed set $F \subset E$ and a continuous
+function $h : \R \to \R$ such that $|E \setminus F| < \varepsilon$ and
+$h(x) = g(x)$ for all $x \in F$.
+\end{theorem}
+
+In short, any Borel measurable function can be turned into a continuous
+function on $\R$ by changing it on a set of arbitrarily small measure. (Be
+careful: $g$ itself does not have to be continuous at points of $F$ as a
+function on $E$---for example, $\chi_\Q$ jumps everywhere on $\R$, yet equals
+the continuous function $0$ on a large closed subset of $\R \setminus \Q$.)
+Finally, every Lebesgue measurable function $\R \to \R$ equals a Borel
+measurable function outside a set of measure $0$.

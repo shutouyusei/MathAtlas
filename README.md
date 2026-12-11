@@ -22,7 +22,7 @@ Rewriting what confused you is itself the study method.
 
 ## Notes
 
-- [Analysis](notes/analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, initialized)
+- [Analysis](notes/analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, Chapters 1–12)
 
 ## AI Skills & Tools
 

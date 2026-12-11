@@ -1,0 +1,201 @@
+\section{Integration}
+
+\subsection{Integration with Respect to a Measure}
+
+\subsubsection*{Motivation}
+
+In Chapter~1, the Riemann integral cut $[a,b]$ into subintervals and
+multiplied each length by the lowest value of $f$ on that subinterval. The
+Lebesgue integral uses the same idea, except it cuts the domain $X$ into
+arbitrary measurable sets $A_1, \dots, A_m$ and replaces length with any
+measure $\mu$. Letting the pieces be general measurable sets allows us to
+group inputs by their $f(x)$ values, fixing all the flaws of Riemann
+integration.
+
+\begin{definition}[$\mathcal{S}$-partition and lower Lebesgue sum]\label{def:ch03-lower-sum}
+Let $(X, \mathcal{S}, \mu)$ be a measure space. An
+\emph{$\mathcal{S}$-partition} of $X$ is a finite list $P = (A_1, \dots, A_m)$
+of disjoint sets in $\mathcal{S}$ whose union is $X$. For an
+$\mathcal{S}$-measurable function $f : X \to [0, \infty]$, the
+\emph{lower Lebesgue sum} is
+\[
+  L(f, P) = \sum_{j=1}^m \mu(A_j) \inf_{A_j} f,
+\]
+using the rule $0 \cdot \infty = \infty \cdot 0 = 0$.
+\end{definition}
+
+\begin{definition}[integral of a nonnegative function]\label{def:ch03-nonneg-integral}
+For $(X, \mathcal{S}, \mu)$ and an $\mathcal{S}$-measurable function
+$f : X \to [0, \infty]$, the \emph{integral} of $f$ with respect to $\mu$ is
+\[
+  \int f \, d\mu = \sup\{ L(f, P) : P \text{ is an } \mathcal{S}\text{-partition of } X \}.
+\]
+\end{definition}
+
+Equivalently, $\int f \, d\mu$ is the supremum of $\sum_{j=1}^m c_j \mu(A_j)$
+over all nonnegative measurable simple functions $\sum_{j=1}^m c_j \chi_{A_j}
+\le f$. Several basic facts follow right away:
+\begin{itemize}
+  \item \emph{Simple functions}: $\int \chi_E \, d\mu = \mu(E)$ for $E \in \mathcal{S}$,
+        and $\int \left(\sum_{k=1}^n c_k \chi_{E_k}\right) d\mu = \sum_{k=1}^n c_k \mu(E_k)$
+        when the sets $E_k$ are disjoint and $c_k \ge 0$.
+  \item \emph{Dirichlet function fixed}: under Lebesgue measure $\lambda$ on
+        $\R$, $\int \chi_{\Q} \, d\lambda = \lambda(\Q) = 0$ and
+        $\int \chi_{[0,1]\setminus\Q} \, d\lambda = 1$.
+  \item \emph{Counting measure = sum}: if $\mu$ is counting measure on $\N$ and
+        $b_k \ge 0$, then $\int b \, d\mu = \sum_{k=1}^{\infty} b_k$.
+  \item \emph{Order}: $0 \le f \le g \implies \int f \, d\mu \le \int g \, d\mu$.
+\end{itemize}
+
+The first great limit theorem handles increasing sequences of nonnegative
+functions with no extra bounds needed.
+
+\begin{theorem}[Monotone Convergence Theorem]\label{thm:ch03-mct}
+Let $(X, \mathcal{S}, \mu)$ be a measure space and let
+$0 \le f_1 \le f_2 \le \dots$ be an increasing sequence of
+$\mathcal{S}$-measurable functions with limit $f(x) = \lim_{k\to\infty} f_k(x)$.
+Then
+\[
+  \lim_{k \to \infty} \int f_k \, d\mu = \int f \, d\mu.
+\]
+\end{theorem}
+
+Using simple-function approximations (Theorem~\ref{thm:ch02-simple-approx}),
+the Monotone Convergence Theorem proves that integration is additive for
+nonnegative functions: $\int (f + g)\,d\mu = \int f\,d\mu + \int g\,d\mu$.
+Thus for any $f_k \ge 0$, we can always swap an infinite sum and an integral:
+\[
+  \int \left(\sum_{k=1}^{\infty} f_k\right) d\mu
+  = \sum_{k=1}^{\infty} \int f_k \, d\mu.
+\]
+
+To integrate functions that take both positive and negative values, split $f$
+into its positive and negative parts.
+
+\begin{definition}[positive/negative parts and general integral]\label{def:ch03-real-integral}
+For $f : X \to [-\infty, \infty]$, set $f^+(x) = \max(f(x), 0)$ and
+$f^-(x) = \max(-f(x), 0)$, so $f = f^+ - f^-$ and $|f| = f^+ + f^-$. If $f$ is
+$\mathcal{S}$-measurable and at least one of $\int f^+\,d\mu$ or $\int f^-\,d\mu$
+is finite, define
+\[
+  \int f \, d\mu = \int f^+ \, d\mu - \int f^- \, d\mu.
+\]
+\end{definition}
+
+If both $\int f^+ \, d\mu = \infty$ and $\int f^- \, d\mu = \infty$ (for
+example, $f(x) = 1$ for $x \ge 0$ and $-1$ for $x < 0$ on $\R$), then $\int f\,d\mu$
+is undefined to avoid $\infty - \infty$. Both integrals are finite if and only
+if $\int |f|\,d\mu < \infty$.
+
+\begin{proposition}[linearity and order properties]\label{prop:ch03-linearity}
+Let $(X, \mathcal{S}, \mu)$ be a measure space and let $f, g : X \to \R$ be
+$\mathcal{S}$-measurable with $\int |f|\,d\mu < \infty$ and $\int |g|\,d\mu < \infty$.
+\begin{enumerate}
+  \item \emph{Linearity}: $\int (cf + g)\,d\mu = c\int f\,d\mu + \int g\,d\mu$
+        for all $c \in \R$.
+  \item \emph{Order}: if $f \le g$, then $\int f\,d\mu \le \int g\,d\mu$.
+  \item \emph{Triangle inequality}: $\left|\int f\,d\mu\right| \le \int |f|\,d\mu$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Limits of Integrals and Integrals of Limits}
+
+\subsubsection*{Motivation}
+
+In machine learning, optimization, and probability, we constantly need to know
+when we can swap a limit (or derivative) and an integral:
+\[
+  \lim_{k \to \infty} \int f_k \, d\mu \stackrel{?}{=} \int \left(\lim_{k\to\infty} f_k\right) d\mu.
+\]
+For example, this justifies differentiating under an expectation in policy
+gradients or variational inference.
+
+For any $E \in \mathcal{S}$, the integral over $E$ is $\int_E f\,d\mu =
+\int \chi_E f\,d\mu$, which satisfies $\left|\int_E f\,d\mu\right| \le \mu(E)
+\sup_E |f|$. Also, sets of measure $0$ never affect an integral.
+
+\begin{definition}[almost everywhere]\label{def:ch03-ae}
+A property holds \emph{$\mu$-almost everywhere} (written \emph{a.e.}) if it
+holds everywhere except possibly on a subset of measure $0$.
+\end{definition}
+
+If $f = g$ $\mu$-almost everywhere, then $\int f\,d\mu = \int g\,d\mu$.
+Because of this, all limit theorems below still hold if convergence and
+bounds only hold almost everywhere.
+
+\begin{theorem}[Bounded Convergence Theorem]\label{thm:ch03-bct}
+Let $(X, \mathcal{S}, \mu)$ have finite total measure $\mu(X) < \infty$. If
+measurable functions $f_k : X \to \R$ converge pointwise (or a.e.) to $f$ and
+$|f_k(x)| \le c$ for some constant $c > 0$ and all $k, x$, then
+\[
+  \lim_{k\to\infty} \int f_k \, d\mu = \int f \, d\mu.
+\]
+\end{theorem}
+
+Unlike Riemann integration, we do not have to assume $f$ is integrable in
+advance. Egorov's Theorem explains why this works: $f_k \to f$ uniformly
+except on a tiny set where the constant bound $c$ keeps the error small.
+
+Replacing the constant $c$ and finite space $\mu(X) < \infty$ with a single
+integrable bounding function $g$ gives the most useful convergence theorem in
+analysis.
+
+\begin{theorem}[Dominated Convergence Theorem]\label{thm:ch03-dct}
+Let $(X, \mathcal{S}, \mu)$ be any measure space, and suppose measurable
+functions $f_k$ converge to $f$ $\mu$-almost everywhere. If there is a
+measurable function $g : X \to [0, \infty]$ such that
+\[
+  \int g \, d\mu < \infty \qquad \text{and} \qquad |f_k(x)| \le g(x)
+\]
+for all $k \in \N$ and a.e.\ $x \in X$, then
+\[
+  \lim_{k\to\infty} \int f_k \, d\mu = \int f \, d\mu.
+\]
+\end{theorem}
+
+Without an integrable bounding function $g$, the conclusion can fail in two
+classic ways:
+\begin{itemize}
+  \item \emph{Mass escaping to infinity}: on $\R$, $f_k = \chi_{[k, k+1]} \to 0$
+        pointwise, yet $\int f_k\,d\lambda = 1 \not\to 0$. Here $\sup_k f_k =
+        \chi_{[1,\infty)}$ has infinite integral.
+  \item \emph{Tall narrow spike}: on $[0,1]$, $f_k = k\chi_{(0, 1/k)} \to 0$
+        pointwise, yet $\int f_k\,d\lambda = 1 \not\to 0$. Here $\sup_k f_k(x)$
+        behaves like $1/x$, which is not integrable on $(0,1]$.
+\end{itemize}
+Whenever a single integrable function $g$ keeps $|f_k| \le g$, neither escape
+nor blow-up can happen, so you can safely swap limits and integrals.
+
+Lebesgue measure also tells us exactly which bounded functions have a Riemann
+integral.
+
+\begin{theorem}[when a function is Riemann integrable]\label{thm:ch03-riemann-ae}
+A bounded function $f : [a,b] \to \R$ is Riemann integrable if and only if
+the set of points in $[a,b]$ where $f$ is discontinuous has Lebesgue measure $0$.
+Whenever it is Riemann integrable, its Riemann and Lebesgue integrals are
+equal: $\int_a^b f = \int_{[a,b]} f\,d\lambda$.
+\end{theorem}
+
+From now on, $\int_a^b f(x)\,dx$ means the Lebesgue integral $\int_{(a,b)} f\,d\lambda$
+(even when $a = -\infty$ or $b = \infty$).
+
+Finally, we name the space of functions whose absolute value has a finite
+integral.
+
+\begin{definition}[$\mathcal{L}^1(\mu)$ and the $L^1$-norm]\label{def:ch03-l1}
+For a measure space $(X, \mathcal{S}, \mu)$ and measurable $f$, set
+$\|f\|_1 = \int |f|\,d\mu$. Define
+\[
+  \mathcal{L}^1(\mu) = \{ f : X \to \R \text{ measurable with } \|f\|_1 < \infty \}.
+\]
+When $\mu$ is Lebesgue measure on $\R$, we write $\mathcal{L}^1(\R)$ (or
+$L^1(\R)$ once functions equal a.e.\ are treated as the same element).
+\end{definition}
+
+On $\mathcal{L}^1(\mu)$, $\|f\|_1$ satisfies $\|cf\|_1 = |c|\|f\|_1$, the
+triangle inequality $\|f + g\|_1 \le \|f\|_1 + \|g\|_1$, and $\|f\|_1 = 0 \iff
+f = 0$ a.e. Any function in $\mathcal{L}^1(\mu)$ can be approximated in
+$\|\cdot\|_1$ by simple functions, and any function in $\mathcal{L}^1(\R)$
+can be approximated in $\|\cdot\|_1$ by \emph{step functions} (finite sums of
+interval indicators) and by \emph{continuous functions that vanish outside a
+bounded interval}.

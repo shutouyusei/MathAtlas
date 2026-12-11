@@ -1,0 +1,130 @@
+\section{\texorpdfstring{$L^p$}{Lp} Spaces}
+
+\subsection{\texorpdfstring{$\mathcal{L}^p(\mu)$}{Lp(mu)}, H\"older's Inequality, and Minkowski's Inequality}
+
+\subsubsection*{Motivation}
+
+Different tasks care about different ways of measuring size: $\|f\|_1$ adds up
+total error or probability mass (favoring sparsity), $\|f\|_2$ measures energy
+and variance (giving Euclidean geometry), and $\|f\|_\infty$ measures
+worst-case peak error. The $L^p$ spaces put all of these into one framework
+for $1 \le p \le \infty$.
+
+\begin{definition}[$p$-norm and $\mathcal{L}^p(\mu)$]\label{def:ch07-lp-fn}
+Let $(X, \mathcal{S}, \mu)$ be a measure space, $0 < p < \infty$, and
+$f : X \to \F$ be $\mathcal{S}$-measurable. The \emph{$p$-norm} of $f$ is
+\[
+  \|f\|_p = \left( \int |f|^p \, d\mu \right)^{1/p}.
+\]
+For $p = \infty$, the \emph{essential supremum} $\|f\|_\infty$ is the smallest
+number $t > 0$ such that $|f(x)| \le t$ almost everywhere:
+\[
+  \|f\|_\infty = \inf\{ t > 0 : \mu(\{x \in X : |f(x)| > t\}) = 0 \}.
+\]
+For $0 < p \le \infty$, let $\mathcal{L}^p(\mu)$ be the vector space of
+$\mathcal{S}$-measurable functions $f : X \to \F$ with $\|f\|_p < \infty$.
+When $\mu$ is counting measure on $\N$, this sequence space is written $\ell^p$.
+\end{definition}
+
+Wait: $\|\cdot\|_p$ only obeys the triangle inequality when $p \ge 1$. For
+$0 < p < 1$, it fails even in $\R^2$: with $p = 1/2$, $\|(1,0)\|_{1/2} +
+\|(0,1)\|_{1/2} = 2$, while $\|(1,1)\|_{1/2} = (\sqrt{1} + \sqrt{1})^2 = 4 > 2$.
+That is why we require $p \ge 1$ for normed spaces.
+
+To prove the triangle inequality and study dual spaces for $p \ge 1$, we pair
+$p$ with its dual exponent $p'$.
+
+\begin{definition}[dual exponent]\label{def:ch07-dual-exp}
+For $1 \le p \le \infty$, the \emph{dual exponent} $p' \in [1, \infty]$ satisfies
+\[
+  \frac{1}{p} + \frac{1}{p'} = 1,
+\]
+with $1' = \infty$, $\infty' = 1$, and $2' = 2$.
+\end{definition}
+
+\begin{theorem}[H\"older's Inequality]\label{thm:ch07-holder}
+Let $(X, \mathcal{S}, \mu)$ be a measure space, $1 \le p \le \infty$, and
+$f, h : X \to \F$ be $\mathcal{S}$-measurable. Then
+\[
+  \|fh\|_1 = \int |fh|\,d\mu \le \|f\|_p \|h\|_{p'}.
+\]
+\end{theorem}
+
+When $p = p' = 2$, this is Cauchy--Schwarz; when $p = 1$, $p' = \infty$, it
+says $\int |fh|\,d\mu \le \|f\|_1 \|h\|_\infty$. On a \emph{finite} measure
+space ($\mu(X) < \infty$), H\"older's Inequality nests the $L^p$ spaces: if
+$0 < p < q < \infty$, then
+\[
+  \|f\|_p \le \mu(X)^{(q-p)/(pq)} \|f\|_q \implies L^q(\mu) \subset L^p(\mu).
+\]
+On a probability space ($\mu(X) = 1$), $\|f\|_p \le \|f\|_q$ whenever $p < q$:
+a finite higher moment guarantees finite lower moments. On an infinite space
+like $\R$, neither inclusion holds in general, while on $\N$ (counting
+measure) it reverses: $\ell^p \subset \ell^q$ for $p < q$.
+
+\begin{theorem}[Minkowski's Inequality]\label{thm:ch07-minkowski}
+If $(X, \mathcal{S}, \mu)$ is a measure space, $1 \le p \le \infty$, and
+$f, g \in \mathcal{L}^p(\mu)$, then
+\[
+  \|f + g\|_p \le \|f\|_p + \|g\|_p.
+\]
+\end{theorem}
+
+Also, for $1 \le p < \infty$ (and $p = \infty$ if $\mu$ is $\sigma$-finite),
+you can compute $\|f\|_p$ by testing against unit vectors in $L^{p'}$:
+\[
+  \|f\|_p = \sup\left\{ \left|\int fh\,d\mu\right| :
+  h \in \mathcal{L}^{p'}(\mu),\ \|h\|_{p'} \le 1 \right\}.
+\]
+
+\subsection{\texorpdfstring{$L^p(\mu)$}{Lp(mu)} as a Banach Space and Duality}
+
+\subsubsection*{Motivation}
+
+One small detail stops $\mathcal{L}^p(\mu)$ from being a normed vector space:
+a nonzero function $f$ that is only nonzero on a set of measure $0$ has
+$\|f\|_p = 0$. Treating functions that agree almost everywhere as the same
+object fixes this and makes $L^p(\mu)$ a Banach space.
+
+\begin{definition}[quotient space $L^p(\mu)$]\label{def:ch07-lp-quotient}
+Let $\mathcal{Z}(\mu)$ be the subspace of measurable functions equal to $0$
+$\mu$-a.e., and write $\tilde{f} = \{f + z : z \in \mathcal{Z}(\mu)\}$ for the
+set of functions agreeing with $f$ almost everywhere. Define
+\[
+  L^p(\mu) = \{ \tilde{f} : f \in \mathcal{L}^p(\mu) \},
+  \qquad \|\tilde{f}\|_p = \|f\|_p.
+\]
+For measurable $E \subset \R$, $L^p(E)$ means $L^p(\lambda_E)$.
+\end{definition}
+
+In practice, we simply write $f \in L^p(\mu)$ and treat elements of $L^p(\mu)$
+as functions, remembering that changing $f$ on a set of measure $0$ does not
+change the element. (For counting measure on $\N$, there are no nonempty
+measure-$0$ sets, so $\mathcal{L}^p = L^p = \ell^p$.)
+
+\begin{theorem}[$L^p(\mu)$ is a Banach space]\label{thm:ch07-lp-banach}
+For every measure space $(X, \mathcal{S}, \mu)$ and $1 \le p \le \infty$,
+$(L^p(\mu), \|\cdot\|_p)$ is a Banach space. Moreover, if $f_k \to f$ in
+$L^p(\mu)$, then some subsequence $f_{k_m}$ converges to $f$ pointwise
+$\mu$-almost everywhere.
+\end{theorem}
+
+The second part is an important warning: converging in $L^p$ does \emph{not}
+force pointwise convergence everywhere (for instance, narrow pulses sweeping
+across $[0,1]$ can have $\|f_k\|_p \to 0$ while still hitting every point
+infinitely often), but passing to a fast enough subsequence gives a.e.\
+pointwise convergence.
+
+Finally, every $h \in L^{p'}(\mu)$ gives a bounded linear functional on
+$L^p(\mu)$ via $\phi_h(f) = \int fh\,d\mu$.
+
+\begin{theorem}[duality embedding and $\ell^p$ duality]\label{thm:ch07-duality}
+Let $(X, \mathcal{S}, \mu)$ be a measure space and $1 < p \le \infty$ (or
+$p = 1$ with $\mu$ $\sigma$-finite). Then $h \mapsto \phi_h$ maps
+$L^{p'}(\mu)$ one-to-one into $(L^p(\mu))'$ and keeps norms the same
+($\|\phi_h\| = \|h\|_{p'}$). For $\ell^p$ with $1 \le p < \infty$, it covers
+all of $(\ell^p)'$, so $(\ell^p)' \cong \ell^{p'}$.
+\end{theorem}
+
+For $p = \infty$, the map need not be onto: $(L^\infty(\mu))'$ can be strictly
+bigger than $L^1(\mu)$.
