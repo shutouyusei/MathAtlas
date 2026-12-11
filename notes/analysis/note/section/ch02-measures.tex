@@ -2,20 +2,54 @@
 
 \subsection{Outer Measure on \texorpdfstring{$\R$}{R}}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 To build a better integral, we first need a way to measure the ``size'' of a
 general set $A \subset \R$ that matches the usual length when $A$ is an
 interval. A natural idea is to cover $A$ with a sequence of open intervals and
-look for the smallest possible sum of their lengths.
+look for the smallest possible sum of their lengths
+(Figure~\ref{fig:ch02-covers}).
+\end{motivation}
 
-\begin{definition}[length of an open interval]\label{def:ch02-interval-length}
-The \emph{length} $\ell(I)$ of an open interval $I \subset \R$ is $b - a$ if
-$I = (a,b)$ with $a < b$, $0$ if $I = \emptyset$, and $\infty$ if $I$ is
-unbounded.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.7cm, y=1cm, font=\footnotesize]
+  % set A = [0.4,1.3] U [2.1,3.0] U {3.7}, drawn on two copies of the line
+  \foreach \y/\lab in {1.5/{Loose cover}, 0/{Tight cover}} {
+    \draw[->] (-0.2,\y) -- (4.3,\y);
+    \draw[line width=2.5pt, black] (0.4,\y) -- (1.3,\y);
+    \draw[line width=2.5pt, black] (2.1,\y) -- (3.0,\y);
+    \fill (3.7,\y) circle (1.6pt);
+    \node[anchor=west] at (-0.2,\y+0.75) {\lab};
+  }
+  \node[below] at (0.85,1.45) {$A$};
+  % loose cover: one interval (0.1, 4.0)
+  \draw[red!70!black, thick, {Parenthesis[]}-{Parenthesis[]}] (0.1,1.85) -- (4.0,1.85);
+  \node[red!70!black, anchor=west] at (2.6,2.25) {sum $= 3.9$};
+  % tight cover: three intervals hugging the pieces of A
+  \draw[blue!60!black, thick, {Parenthesis[]}-{Parenthesis[]}] (0.3,0.35) -- (1.4,0.35);
+  \draw[blue!60!black, thick, {Parenthesis[]}-{Parenthesis[]}] (2.0,0.35) -- (3.1,0.35);
+  \draw[blue!60!black, thick, {Parenthesis[]}-{Parenthesis[]}] (3.62,0.35) -- (3.78,0.35);
+  \node[blue!60!black, anchor=west] at (2.6,0.75) {sum $= 2.36$};
+\end{tikzpicture}
+\caption{Two ways to cover the same set $A$ (black) with open intervals.
+Red wastes length on gaps; blue fits closely. The outer measure $|A|$ is the
+smallest total length any cover can reach.}
+\label{fig:ch02-covers}
+\end{figure}
+
+\begin{definition}[length of an open interval; Axler~2.1]\label{def:ch02-interval-length}
+The \emph{length} of an open interval $I \subset \R$ is
+\[
+  \ell(I) =
+  \begin{cases}
+    b - a  & \text{if } I = (a,b),\ a < b,\\
+    0      & \text{if } I = \emptyset,\\
+    \infty & \text{if } I \text{ is unbounded.}
+  \end{cases}
+\]
 \end{definition}
 
-\begin{definition}[outer measure]\label{def:ch02-outer-measure}
+\begin{definition}[outer measure; Axler~2.2]\label{def:ch02-outer-measure}
 The \emph{outer measure} $|A|$ of a set $A \subset \R$ is
 \begin{multline*}
   |A| = \inf\Biggl\{ \sum_{k=1}^{\infty} \ell(I_k) : I_1, I_2, \dots \\
@@ -23,52 +57,185 @@ The \emph{outer measure} $|A|$ of a set $A \subset \R$ is
 \end{multline*}
 \end{definition}
 
-Outer measure has four clean properties we want from any notion of size:
+Why open intervals? Closed intervals would give the same value, so the choice
+is only a technical convenience.
+
+Outer measure has four properties we want from any notion of size:
 \begin{itemize}
-  \item \emph{Countable sets have size $0$}: every finite or countable set $A
-        \subset \R$ (such as $\Q$) has $|A| = 0$, because we can cover the
-        $k$-th point by an interval of length $\varepsilon / 2^k$.
-  \item \emph{Order}: $A \subset B \implies |A| \le |B|$.
-  \item \emph{Shift invariance}: shifting a set does not change its size,
-        $|t + A| = |A|$ for any $t \in \R$, where $t + A = \{t + a : a \in A\}$.
-  \item \emph{Countable subadditivity}: for any sequence of sets
-        $A_1, A_2, \dots \subset \R$,
-        \[
-          \left| \bigcup_{k=1}^{\infty} A_k \right| \le \sum_{k=1}^{\infty} |A_k|.
-        \]
+  \item \emph{Countable sets have size $0$} (Axler~2.4): e.g.\ $|\Q| = 0$. Cover the
+        $k$-th point by an interval of length $\varepsilon / 2^k$; the total
+        is at most $\varepsilon$.
+  \item \emph{Bigger set, bigger size} (2.5): $A \subset B \implies |A| \le |B|$.
+  \item \emph{Shifting keeps size} (2.7): $|t + A| = |A|$, where
+        $t + A = \{t + a : a \in A\}$.
+  \item \emph{Size of a union is at most the sum} (2.8):
+        $\bigl| \bigcup_{k} A_k \bigr| \le \sum_{k} |A_k|$
+        for any sets $A_1, A_2, \dots \subset \R$.
 \end{itemize}
 
-\begin{proposition}[outer measure of an interval]\label{prop:ch02-interval-outer}
-If $a < b$, then $|[a,b]| = b - a$, and the same holds for $(a,b)$, $[a,b)$,
-and $(a,b]$. Therefore every interval with more than one point is uncountable.
+\begin{proposition}[outer measure of an interval; Axler~2.14]\label{prop:ch02-interval-outer}
+Let $a, b \in \R$ with $a < b$. Then
+\[
+  |[a,b]| = |(a,b)| = |[a,b)| = |(a,b]| = b - a.
+\]
 \end{proposition}
 
-Notice why the last sentence follows: any countable set has size $0$, while
-$|[a,b]| = b - a > 0$. Sadly, outer measure has one fatal flaw if we allow
-\emph{every} subset of $\R$.
+Here $|[a,b]|$ is the outer measure of the set $[a,b]$, not an absolute
+value. The proposition says outer measure gives every interval its usual
+length.
 
-\begin{theorem}[outer measure is not additive]\label{thm:ch02-nonadditive}
-There exist disjoint sets $A, B \subset \R$ such that $|A \cup B| \ne
-|A| + |B|$. In fact, no function defined on \emph{all} subsets of $\R$ can
-give open intervals their length, stay unchanged under shifts, and add up over
-all countable disjoint unions.
+Why is $|[a,b]| = b - a$? We show two bounds
+(Figure~\ref{fig:ch02-two-bounds}).
+\begin{itemize}
+  \item $\le$: the single interval $(a - \varepsilon, b + \varepsilon)$
+        covers $[a,b]$ and has length $b - a + 2\varepsilon$.
+  \item $\ge$: \emph{finitely} many open intervals that cover $[a,b]$ must
+        overlap from $a$ to $b$, so their lengths add up to at least $b - a$.
+        A cover may have infinitely many intervals, but the Heine--Borel
+        Theorem below lets us keep just finitely many.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=4.2cm, y=1cm, font=\footnotesize]
+  \tikzset{oi/.style={thick, {Parenthesis[]}-{Parenthesis[]}}}
+  % row 1: upper bound, one interval
+  \node[anchor=west] at (-0.05,2.45) {$\le$: one interval};
+  \draw[->] (-0.05,1.6) -- (1.2,1.6);
+  \draw[line width=2.5pt] (0.15,1.6) -- (1,1.6);
+  \draw[oi, red!70!black] (0.08,1.85) -- (1.07,1.85);
+  \node[red!70!black, above] at (0.575,1.85) {length $b - a + 2\varepsilon$};
+  % row 2: lower bound, finitely many overlapping intervals
+  \node[anchor=west] at (-0.05,1.05) {$\ge$: finitely many, no gaps};
+  \draw[->] (-0.05,0) -- (1.2,0);
+  \draw[line width=2.5pt] (0.15,0) -- (1,0);
+  \draw[oi, blue!60!black] (0.08,0.25) -- (0.45,0.25);
+  \draw[oi, blue!60!black] (0.38,0.5) -- (0.76,0.5);
+  \draw[oi, blue!60!black] (0.69,0.25) -- (1.06,0.25);
+  \node[blue!60!black, anchor=west] at (0.78,0.62) {total $\ge b - a$};
+  \foreach \y in {0,1.6} {
+    \node[below] at (0.15,\y-0.05) {$a$};
+    \node[below] at (1,\y-0.05) {$b$};
+  }
+\end{tikzpicture}
+\caption{The two bounds behind $|[a,b]| = b - a$.}
+\label{fig:ch02-two-bounds}
+\end{figure}
+
+\begin{definition}[open cover; finite subcover; Axler~2.10]\label{def:ch02-open-cover}
+Let $A \subset \R$.
+\begin{itemize}
+  \item A collection $\mathcal{C}$ of open subsets of $\R$ is an
+        \emph{open cover} of $A$ if $A$ is contained in the union of all the
+        sets in $\mathcal{C}$.
+  \item An open cover $\mathcal{C}$ of $A$ has a \emph{finite subcover} if
+        $A$ is contained in the union of some finite list of sets in
+        $\mathcal{C}$.
+\end{itemize}
+\end{definition}
+
+The sets in an open cover may overlap and may stick out past $A$; they only
+must leave no point of $A$ uncovered.
+
+\begin{theorem}[Heine--Borel Theorem; Axler~2.12]\label{thm:ch02-heine-borel}
+Let $F \subset \R$ be closed and bounded. Then every open cover of $F$ has a
+finite subcover.
 \end{theorem}
 
-This theorem (proved using a Vitali set built via the Axiom of Choice) tells
-us something deep: the problem is not a bug in outer measure, but an
-impossibility for the set of all subsets of $\R$. We must restrict to a smaller,
-well-behaved family of ``measurable'' sets.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=4.2cm, y=1cm, font=\footnotesize]
+  \tikzset{oi/.style={thick, {Parenthesis[]}-{Parenthesis[]}}}
+  % row 1: an infinite open cover of [0,1] (centers 0, 0.1, ..., 1)
+  \node[anchor=west] at (-0.15,4.75) {An open cover of $[0,1]$};
+  \draw[->] (-0.15,3.6) -- (1.3,3.6);
+  \draw[line width=2.5pt] (0,3.6) -- (1,3.6);
+  \foreach \i in {0,...,10}
+    \draw[oi, gray] ({\i*0.1-0.12},{3.85+0.25*mod(\i,3)}) -- ({\i*0.1+0.12},{3.85+0.25*mod(\i,3)});
+  \node[gray, anchor=west] at (1.14,4.1) {$\cdots$};
+  % row 2: a finite subcover chosen from it (every second interval)
+  \node[anchor=west] at (-0.15,2.85) {A finite subcover: 6 of them};
+  \draw[->] (-0.15,1.95) -- (1.3,1.95);
+  \draw[line width=2.5pt] (0,1.95) -- (1,1.95);
+  \foreach \i in {0,...,5}
+    \draw[oi, blue!60!black] ({\i*0.2-0.12},{2.2+0.25*mod(\i,2)}) -- ({\i*0.2+0.12},{2.2+0.25*mod(\i,2)});
+\end{tikzpicture}
+\caption{An infinite open cover of $[0,1]$ (top) and a finite subcover (bottom).}
+\label{fig:ch02-heine-borel}
+\end{figure}
+
+So any cover of $[a,b]$ by open intervals has a finite part with total
+length at least $b - a$ (Figure~\ref{fig:ch02-heine-borel}, bottom); the
+whole cover is even longer. This proves $|[a,b]| \ge b - a$.
+Heine--Borel needs $F$ to be both closed and bounded. Drop either one and it
+can fail (Figure~\ref{fig:ch02-hb-fails}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=4.2cm, y=1cm, font=\footnotesize]
+  % row 1: (0,1] with the cover (1/n, 2): no finite subcover
+  \node[anchor=west] at (-0.15,1.45) {Not closed: $(0,1]$ and the intervals $(\tfrac1n, 2)$};
+  \draw[->] (-0.15,0) -- (1.3,0);
+  \draw[line width=2.5pt] (0,0) -- (1,0);
+  \draw[fill=white] (0,0) circle (1.8pt);
+  \foreach \n in {2,...,6}
+    \draw[thick, red!70!black, {Parenthesis[]}-] ({1/\n},{0.2*(\n-1)}) -- (1.22,{0.2*(\n-1)});
+  \node[red!70!black, anchor=west] at (1.22,0.6) {$\to 2$};
+  \node[below] at (0,-0.05) {$0$};
+  \node[below] at (1,-0.05) {$1$};
+  % row 2: R with the cover (-n, n): no finite subcover
+  \node[anchor=west] at (-0.15,-0.75) {Not bounded: $\R$ and the intervals $(-n, n)$};
+  \draw[<->, line width=2.5pt] (-0.15,-2) -- (1.3,-2);
+  \foreach \n in {1,...,4}
+    \draw[thick, red!70!black, {Parenthesis[]}-{Parenthesis[]}]
+      ({0.575-0.16*\n},{-2+0.22*\n}) -- ({0.575+0.16*\n},{-2+0.22*\n});
+  \node[red!70!black, anchor=west] at (1.22,-1.35) {$\cdots$};
+  \node[below] at (0.575,-2.05) {$0$};
+\end{tikzpicture}
+\caption{No finite subcover: $(0,1]$ is not closed (top); $\R$ is not bounded (bottom).}
+\label{fig:ch02-hb-fails}
+\end{figure}
+
+We also want one more property: \emph{additivity}. If a set is split into
+disjoint pieces, its size should be the sum of the sizes of the pieces; for
+example, $|[0,2]| = |[0,1)| + |[1,2]|$. Without it, the size of a set would
+depend on how we cut it up. The better integral we are after adds up
+``value $\times$ size'' over the pieces of a set, so it gives a
+well-defined answer only if size is additive. We need this even for
+countably many pieces, so that the integral behaves well under limits.
+
+Sadly, additivity fails if we allow \emph{every} subset of $\R$.
+
+\begin{theorem}[outer measure is not additive; Axler~2.18]\label{thm:ch02-nonadditive}
+There exist disjoint sets $A, B \subset \R$ with $|A \cup B| \ne |A| + |B|$.
+\end{theorem}
+
+No other notion of size can fix this either: no function on \emph{all}
+subsets of $\R$ gives intervals their length, is unchanged by shifts, and is
+countably additive (Axler~2.22). So we give up on measuring every set and
+measure only a smaller collection of ``measurable'' sets.
 
 \subsection{Measurable Spaces and Functions}
 
-\subsubsection*{Motivation}
+\begin{motivation}
+In the previous section (Theorem~\ref{thm:ch02-nonadditive}), additivity failed
+on \emph{all} subsets of $\R$. Here we restrict to a smaller collection of
+``measurable'' sets---a \emph{measurable space}---where additivity can work:
+\begin{itemize}
+  \item \emph{Complements ($X \setminus E$)}: cut overlapping sets into
+        disjoint pieces so additivity applies.
+  \item \emph{Countable unions ($\bigcup_{k=1}^{\infty} E_k$)}: glue countably
+        many pieces for countable additivity and limits.
+  \item \emph{No uncountable unions}: gluing points $\{x\}$ uncountably
+        rebuilds \emph{every} subset of $\R$, bringing back the non-additive
+        sets of Theorem~\ref{thm:ch02-nonadditive}.
+\end{itemize}
+With a measurable space in place, we then define \emph{measurable functions}
+$f : X \to \R$: functions that pull simple output sets back to measurable
+input sets and survive limits.
+\end{motivation}
 
-To work smoothly with limits, our family of measurable sets needs to stay
-closed when we take complements or countable unions. Once we fix such a
-family on a space $X$, we call a function $f : X \to \R$ measurable if pulling
-back simple sets of outputs gives measurable sets of inputs.
-
-\begin{definition}[$\sigma$-algebra and measurable space]\label{def:ch02-sigma-algebra}
+\begin{definition}[$\sigma$-algebra and measurable space; Axler~2.23, 2.26]\label{def:ch02-sigma-algebra}
 Let $X$ be a set. A collection $\mathcal{S}$ of subsets of $X$ is a
 \emph{$\sigma$-algebra} on $X$ if:
 \begin{enumerate}
@@ -83,70 +250,255 @@ $\mathcal{S}$ are called \emph{$\mathcal{S}$-measurable}.
 
 From these three rules and De Morgan's laws, any $\sigma$-algebra also
 contains $X$ and is closed under finite unions, set differences $D \setminus E$,
-and countable intersections $\bigcap_{k=1}^{\infty} E_k$.
+and countable intersections $\bigcap_{k=1}^{\infty} E_k$
+(Figure~\ref{fig:ch02-sigma-algebra}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]
+  \tikzset{
+    card/.style={rounded corners=2.5pt, fill=white, draw=blue!45!black},
+    inpt/.style={circle, minimum size=10pt, inner sep=0pt, fill=blue!22, draw=blue!60!black, thick, font=\tiny, text=blue!60!black},
+    outpt/.style={circle, minimum size=10pt, inner sep=0pt, fill=white, draw=gray!50, font=\tiny, text=gray!60},
+    badpt/.style={circle, minimum size=10pt, inner sep=0pt, fill=red!18, draw=red!70!black, thick, font=\tiny, text=red!70!black}
+  }
+  % outer sigma-algebra box
+  \draw[rounded corners=4pt, fill=blue!6, draw=blue!60!black, thick] (0, 0) rectangle (5.55, 3.10);
+  \node[anchor=west, blue!60!black] at (0.15, 2.84) {\textbf{$\mathcal{S}$} \scriptsize (on $X = \{1,2,3\}$)};
+  % card 1: empty set (top-left)
+  \draw[card] (0.20, 1.72) rectangle (1.95, 2.56);
+  \node at (1.075, 2.38) {$\emptyset$};
+  \node[outpt] at (0.62, 1.98) {1};
+  \node[outpt] at (1.075, 1.98) {2};
+  \node[outpt] at (1.53, 1.98) {3};
+  % card 2: X (top-right)
+  \draw[card] (3.60, 1.72) rectangle (5.35, 2.56);
+  \node at (4.475, 2.38) {$X$};
+  \node[inpt] at (4.02, 1.98) {1};
+  \node[inpt] at (4.475, 1.98) {2};
+  \node[inpt] at (4.93, 1.98) {3};
+  % card 3: E = {1} (bottom-left)
+  \draw[card] (0.20, 0.20) rectangle (1.95, 1.04);
+  \node at (1.075, 0.86) {$E = \{1\}$};
+  \node[inpt] at (0.62, 0.46) {1};
+  \node[outpt] at (1.075, 0.46) {2};
+  \node[outpt] at (1.53, 0.46) {3};
+  % card 4: X \ E = {2,3} (bottom-right)
+  \draw[card] (3.60, 0.20) rectangle (5.35, 1.04);
+  \node at (4.475, 0.86) {$X \setminus E$};
+  \node[outpt] at (4.02, 0.46) {1};
+  \node[inpt] at (4.475, 0.46) {2};
+  \node[inpt] at (4.93, 0.46) {3};
+  % complement arrows
+  \draw[<->, blue!60!black] (2.00, 2.14) -- (3.55, 2.14);
+  \node[above, blue!60!black] at (2.775, 2.14) {\scriptsize complement};
+  \draw[<->, blue!60!black] (2.00, 0.62) -- (3.55, 0.62);
+  \node[below, blue!60!black] at (2.775, 0.62) {\scriptsize complement};
+  % union arrow from E and X\E to X
+  \node[blue!60!black, inner sep=1.5pt] (U) at (2.775, 1.38) {\scriptsize union};
+  \draw[blue!60!black] (1.75, 1.04) -- (U.south west);
+  \draw[blue!60!black] (3.80, 1.04) -- (U.south east);
+  \draw[->, blue!60!black] (U.north east) -- (3.72, 1.70);
+  % outside subset not in S
+  \draw[rounded corners=2.5pt, fill=white, draw=gray!65, densely dashed] (5.80, 1.15) rectangle (7.45, 1.99);
+  \node[red!70!black] at (6.625, 1.81) {$\{2\} \notin \mathcal{S}$};
+  \node[outpt] at (6.17, 1.41) {1};
+  \node[badpt] at (6.625, 1.41) {2};
+  \node[outpt] at (7.08, 1.41) {3};
+  \node[gray!75!black, align=center] at (6.625, 0.72) {\scriptsize other subsets\\[-2pt]\scriptsize can stay out};
+\end{tikzpicture}
+\caption{A $\sigma$-algebra $\mathcal{S}$ on $X = \{1,2,3\}$: its elements are
+\emph{subsets} of $X$, and complements and unions never leave $\mathcal{S}$.}
+\label{fig:ch02-sigma-algebra}
+\end{figure}
 
 Because the intersection of any collection of $\sigma$-algebras on $X$ is
-again a $\sigma$-algebra, any starting family $\mathcal{A}$ of subsets
+again a $\sigma$-algebra, any starting collection $\mathcal{A}$ of subsets
 generates a unique \emph{smallest $\sigma$-algebra containing $\mathcal{A}$}.
 
-\begin{definition}[Borel set]\label{def:ch02-borel}
+\begin{definition}[Borel set; Axler~2.29]\label{def:ch02-borel}
 The \emph{Borel subsets} $\mathcal{B}$ of $\R$ form the smallest
 $\sigma$-algebra on $\R$ that contains all open subsets of $\R$ (or
 equivalently, all open intervals).
 \end{definition}
 
 Every open set, closed set, countable set, countable union of closed sets, and
-countable intersection of open sets is Borel. For practical purposes, every
-subset of $\R$ you can write down explicitly is a Borel set. On the extended
-line $[-\infty, \infty]$, a set $C$ is Borel if $C \cap \R$ is Borel in $\R$.
+countable intersection of open sets is Borel (Figure~\ref{fig:ch02-borel}).
+For practical purposes, every subset of $\R$ you can write down explicitly is
+a Borel set. On the extended line $[-\infty, \infty]$, a set $C$ is Borel if
+$C \cap \R$ is Borel in $\R$.
 
-\begin{definition}[measurable function]\label{def:ch02-measurable-fn}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]
+  % outer box: all subsets of R
+  \draw[rounded corners=5pt, fill=red!5, draw=red!65!black, densely dashed] (0, 0) rectangle (7.4, 3.25);
+  \node[anchor=west, red!70!black] at (0.15, 3.00) {\textbf{All subsets of $\R$}};
+  \node[anchor=west, red!70!black] at (0.20, 0.27) {\scriptsize Outside $\mathcal{B}$: non-additive sets (Theorem~\ref{thm:ch02-nonadditive})};
+  % middle box: Borel sets B
+  \draw[rounded corners=4pt, fill=blue!7, draw=blue!60!black, thick] (0.20, 0.55) rectangle (7.20, 2.75);
+  \node[anchor=west, blue!60!black] at (0.35, 2.50) {\textbf{Borel sets $\mathcal{B}$} \scriptsize (smallest $\sigma$-algebra with open sets)};
+  % inner box: open sets
+  \draw[rounded corners=3pt, fill=blue!20, draw=blue!60!black, thick] (0.35, 0.85) rectangle (2.35, 2.15);
+  \node[align=center, blue!60!black] at (1.35, 1.50) {\textbf{Open sets}\\[2pt]\scriptsize built from\\\scriptsize intervals $(a,b)$};
+  % generation arrows
+  \draw[->, thick, blue!60!black] (2.40, 1.85) -- (4.35, 1.85);
+  \node[above, blue!60!black] at (3.375, 1.86) {\scriptsize complement};
+  \node[anchor=west, blue!60!black] at (4.42, 1.85) {Closed sets $[a,b]$};
+  \draw[->, thick, blue!60!black] (2.40, 1.18) -- (4.35, 1.18);
+  \node[below, blue!60!black] at (3.375, 1.17) {\scriptsize countable $\cup, \cap$};
+  \node[anchor=west, blue!60!black] at (4.42, 1.18) {$[a,b)$, $\{x\}$, $\Q$, \dots};
+\end{tikzpicture}
+\caption{Borel sets $\mathcal{B}$ start from open intervals $(a,b)$ and grow
+via complements and countable unions/intersections, leaving out the
+non-additive sets of Theorem~\ref{thm:ch02-nonadditive}.}
+\label{fig:ch02-borel}
+\end{figure}
+
+\begin{definition}[measurable function; Axler~2.51]\label{def:ch02-measurable-fn}
 Let $(X, \mathcal{S})$ be a measurable space. A function
-$f : X \to [-\infty, \infty]$ is \emph{$\mathcal{S}$-measurable} if
-$f^{-1}(B) \in \mathcal{S}$ for every Borel set $B \subset [-\infty, \infty]$,
-where $f^{-1}(B) = \{x \in X : f(x) \in B\}$. When $X \subset \R$ and
-$\mathcal{S}$ consists of the Borel subsets of $X$, $f$ is called
-\emph{Borel measurable}.
+$f : X \to [-\infty, \infty]$ is \emph{$\mathcal{S}$-measurable} if for every
+Borel set $B \subset [-\infty, \infty]$, its \emph{preimage}
+\[
+  f^{-1}(B) = \{x \in X : f(x) \in B\}
+\]
+belongs to $\mathcal{S}$. (Here $f^{-1}(B)$ means all inputs landing in $B$;
+$f$ need not have an inverse function.)
+
+When $X \subset \R$ and $\mathcal{S}$ consists of the Borel subsets of $X$,
+$f$ is called \emph{Borel measurable}.
 \end{definition}
 
-You do not have to check every Borel set $B$: checking half-infinite intervals
-is enough.
+Why? To integrate $f$, Lebesgue slices the $y$-axis into height bands $B$
+and measures the matching input set $f^{-1}(B)$
+(Figure~\ref{fig:ch02-measurable-fn}, top).
 
-\begin{proposition}[simple test for measurability]\label{prop:ch02-measurable-crit}
-A function $f : X \to [-\infty, \infty]$ is $\mathcal{S}$-measurable if and
-only if $\{x \in X : f(x) > a\} \in \mathcal{S}$ for every $a \in \R$.
-\end{proposition}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.78cm, font=\footnotesize]
+  % --- Top panel: Definition 2.9 (any Borel set B) ---
+  \begin{scope}[shift={(0, 7.55)}]
+    \node[anchor=west] at (0.75, 2.85) {\textbf{Def.~\ref{def:ch02-measurable-fn}:} any Borel set $B$};
+    \fill[purple!10] (0.90, 1.15) rectangle (6.20, 1.90);
+    \draw[densely dashed, purple!55] (0.90, 1.15) -- (6.20, 1.15);
+    \draw[densely dashed, purple!55] (0.90, 1.90) -- (6.20, 1.90);
+    \draw[densely dashed, blue!55] (1.60, 1.15) -- (1.60, 0);
+    \draw[densely dashed, blue!55] (2.60, 1.90) -- (2.60, 0);
+    \draw[densely dashed, blue!55] (4.60, 1.90) -- (4.60, 0);
+    \draw[densely dashed, blue!55] (5.60, 1.15) -- (5.60, 0);
+    \draw[->] (0.75, 0) -- (6.50, 0) node[right] {$X$};
+    \draw[->] (0.90, -0.15) -- (0.90, 2.45) node[left] {$y$};
+    \draw[thick, black, domain=1.10:6.10, samples=80, smooth]
+      plot (\x, {2.15 - 0.25*(\x - 3.60)*(\x - 3.60)});
+    \node at (3.60, 0.65) {$y = f(x)$};
+    \draw[line width=2.6pt, purple!75!black] (0.90, 1.15) -- (0.90, 1.90);
+    \draw[fill=white, draw=purple!75!black, thick] (0.90, 1.15) circle (1.6pt);
+    \draw[fill=white, draw=purple!75!black, thick] (0.90, 1.90) circle (1.6pt);
+    \node[left, purple!75!black] at (0.82, 1.525) {$B$};
+    \draw[line width=2.6pt, blue!60!black] (1.60, 0) -- (2.60, 0);
+    \draw[line width=2.6pt, blue!60!black] (4.60, 0) -- (5.60, 0);
+    \foreach \px in {1.60, 2.60, 4.60, 5.60}
+      \draw[fill=white, draw=blue!60!black, thick] (\px, 0) circle (1.6pt);
+    \node[blue!60!black] at (3.60, -0.45) {$f^{-1}(B) \in \mathcal{S}$};
+    \draw[->, blue!60!black] (2.82, -0.40) -- (2.15, -0.10);
+    \draw[->, blue!60!black] (4.38, -0.40) -- (5.05, -0.10);
+  \end{scope}
 
-\begin{example}[characteristic functions]\label{ex:ch02-char-fn}
-For $E \subset X$, the \emph{characteristic function} $\chi_E : X \to \R$ is
-$1$ on $E$ and $0$ outside $E$. Then $\chi_E$ is $\mathcal{S}$-measurable if
-and only if $E \in \mathcal{S}$.
-\end{example}
+  % --- Middle panel: simple cutoff test (Axler 2.52) ---
+  \begin{scope}[shift={(0, 3.55)}]
+    \node[anchor=west] at (0.75, 2.85) {\textbf{Simple test:} just $f(x) > a$ is enough};
+    \fill[purple!10] (0.90, 1.15) rectangle (6.20, 2.38);
+    \draw[densely dashed, purple!55] (0.90, 1.15) -- (6.20, 1.15);
+    \node[purple!75!black, anchor=west] at (5.15, 2.08) {$y > a$};
+    \draw[densely dashed, blue!55] (1.60, 1.15) -- (1.60, 0);
+    \draw[densely dashed, blue!55] (5.60, 1.15) -- (5.60, 0);
+    \draw[->] (0.75, 0) -- (6.50, 0) node[right] {$X$};
+    \draw[->] (0.90, -0.15) -- (0.90, 2.45) node[left] {$y$};
+    \draw[thick, black, domain=1.10:6.10, samples=80, smooth]
+      plot (\x, {2.15 - 0.25*(\x - 3.60)*(\x - 3.60)});
+    \node at (3.60, 0.65) {$y = f(x)$};
+    \draw[->, line width=2.2pt, purple!75!black] (0.90, 1.15) -- (0.90, 2.42);
+    \draw[fill=white, draw=purple!75!black, thick] (0.90, 1.15) circle (1.6pt);
+    \node[left, purple!75!black] at (0.82, 1.15) {$a$};
+    \draw[line width=2.6pt, blue!60!black] (1.60, 0) -- (5.60, 0);
+    \foreach \px in {1.60, 5.60}
+      \draw[fill=white, draw=blue!60!black, thick] (\px, 0) circle (1.6pt);
+    \node[blue!60!black] at (3.60, -0.45) {$\{x \in X : f(x) > a\} \in \mathcal{S}$};
+  \end{scope}
 
-Almost every function we use in practice is measurable, and measurability
-survives all standard operations:
+  % --- Bottom panel: characteristic function \chi_E ---
+  \begin{scope}[shift={(0, 0)}]
+    \node[anchor=west] at (0.75, 2.45) {\textbf{Characteristic $\chi_E$:} $1$ on $E$, $0$ outside};
+    \fill[purple!10] (0.90, 0.70) rectangle (6.20, 1.82);
+    \draw[densely dashed, purple!55] (0.90, 0.70) -- (6.20, 0.70);
+    \node[purple!75!black, anchor=west] at (5.15, 1.50) {$y > a$};
+    \draw[densely dashed, blue!55] (2.10, 1.40) -- (2.10, 0);
+    \draw[densely dashed, blue!55] (4.90, 1.40) -- (4.90, 0);
+    \draw[->] (0.75, 0) -- (6.50, 0) node[right] {$X$};
+    \draw[->] (0.90, -0.15) -- (0.90, 1.95) node[left] {$y$};
+    % y-axis ticks and purple ray (a, \infty]
+    \draw[->, line width=2.2pt, purple!75!black] (0.90, 0.70) -- (0.90, 1.92);
+    \draw[fill=white, draw=purple!75!black, thick] (0.90, 0.70) circle (1.6pt);
+    \node[left, purple!75!black] at (0.82, 0.70) {$a$};
+    \draw (0.84, 1.40) -- (0.96, 1.40);
+    \node[left] at (0.82, 1.40) {$1$};
+    \node[left] at (0.82, 0) {$0$};
+    % graph of \chi_E: 0 outside E, 1 on E
+    \draw[thick, black] (1.10, 0) -- (2.10, 0);
+    \draw[thick, black] (4.90, 0) -- (6.10, 0);
+    \draw[thick, black] (2.10, 1.40) -- (4.90, 1.40);
+    \fill[black] (2.10, 1.40) circle (1.6pt);
+    \fill[black] (4.90, 1.40) circle (1.6pt);
+    \node[above] at (3.50, 1.42) {$y = \chi_E(x)$};
+    % preimage E on x-axis
+    \draw[line width=2.6pt, blue!60!black] (2.10, 0) -- (4.90, 0);
+    \fill[blue!60!black] (2.10, 0) circle (1.6pt);
+    \fill[blue!60!black] (4.90, 0) circle (1.6pt);
+    \node[blue!60!black] at (3.50, -0.45) {$\{\chi_E > a\} = E \in \mathcal{S}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Top: any Borel height band $B$ (purple) pulls back to
+$f^{-1}(B) \in \mathcal{S}$ (blue). Middle: checking cutoffs $f(x) > a$ is
+enough. Bottom: for $\chi_E$, a cutoff $a \in (0,1)$ recovers $E$, so $\chi_E$
+is measurable iff $E \in \mathcal{S}$.}
+\label{fig:ch02-measurable-fn}
+\end{figure}
+
+In practice, measurable functions are easy to test and build:
 \begin{itemize}
-  \item Every continuous function and every monotone (increasing or decreasing)
-        function on a Borel set is Borel measurable.
-  \item Sums, differences, products, and quotients (when the denominator is
-        nonzero) of measurable functions are measurable, as is $h \circ f$
-        when $h$ is Borel measurable.
-  \item If $f_1, f_2, \dots : X \to [-\infty, \infty]$ are $\mathcal{S}$-measurable,
-        then $\inf_k f_k$, $\sup_k f_k$, and the pointwise limit
-        $\lim_{k\to\infty} f_k$ (if it exists) are all $\mathcal{S}$-measurable.
+  \item \emph{Simple test} (Axler~2.52): it is enough to check
+        $\{x \in X : f(x) > a\} \in \mathcal{S}$ for every $a \in \R$
+        (Figure~\ref{fig:ch02-measurable-fn}, middle).
+  \item \emph{Characteristic function} $\chi_E$ ($1$ on $E$, $0$ outside $E$):
+        $\mathcal{S}$-measurable if and only if $E \in \mathcal{S}$
+        (Figure~\ref{fig:ch02-measurable-fn}, bottom). For instance,
+        $\chi_{\Q \cap [0,1]}$ is Borel measurable even though it failed
+        Riemann integrability in Chapter~1
+        (Table~\ref{tab:ch01-riemann-failures}).
+  \item \emph{Basic functions}: continuous or monotone functions on a Borel
+        set are Borel measurable.
+  \item \emph{Operations}: for real-valued measurable $f, g$, $f \pm g$,
+        $fg$, $f/g$ ($g \ne 0$), and $h \circ f$ ($h$ Borel measurable) stay
+        measurable.
+  \item \emph{Limits}: for $\mathcal{S}$-measurable
+        $f_k : X \to [-\infty, \infty]$, $\inf_k f_k$, $\sup_k f_k$, and
+        $\lim_{k\to\infty} f_k$ (when it exists) stay
+        $\mathcal{S}$-measurable.
 \end{itemize}
 Unlike Riemann integrability in Chapter~1, measurability never breaks under
 pointwise limits.
 
-\subsection{Measures and Their Properties}
+\subsection{Measures}
 
-\subsubsection*{Motivation}
+\begin{motivation}
+In the previous section, a measurable space $(X, \mathcal{S})$ only chose
+\emph{which} subsets are allowed---it did not assign any sizes yet. Here we add
+a \emph{measure} $\mu$, which assigns each set in $\mathcal{S}$ a numerical
+size (generalizing length, area, mass, or probability) using countable
+additivity so integrals behave well under limits.
+\end{motivation}
 
-A measure generalizes length, area, volume, mass, and probability to any
-measurable space $(X, \mathcal{S})$. Countable additivity is the key rule that
-lets us take limits inside integrals.
-
-\begin{definition}[measure and measure space]\label{def:ch02-measure}
+\begin{definition}[measure and measure space; Axler~2.54, 2.56]\label{def:ch02-measure}
 Let $(X, \mathcal{S})$ be a measurable space. A \emph{measure} on
 $(X, \mathcal{S})$ is a function $\mu : \mathcal{S} \to [0, \infty]$ such that
 $\mu(\emptyset) = 0$ and
@@ -157,92 +509,93 @@ for every pairwise disjoint sequence $E_1, E_2, \dots \in \mathcal{S}$. The
 triple $(X, \mathcal{S}, \mu)$ is called a \emph{measure space}.
 \end{definition}
 
-Countable additivity also gives finite additivity (just pad with $\emptyset$).
-Common examples are:
-\begin{itemize}
-  \item \emph{Counting measure} on $X$: $\mu(E)$ is the number of points in
-        $E$ (or $\infty$ if $E$ is infinite).
-  \item \emph{Dirac measure} $\delta_c$ at a point $c \in X$: $\delta_c(E) = 1$
-        if $c \in E$, and $0$ if $c \notin E$ (models a point mass or sure outcome).
-  \item \emph{Weighted sum measure}: $\mu(E) = \sum_{x \in E} w(x)$ for
-        nonnegative weights $w(x) \ge 0$.
-  \item \emph{Lebesgue measure} on $(\R, \mathcal{B})$ (see next section).
-\end{itemize}
-
-\begin{proposition}[basic rules for measures]\label{prop:ch02-measure-props}
-Let $(X, \mathcal{S}, \mu)$ be a measure space.
-\begin{enumerate}
-  \item \emph{Order and difference}: if $D \subset E$, then $\mu(D) \le \mu(E)$;
-        if also $\mu(D) < \infty$, then $\mu(E \setminus D) = \mu(E) - \mu(D)$.
-  \item \emph{Countable subadditivity}: for any $E_1, E_2, \dots \in \mathcal{S}$
-        (even if they overlap), $\mu\left(\bigcup_{k=1}^{\infty} E_k\right) \le
-        \sum_{k=1}^{\infty} \mu(E_k)$.
-  \item \emph{Increasing unions}: if $E_1 \subset E_2 \subset \dots$, then
-        $\mu\left(\bigcup_{k=1}^{\infty} E_k\right) = \lim_{k\to\infty} \mu(E_k)$.
-  \item \emph{Decreasing intersections}: if $E_1 \supset E_2 \supset \dots$ and
-        $\mu(E_1) < \infty$, then $\mu\left(\bigcap_{k=1}^{\infty} E_k\right) =
-        \lim_{k\to\infty} \mu(E_k)$.
-\end{enumerate}
-\end{proposition}
-
-Watch out for the $\mu(E_1) < \infty$ condition in part~4! On $\R$ with
-Lebesgue measure, $E_k = [k, \infty)$ shrinks down to $\emptyset$ (size $0$),
-even though every $E_k$ has infinite measure.
-
 \subsection{Lebesgue Measure}
 
-\subsubsection*{Motivation}
+\begin{motivation}
+Now we put the pieces together: outer measure from Section~2.1 failed
+additivity on \emph{all} subsets of $\R$ (Theorem~\ref{thm:ch02-nonadditive}),
+but restricting it to the Borel sets $\mathcal{B}$ gives a genuine measure
+on $\R$---\emph{Lebesgue measure}.
+\end{motivation}
 
-Theorem~\ref{thm:ch02-nonadditive} showed that outer measure is not additive
-on all subsets of $\R$. If we restrict outer measure to Borel sets (or sets
-that differ from a Borel set by a set of size $0$), additivity works again.
-
-\begin{theorem}[Lebesgue measure]\label{thm:ch02-lebesgue-measure}
-Outer measure is a genuine measure on $(\R, \mathcal{B})$. On $\mathcal{B}$,
-it is called \emph{Lebesgue measure} (often written $\lambda$).
+\begin{theorem}[Lebesgue measure; Axler~2.68, 2.69]\label{thm:ch02-lebesgue-measure}
+Outer measure is a genuine measure on $(\R, \mathcal{B})$.\\
+On $\mathcal{B}$, it is called \emph{Lebesgue measure} (often written $\lambda$).
 \end{theorem}
 
-\begin{definition}[Lebesgue measurable set]\label{def:ch02-lebesgue-measurable}
-A set $A \subset \R$ is \emph{Lebesgue measurable} if there is a Borel set
-$B \subset A$ such that $|A \setminus B| = 0$.
-\end{definition}
-
-Equivalently, $A \subset \R$ is Lebesgue measurable if it can be approximated
-arbitrarily closely in outer measure from inside by closed sets and from
-outside by open sets. The collection $\mathcal{L}$ of Lebesgue measurable sets
-is a $\sigma$-algebra containing $\mathcal{B}$ and all sets of outer measure
-$0$, and outer measure is also a measure on $(\R, \mathcal{L})$. Since any
-Lebesgue measurable set matches a Borel set up to a set of measure $0$, and
-measure-$0$ sets do not affect integrals, working on $\mathcal{B}$ or
-$\mathcal{L}$ gives the same practical results.
+In Section~2.1 we saw that every countable set (like $\Q$) has size $0$. Can
+an \emph{uncountable} set also have measure $0$? Yes.
 
 \begin{example}[the Cantor set]\label{ex:ch02-cantor}
-Start with $[0,1]$ and keep deleting the open middle third of each remaining
-segment: first $(\tfrac{1}{3}, \tfrac{2}{3})$, then $(\tfrac{1}{9}, \tfrac{2}{9})
-\cup (\tfrac{7}{9}, \tfrac{8}{9})$, and so on. The leftover set $C$ consists of
-the numbers in $[0,1]$ that can be written in base~$3$ using only $0$s and $2$s.
+Start with $[0,1]$ and repeatedly delete the open middle third of every
+remaining segment (Figure~\ref{fig:ch02-cantor}). Call the leftover set $C$.
 \begin{itemize}
-  \item $C$ is closed and contains no interval with more than one point.
-  \item The removed lengths add up to $\sum_{n=1}^{\infty} 2^{n-1}/3^n = 1$,
-        so $\lambda(C) = 1 - 1 = 0$.
-  \item Yet $C$ is \emph{uncountable} (replacing each $2$ by $1$ and reading in
-        base~$2$ maps $C$ onto $[0,1]$).
+  \item \emph{Measure $0$}: the removed lengths sum to
+        $\tfrac{1}{3} + \tfrac{2}{9} + \tfrac{4}{27} + \dots = 1$, so
+        $\lambda(C) = 1 - 1 = 0$.
+  \item \emph{Yet uncountable}: each step splits every segment into $2$
+        pieces (left or right), giving as many points as binary sequences in
+        $[0,1]$.
 \end{itemize}
 So ``measure $0$'' is much broader than ``countable.''
 \end{example}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=5.0cm, y=1cm, font=\footnotesize]
+  % step labels (left) and remaining total length (right)
+  \node[anchor=east] at (-0.04, 2.10) {$n=0$};
+  \node[anchor=east] at (-0.04, 1.40) {$n=1$};
+  \node[anchor=east] at (-0.04, 0.70) {$n=2$};
+  \node[anchor=east] at (-0.04, 0.00) {$n=3$};
+  \node[anchor=west, blue!60!black] at (1.04, 2.10) {len $1$};
+  \node[anchor=west, blue!60!black] at (1.04, 1.40) {len $\tfrac{2}{3}$};
+  \node[anchor=west, blue!60!black] at (1.04, 0.70) {len $\tfrac{4}{9}$};
+  \node[anchor=west, blue!60!black] at (1.04, 0.00) {len $\tfrac{8}{27}$};
+  % n = 0
+  \draw[line width=2.8pt, blue!60!black] (0, 2.10) -- (1, 2.10);
+  \node[above] at (0, 2.16) {$0$};
+  \node[above] at (1, 2.16) {$1$};
+  % n = 1
+  \draw[line width=2.8pt, blue!60!black] (0, 1.40) -- (0.3333, 1.40);
+  \draw[line width=2.8pt, blue!60!black] (0.6667, 1.40) -- (1, 1.40);
+  \draw[thick, red!65!black, densely dashed] (0.3333, 1.40) -- (0.6667, 1.40);
+  \node[above, red!70!black] at (0.5, 1.42) {\scriptsize removed};
+  \node[below] at (0.3333, 1.34) {\scriptsize $\tfrac{1}{3}$};
+  \node[below] at (0.6667, 1.34) {\scriptsize $\tfrac{2}{3}$};
+  % n = 2
+  \foreach \a/\b in {0/0.1111, 0.2222/0.3333, 0.6667/0.7778, 0.8889/1}
+    \draw[line width=2.8pt, blue!60!black] (\a, 0.70) -- (\b, 0.70);
+  \foreach \a/\b in {0.1111/0.2222, 0.7778/0.8889}
+    \draw[thick, red!65!black, densely dashed] (\a, 0.70) -- (\b, 0.70);
+  % n = 3
+  \foreach \a/\b in {0/0.0370, 0.0741/0.1111, 0.2222/0.2593, 0.2963/0.3333,
+                     0.6667/0.7037, 0.7407/0.7778, 0.8889/0.9259, 0.9630/1}
+    \draw[line width=2.8pt, blue!60!black] (\a, 0.00) -- (\b, 0.00);
+  \foreach \a/\b in {0.0370/0.0741, 0.2593/0.2963, 0.7037/0.7407, 0.9259/0.9630}
+    \draw[thick, red!65!black, densely dashed] (\a, 0.00) -- (\b, 0.00);
+  % limit row
+  \node at (0.5, -0.35) {$\vdots$};
+  \node[anchor=west, blue!60!black] at (1.04, -0.35) {$\to 0$};
+\end{tikzpicture}
+\caption{First four stages of the Cantor set $C$ (blue = kept, dashed red =
+deleted middle thirds). Remaining length shrinks as $(2/3)^n \to 0$, yet $C$
+remains uncountable.}
+\label{fig:ch02-cantor}
+\end{figure}
+
 \subsection{Convergence of Measurable Functions}
 
-\subsubsection*{Motivation}
+\begin{motivation}
+To define integrals, we approximate any measurable function $f$ by simpler
+functions $f_k \to f$. On a bounded domain, uniform limits safely keep
+continuity and integrals, while pointwise limits can jump or break
+$\lim \int f_k = \int f$ (Figure~\ref{fig:ch02-conv}). Fortunately, removing a
+tiny bad set makes pointwise limits uniform on finite measure spaces and makes
+Borel functions continuous.
+\end{motivation}
 
-Measure theory distinguishes three ways a sequence of functions $f_k$ can
-approach $f$: everywhere at the same speed (uniform), at each input on its
-own schedule (pointwise), or pointwise outside a set of size $0$ (almost
-everywhere). On spaces of finite total measure, Egorov's and Luzin's theorems
-show that measurable functions and pointwise limits are surprisingly close to
-continuous functions and uniform limits.
-
-\begin{definition}[pointwise and uniform convergence]\label{def:ch02-conv}
+\begin{definition}[pointwise and uniform convergence; Axler~2.82]\label{def:ch02-conv}
 Let $f_1, f_2, \dots$ and $f$ map $X$ to $\R$.
 \begin{itemize}
   \item $f_k \to f$ \emph{pointwise} on $X$ if $\lim_{k\to\infty} f_k(x) = f(x)$
@@ -253,51 +606,183 @@ Let $f_1, f_2, \dots$ and $f$ map $X$ to $\R$.
 \end{itemize}
 \end{definition}
 
-A uniform limit of continuous functions is always continuous, while a pointwise
-limit of continuous functions can develop jumps. On a finite measure space,
-however, pointwise convergence becomes uniform once we remove a tiny bad set.
+On a finite measure space, however, pointwise convergence becomes uniform once
+we remove a tiny bad set.
 
-\begin{theorem}[Egorov's Theorem]\label{thm:ch02-egorov}
-Let $(X, \mathcal{S}, \mu)$ be a measure space with $\mu(X) < \infty$. If
-$f_1, f_2, \dots : X \to \R$ are $\mathcal{S}$-measurable and converge
-pointwise to $f : X \to \R$, then for every $\varepsilon > 0$ there is a set
-$E \in \mathcal{S}$ with $\mu(X \setminus E) < \varepsilon$ such that
-$f_k \to f$ uniformly on $E$.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]
+  % --- Top panel: uniform convergence f_k(x) = x/k -> 0 ---
+  \begin{scope}[shift={(0, 2.85)}]
+    \node[anchor=west] at (0.45, 2.00) {\textbf{Uniform:} $f_k(x) = x/k \to f(x) = 0$};
+    % epsilon-band around 0
+    \fill[blue!10] (0.60, 0) rectangle (5.40, 0.45);
+    \draw[densely dashed, blue!55] (0.60, 0.45) -- (5.40, 0.45);
+    \node[left, blue!60!black] at (0.55, 0.45) {$\varepsilon$};
+    % axes
+    \draw[->] (0.45, 0) -- (5.75, 0);
+    \draw[->] (0.60, -0.10) -- (0.60, 1.80);
+    \draw (0.55, 1.60) -- (0.65, 1.60);
+    \node[left] at (0.55, 1.60) {$1$};
+    \node[below] at (0.60, -0.06) {$0$};
+    \node[below] at (5.40, -0.06) {$1$};
+    % curves f_k(x) = x/k
+    \draw[gray] (0.60, 0) -- (5.40, 1.60) node[right] {\scriptsize $k{=}1$};
+    \draw[gray] (0.60, 0) -- (5.40, 0.80) node[right] {\scriptsize $k{=}2$};
+    \draw[thick, blue!60!black] (0.60, 0) -- (5.40, 0.40) node[right] {\scriptsize $k{=}4$};
+    \draw[thick, blue!60!black] (0.60, 0) -- (5.40, 0.20);
+    % emphasized limit f(x) = 0 (continuous)
+    \draw[line width=2.2pt, black] (0.60, 0) -- (5.40, 0);
+    \fill[black] (0.60, 0) circle (1.7pt);
+    \fill[black] (5.40, 0) circle (1.7pt);
+    \node[below] at (3.00, -0.06) {\scriptsize \textbf{limit $f(x) = 0$} (continuous)};
+    \node[blue!60!black, anchor=west, align=left] at (0.75, 1.35) {\scriptsize whole curve enters\\[-1pt]\scriptsize $\varepsilon$-band for $k \ge 4$};
+  \end{scope}
+
+  % --- Bottom panel: pointwise only f_k(x) = x^k ---
+  \begin{scope}[shift={(0, 0)}]
+    \node[anchor=west] at (0.45, 2.00) {\textbf{Pointwise only:} $f_k(x) = x^k \to f(x)$};
+    % epsilon-band around 0
+    \fill[blue!10] (0.60, 0) rectangle (5.40, 0.45);
+    \draw[densely dashed, blue!55] (0.60, 0.45) -- (5.40, 0.45);
+    \node[left, blue!60!black] at (0.55, 0.45) {$\varepsilon$};
+    % axes
+    \draw[->] (0.45, 0) -- (5.75, 0);
+    \draw[->] (0.60, -0.10) -- (0.60, 1.80);
+    \draw (0.55, 1.60) -- (0.65, 1.60);
+    \node[left] at (0.55, 1.60) {$1$};
+    \node[below] at (0.60, -0.06) {$0$};
+    \node[below] at (5.40, -0.06) {$1$};
+    % curves f_k(x) = x^k for k = 1, 2, 5, 15
+    \draw[gray] (0.60, 0) -- (5.40, 1.60);
+    \draw[gray, domain=0:1, samples=50, smooth] plot ({0.60 + 4.80*\x}, {1.60*(\x)^2});
+    \draw[thick, red!70!black, domain=0:1, samples=60, smooth] plot ({0.60 + 4.80*\x}, {1.60*(\x)^5});
+    \draw[thick, red!70!black, domain=0:1, samples=80, smooth] plot ({0.60 + 4.80*\x}, {1.60*(\x)^15});
+    % emphasized limit f(x): 0 on [0,1), jumps to 1 at x = 1
+    \draw[line width=2.2pt, black] (0.60, 0) -- (5.40, 0);
+    \fill[black] (0.60, 0) circle (1.7pt);
+    \draw[fill=white, thick] (5.40, 0) circle (1.9pt);
+    \fill[black] (5.40, 1.60) circle (2.0pt);
+    \draw[->, densely dashed, black, thick] (5.40, 0.12) -- (5.40, 1.48);
+    \node[anchor=west, align=left] at (5.48, 0.85) {\scriptsize \textbf{limit $f$}\\[-2pt]\scriptsize \textbf{jumps}};
+    \node[below] at (3.00, -0.06) {\scriptsize \textbf{limit $f(x) = 0$} on $[0,1)$, $f(1) = 1$};
+    % direction arrow k increasing
+    \draw[->, red!70!black] (3.45, 0.72) -- (4.70, 0.72);
+    \node[above, red!70!black] at (4.075, 0.72) {\scriptsize $k \uparrow$};
+    \node[anchor=west, align=left] at (0.75, 1.35) {\scriptsize drops to $0$ for $x < 1$,\\[-1pt]\scriptsize \textcolor{red!70!black}{but escapes near $1$}};
+  \end{scope}
+\end{tikzpicture}
+\caption{Bold black shows the limit function $f(x)$. Top: $f_k(x) = x/k$ enters
+the $\varepsilon$-band everywhere at once, giving a continuous limit $f = 0$
+(uniform). Bottom: $f_k(x) = x^k$ flattens to $0$ on $[0,1)$ while staying at
+$1$ at $x = 1$, so the limit $f$ jumps at $x = 1$ (pointwise only).}
+\label{fig:ch02-conv}
+\end{figure}
+
+\begin{theorem}[Egorov's Theorem; Axler~2.85]\label{thm:ch02-egorov}
+Let $(X, \mathcal{S}, \mu)$ be a measure space with $\mu(X) < \infty$, and let
+$f_1, f_2, \dots : X \to \R$ be $\mathcal{S}$-measurable functions with
+$f_k \to f : X \to \R$ pointwise.\\
+Then for every $\varepsilon > 0$, there exists $E \in \mathcal{S}$ such that:
+\begin{enumerate}
+  \item $\mu(X \setminus E) < \varepsilon$ (the removed piece is tiny);
+  \item $f_k \to f$ uniformly on $E$.
+\end{enumerate}
 \end{theorem}
 
-Notice why $\mu(X) < \infty$ is required: on $\R$, the sliding block
-$f_k = \chi_{[k, k+1]}$ goes to $0$ at every point, but never uniformly on any
-set whose complement has finite length.
+For example, in Figure~\ref{fig:ch02-conv} (bottom), removing a tiny strip
+$(1 - \varepsilon, 1]$ makes $x^k \to 0$ uniformly on $E = [0, 1 - \varepsilon]$.
+Why is $\mu(X) < \infty$ required? On $\R$, the sliding block
+$f_k = \chi_{[k, k+1]}$ goes to $0$ at every point, yet keeps escaping to
+infinity, so no finite-length removal makes convergence uniform.
 
-\begin{definition}[simple function]\label{def:ch02-simple}
-A function is \emph{simple} if it takes only finitely many values. Every
-$\mathcal{S}$-measurable simple function has the form $\sum_{j=1}^n c_j \chi_{E_j}$
-with $E_j \in \mathcal{S}$.
+Egorov upgrades a \emph{sequence} (pointwise $\to$ almost uniform); Luzin
+upgrades a \emph{single function} (measurable $\to$ almost continuous).
+
+\begin{theorem}[Luzin's Theorem; Axler~2.93]\label{thm:ch02-luzin}
+Let $E \subset \R$ and let $g : E \to \R$ be Borel measurable.\\
+Then for every $\varepsilon > 0$, there exist a closed set $F \subset E$ and
+a continuous function $h : \R \to \R$ such that:
+\begin{enumerate}
+  \item $|E \setminus F| < \varepsilon$ (the removed piece is tiny);
+  \item $h(x) = g(x)$ for all $x \in F$.
+\end{enumerate}
+\end{theorem}
+
+In short, changing a Borel function $g$ on a tiny set turns it into a
+continuous function $h$ on $\R$. Note that $g$ itself can still jump at points
+of $F$: $\chi_\Q$ jumps everywhere, yet matches $h = 0$ on a closed set
+$F \subset \R \setminus \Q$ with $|\R \setminus F| < \varepsilon$.
+
+\begin{definition}[simple function; Axler~2.88]\label{def:ch02-simple}
+A function is \emph{simple} if it takes only finitely many values.\\
+Every $\mathcal{S}$-measurable simple function can be written as a finite sum
+\[
+  \sum_{j=1}^n c_j \chi_{E_j} \qquad (\text{disjoint } E_j \in \mathcal{S}),
+\]
+giving constant height $c_j$ on each measurable piece $E_j$.
 \end{definition}
 
-\begin{theorem}[approximation by simple functions]\label{thm:ch02-simple-approx}
+\begin{theorem}[approximation by simple functions; Axler~2.89]\label{thm:ch02-simple-approx}
 Let $(X, \mathcal{S})$ be a measurable space and let $f : X \to [-\infty, \infty]$
-be $\mathcal{S}$-measurable. There exists a sequence $f_1, f_2, \dots$ of
-$\mathcal{S}$-measurable simple functions such that $|f_k(x)| \le |f_{k+1}(x)|
-\le |f(x)|$ for all $k, x$, and $\lim_{k\to\infty} f_k(x) = f(x)$ pointwise
-(and uniformly if $f$ is bounded).
+be $\mathcal{S}$-measurable.\\
+Then there exists a sequence $f_1, f_2, \dots$ of $\mathcal{S}$-measurable
+simple functions such that:
+\begin{enumerate}
+  \item $|f_k(x)| \le |f_{k+1}(x)| \le |f(x)|$ for all $k \ge 1$ and $x \in X$;
+  \item $\lim_{k\to\infty} f_k(x) = f(x)$ pointwise on $X$;
+  \item if $f$ is bounded, then $f_k \to f$ uniformly on $X$.
+\end{enumerate}
 \end{theorem}
 
-Theorem~\ref{thm:ch02-simple-approx} is the main tool for defining Lebesgue
-integrals: it cuts the output range into dyadic slices of size $2^{-k}$ so
-any measurable function can be built up from simple functions.
+Theorem~\ref{thm:ch02-simple-approx} is the bridge to Lebesgue integration: it
+slices the $y$-axis into steps of size $2^{-k}$ so any measurable function $f$
+can be built up from simple functions (Figure~\ref{fig:ch02-simple-approx}).
 
-\begin{theorem}[Luzin's Theorem]\label{thm:ch02-luzin}
-Let $E \subset \R$ and let $g : E \to \R$ be Borel measurable. For every
-$\varepsilon > 0$, there exist a closed set $F \subset E$ and a continuous
-function $h : \R \to \R$ such that $|E \setminus F| < \varepsilon$ and
-$h(x) = g(x)$ for all $x \in F$.
-\end{theorem}
-
-In short, any Borel measurable function can be turned into a continuous
-function on $\R$ by changing it on a set of arbitrarily small measure. (Be
-careful: $g$ itself does not have to be continuous at points of $F$ as a
-function on $E$---for example, $\chi_\Q$ jumps everywhere on $\R$, yet equals
-the continuous function $0$ on a large closed subset of $\R \setminus \Q$.)
-Finally, every Lebesgue measurable function $\R \to \R$ equals a Borel
-measurable function outside a set of measure $0$.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]
+  % horizontal y-slices at c_1 = 0.5, c_2 = 1.0, c_3 = 1.5, top = 2.0
+  \foreach \y in {0.50, 1.00, 1.50}
+    \draw[densely dashed, purple!45] (0.80, \y) -- (5.55, \y);
+  % simple function staircase f_k <= f = 2 - 0.5*(x - 3.2)^2
+  \fill[blue!15] (1.468, 0) rectangle (1.786, 0.50);
+  \fill[blue!15] (1.786, 0) rectangle (2.200, 1.00);
+  \fill[blue!15] (2.200, 0) rectangle (4.200, 1.50);
+  \fill[blue!15] (4.200, 0) rectangle (4.614, 1.00);
+  \fill[blue!15] (4.614, 0) rectangle (4.932, 0.50);
+  \draw[thick, blue!60!black]
+    (1.200, 0) -- (1.468, 0)
+    (1.468, 0.50) -- (1.786, 0.50)
+    (1.786, 1.00) -- (2.200, 1.00)
+    (2.200, 1.50) -- (4.200, 1.50)
+    (4.200, 1.00) -- (4.614, 1.00)
+    (4.614, 0.50) -- (4.932, 0.50)
+    (4.932, 0) -- (5.200, 0);
+  \draw[blue!45]
+    (1.468, 0) -- (1.468, 0.50)
+    (1.786, 0) -- (1.786, 1.00)
+    (2.200, 0) -- (2.200, 1.50)
+    (4.200, 0) -- (4.200, 1.50)
+    (4.614, 0) -- (4.614, 1.00)
+    (4.932, 0) -- (4.932, 0.50);
+  % axes
+  \draw[->] (0.65, 0) -- (5.80, 0) node[right] {$X$};
+  \draw[->] (0.80, -0.15) -- (0.80, 2.35) node[left] {$y$};
+  % y-slice labels
+  \node[left, purple!75!black] at (0.76, 0.50) {$c_1$};
+  \node[left, purple!75!black] at (0.76, 1.00) {$c_2$};
+  \node[left, purple!75!black] at (0.76, 1.50) {$c_3$};
+  % slice thickness indicator
+  \draw[<->, purple!75!black] (5.55, 1.00) -- (5.55, 1.50);
+  \node[right, purple!75!black] at (5.58, 1.25) {\scriptsize $2^{-k}$};
+  % curve y = f(x)
+  \draw[thick, black, domain=1.20:5.20, samples=80, smooth]
+    plot (\x, {2.00 - 0.50*(\x - 3.20)*(\x - 3.20)});
+  \node[above] at (3.20, 2.02) {$y = f(x)$};
+  \node[blue!60!black] at (3.20, 0.72) {$f_k = \sum c_j \chi_{E_j}$};
+\end{tikzpicture}
+\caption{Slicing the $y$-axis into steps of size $2^{-k}$ builds a simple
+function $f_k$ (blue staircase) climbing up to $f$ (black) as $k \to \infty$.}
+\label{fig:ch02-simple-approx}
+\end{figure}

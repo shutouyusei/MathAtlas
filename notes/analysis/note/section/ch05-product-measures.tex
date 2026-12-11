@@ -2,13 +2,13 @@
 
 \subsection{Products of Measure Spaces}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 In robotics and machine learning, problems rarely live on a single $1$-D line.
 We integrate over joint state spaces $X \times Y$, take expectations over
 several random variables, and integrate out variables one at a time. To do
 this cleanly, we build a product measure $\mu \times \nu$ on $X \times Y$ so
 that any rectangle $A \times B$ has size $\mu(A)\nu(B)$.
+\end{motivation}
 
 \begin{definition}[product $\sigma$-algebra and rectangles]\label{def:ch05-prod-sigma}
 Let $(X, \mathcal{S})$ and $(Y, \mathcal{T})$ be measurable spaces. A
@@ -56,12 +56,12 @@ $\sigma$-algebra containing it.
 
 \subsection{Iterated Integrals: Tonelli and Fubini}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 When can you evaluate a double integral over $X \times Y$ as two $1$-D integrals
 one after the other, and when can you swap the order ($dx\,dy$ vs.\ $dy\,dx$)?
 Tonelli's Theorem handles nonnegative functions, and Fubini's Theorem handles
 functions whose absolute integral is finite.
+\end{motivation}
 
 \begin{theorem}[Tonelli's Theorem]\label{thm:ch05-tonelli}
 Let $(X, \mathcal{S}, \mu)$ and $(Y, \mathcal{T}, \nu)$ be $\sigma$-finite
@@ -82,6 +82,13 @@ $\sum_j \sum_k x_{j,k} = \sum_k \sum_j x_{j,k}$). Dropping $\sigma$-finiteness
 breaks Tonelli: on $[0,1]^2$ with Lebesgue measure $\lambda$ on one axis and
 counting measure $\mu$ on the other, the diagonal $D = \{(x,x)\}$ integrates
 to $1$ in one order and $0$ in the other.
+
+Tonelli's Theorem also shows that the integral of a nonnegative function $f$
+equals the product measure of the region $U_f = \{(x,t) : 0 < t < f(x)\}$
+under its graph, and equals the slice integral:
+\[
+  \int_X f\,d\mu = \int_{(0, \infty)} \mu(\{x \in X : f(x) > t\})\,d\lambda(t).
+\]
 
 \begin{theorem}[Fubini's Theorem]\label{thm:ch05-fubini}
 Let $(X, \mathcal{S}, \mu)$ and $(Y, \mathcal{T}, \nu)$ be $\sigma$-finite
@@ -114,20 +121,13 @@ Both iterated integrals exist, yet they disagree because
 $\int_{[0,1]^2} |f|\,d(\lambda \times \lambda) = \infty$.
 \end{example}
 
-Tonelli's Theorem also shows that the integral of a nonnegative function $f$
-equals the product measure of the region $U_f = \{(x,t) : 0 < t < f(x)\}$
-under its graph, and equals the slice integral:
-\[
-  \int_X f\,d\mu = \int_{(0, \infty)} \mu(\{x \in X : f(x) > t\})\,d\lambda(t).
-\]
-
 \subsection{Lebesgue Integration on \texorpdfstring{$\R^n$}{Rn}}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Joint probability distributions, robot joint angles, and multivariable
 calculus all live in $\R^n$. Product measures give us $n$-dimensional volume
 $\lambda_n$ directly from $1$-D length $\lambda_1$.
+\end{motivation}
 
 \begin{definition}[Borel sets and Lebesgue measure on $\R^n$]\label{def:ch05-lebesgue-rn}
 The \emph{Borel sets} $\mathcal{B}_n$ on $\R^n$ form the smallest

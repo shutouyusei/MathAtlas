@@ -2,14 +2,14 @@
 
 \subsection{Markov's Inequality and the Maximal Function}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 In calculus, taking the derivative of $\int_{-\infty}^x f(t)\,dt$ gives back
 $f(x)$ when $f$ is continuous. What if $f \in \mathcal{L}^1(\R)$ is not
 continuous? To show that differentiation still recovers $f(x)$ almost
 everywhere, we need to bound how large the local averages of $|f|$ can get.
 The starting tool is Markov's Inequality, which is also one of the most useful
 tail bounds in probability and machine learning.
+\end{motivation}
 
 \begin{theorem}[Markov's Inequality]\label{thm:ch04-markov}
 Suppose $(X, \mathcal{S}, \mu)$ is a measure space and $h \in \mathcal{L}^1(\mu)$.
@@ -47,13 +47,13 @@ For every $h \in \mathcal{L}^1(\R)$ and every $c > 0$,
 
 \subsection{Derivatives of Integrals}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Think of $f \in \mathcal{L}^1(\R)$ as a noisy signal or density that may jump
 almost everywhere. Averaging $f$ over a small window $(b-t, b+t)$ around $b$
 smooths out spikes. By approximating $f$ in $L^1(\R)$ with continuous
 functions and controlling the error via Theorem~\ref{thm:ch04-hl-ineq}, local
 averages still recover $f(b)$ at almost every point $b$.
+\end{motivation}
 
 \begin{theorem}[Lebesgue Differentiation Theorem]\label{thm:ch04-ldt}
 Let $f \in \mathcal{L}^1(\R)$.
