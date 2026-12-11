@@ -83,6 +83,13 @@ breaks Tonelli: on $[0,1]^2$ with Lebesgue measure $\lambda$ on one axis and
 counting measure $\mu$ on the other, the diagonal $D = \{(x,x)\}$ integrates
 to $1$ in one order and $0$ in the other.
 
+Tonelli's Theorem also shows that the integral of a nonnegative function $f$
+equals the product measure of the region $U_f = \{(x,t) : 0 < t < f(x)\}$
+under its graph, and equals the slice integral:
+\[
+  \int_X f\,d\mu = \int_{(0, \infty)} \mu(\{x \in X : f(x) > t\})\,d\lambda(t).
+\]
+
 \begin{theorem}[Fubini's Theorem]\label{thm:ch05-fubini}
 Let $(X, \mathcal{S}, \mu)$ and $(Y, \mathcal{T}, \nu)$ be $\sigma$-finite
 measure spaces, and let $f : X \times Y \to [-\infty, \infty]$ be
@@ -113,13 +120,6 @@ $f(x,y) = \frac{x^2 - y^2}{(x^2 + y^2)^2}$ (and $0$ at $(0,0)$). Then
 Both iterated integrals exist, yet they disagree because
 $\int_{[0,1]^2} |f|\,d(\lambda \times \lambda) = \infty$.
 \end{example}
-
-Tonelli's Theorem also shows that the integral of a nonnegative function $f$
-equals the product measure of the region $U_f = \{(x,t) : 0 < t < f(x)\}$
-under its graph, and equals the slice integral:
-\[
-  \int_X f\,d\mu = \int_{(0, \infty)} \mu(\{x \in X : f(x) > t\})\,d\lambda(t).
-\]
 
 \subsection{Lebesgue Integration on \texorpdfstring{$\R^n$}{Rn}}
 

@@ -41,17 +41,6 @@ Note that ``almost surely'' does not mean ``no exceptions exist'': a random
 number picked uniformly from $[0,1]$ is almost surely irrational, even though
 $[0,1]$ contains infinitely many rational numbers.
 
-\begin{lemma}[Borel--Cantelli Lemma]\label{lem:ch12-borel-cantelli}
-Let $(\Omega, \mathcal{F}, \P)$ be a probability space and $A_1, A_2, \dots \in \mathcal{F}$.
-\begin{enumerate}
-  \item If $\sum_{n=1}^{\infty} \P(A_n) < \infty$, then with probability $1$,
-        only finitely many events $A_n$ occur.
-  \item Conversely, if $\{A_n\}_{n \in \N}$ are \emph{independent} and
-        $\sum_{n=1}^{\infty} \P(A_n) = \infty$, then with probability $1$,
-        infinitely many events $A_n$ occur.
-\end{enumerate}
-\end{lemma}
-
 \subsection{Independence, Expectation, Variance, and Chebyshev's Inequality}
 
 \subsubsection*{Motivation}
@@ -78,6 +67,17 @@ Applying Borel functions preserves independence: if $X, Y$ are independent,
 then $f(X)$ and $g(Y)$ are independent too. Product measures
 $\P_1 \times \P_2$ on $\Omega_1 \times \Omega_2$ naturally create independent
 random variables.
+
+\begin{lemma}[Borel--Cantelli Lemma]\label{lem:ch12-borel-cantelli}
+Let $(\Omega, \mathcal{F}, \P)$ be a probability space and $A_1, A_2, \dots \in \mathcal{F}$.
+\begin{enumerate}
+  \item If $\sum_{n=1}^{\infty} \P(A_n) < \infty$, then with probability $1$,
+        only finitely many events $A_n$ occur.
+  \item Conversely, if $\{A_n\}_{n \in \N}$ are \emph{independent} and
+        $\sum_{n=1}^{\infty} \P(A_n) = \infty$, then with probability $1$,
+        infinitely many events $A_n$ occur.
+\end{enumerate}
+\end{lemma}
 
 \begin{definition}[expectation, variance, standard deviation]\label{def:ch12-exp-var}
 On a probability space $(\Omega, \mathcal{F}, \P)$:

@@ -67,7 +67,7 @@ Let $\nu$ be a real measure on $(X, \mathcal{S})$.
         $A \cup B = X$ such that $\nu(E) \ge 0$ for every measurable $E \subset A$
         and $\nu(E) \le 0$ for every measurable $E \subset B$.
   \item \emph{Jordan Decomposition}: there are unique finite positive measures
-        $\nu^+$ and $\nu^-$ living on disjoint measurable sets ($\nu^+ \perp \nu^-$)
+        $\nu^+$ and $\nu^-$ living on disjoint measurable sets
         such that
         \[
           \nu = \nu^+ - \nu^- \quad \text{and} \quad |\nu| = \nu^+ + \nu^-.
@@ -113,7 +113,7 @@ We call $h$ the \emph{Radon--Nikodym derivative} of $\nu$ with respect to
 $\mu$, often written $h = \frac{d\nu}{d\mu}$. In statistics and machine
 learning, this is what makes probability density functions (PDFs), likelihood
 ratios $\frac{dP}{dQ}$, KL divergence, and importance-sampling weights
-($\E_P[f] = \E_Q\bigl[f\frac{dP}{dQ}\bigr]$) work rigorously.
+($\int f\,dP = \int f\,\frac{dP}{dQ}\,dQ$) work rigorously.
 
 As a bonus, the Radon--Nikodym Theorem finishes identifying the dual space of
 $L^p(\mu)$ from Chapter~7:

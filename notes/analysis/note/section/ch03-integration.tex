@@ -98,6 +98,10 @@ $\mathcal{S}$-measurable with $\int |f|\,d\mu < \infty$ and $\int |g|\,d\mu < \i
 \end{enumerate}
 \end{proposition}
 
+For any $E \in \mathcal{S}$, the integral over $E$ is $\int_E f\,d\mu =
+\int \chi_E f\,d\mu$, which satisfies $\left|\int_E f\,d\mu\right| \le \mu(E)
+\sup_E |f|$.
+
 \subsection{Limits of Integrals and Integrals of Limits}
 
 \subsubsection*{Motivation}
@@ -110,9 +114,7 @@ when we can swap a limit (or derivative) and an integral:
 For example, this justifies differentiating under an expectation in policy
 gradients or variational inference.
 
-For any $E \in \mathcal{S}$, the integral over $E$ is $\int_E f\,d\mu =
-\int \chi_E f\,d\mu$, which satisfies $\left|\int_E f\,d\mu\right| \le \mu(E)
-\sup_E |f|$. Also, sets of measure $0$ never affect an integral.
+Sets of measure $0$ never affect an integral.
 
 \begin{definition}[almost everywhere]\label{def:ch03-ae}
 A property holds \emph{$\mu$-almost everywhere} (written \emph{a.e.}) if it

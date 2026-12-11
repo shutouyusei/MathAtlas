@@ -10,6 +10,10 @@ sums, or the output of an iterative algorithm. Before we can use the limit, we
 must know that it exists. The usual definition of convergence does not help,
 because it mentions the limit itself, which is the thing we do not have yet.
 
+We therefore want a test for convergence that looks only at the terms of
+the sequence. The natural test is that the terms get close to each other.
+A space is complete when this test is always enough.
+
 To talk about limits in general sets of vectors or functions, we first pick
 out the one geometric tool we need: a distance function.
 
@@ -33,13 +37,8 @@ of all limits of sequences in $E$. A map $T : V \to W$ between metric spaces
 is \emph{continuous} if $f_k \to f \implies T(f_k) \to T(f)$ (or equivalently,
 $T^{-1}(G)$ is open in $V$ for every open $G \subset W$).
 
-We therefore want a test for convergence that looks only at the terms of
-the sequence. The natural test is that the terms get close to each other.
-A space is complete when this test is always enough.
-
 \begin{definition}[Cauchy sequence]\label{def:cauchy}
-A sequence $f_1, f_2, \dots$ in a metric space $(V, d)$ (for instance, a
-normed vector space with $d(f,g) = \|f - g\|$) is called a
+A sequence $f_1, f_2, \dots$ in a metric space $(V, d)$ is called a
 \emph{Cauchy sequence} if for every $\varepsilon > 0$ there exists $n \in \N$
 such that
 \[
@@ -48,7 +47,7 @@ such that
 \end{definition}
 
 \begin{definition}[complete]\label{def:complete}
-A metric space (or normed vector space) $V$ is called \emph{complete} if every
+A metric space $V$ is called \emph{complete} if every
 Cauchy sequence in $V$ converges to some element of $V$.
 \end{definition}
 
@@ -148,7 +147,7 @@ $V$ is a Banach space if and only if every series with $\sum_{k=1}^{\infty}
 \|g_k\| < \infty$ converges in $V$.
 
 \begin{example}[Banach spaces vs.\ spaces with holes]\label{ex:ch06-banach-ex}
-$\R^n$ with the Euclidean norm, $\ell^1$, and the space $C([0,1])$ of
+$\R^n$ with the Euclidean norm and the space $C([0,1])$ of
 continuous functions on $[0,1]$ with the sup norm
 \[
   \|f\|_\infty = \sup_{x \in [0,1]} |f(x)|

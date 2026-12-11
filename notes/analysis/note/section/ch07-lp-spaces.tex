@@ -52,10 +52,10 @@ $f, h : X \to \F$ be $\mathcal{S}$-measurable. Then
 
 When $p = p' = 2$, this is Cauchy--Schwarz; when $p = 1$, $p' = \infty$, it
 says $\int |fh|\,d\mu \le \|f\|_1 \|h\|_\infty$. On a \emph{finite} measure
-space ($\mu(X) < \infty$), H\"older's Inequality nests the $L^p$ spaces: if
+space ($\mu(X) < \infty$), H\"older's Inequality nests the $\mathcal{L}^p$ spaces: if
 $0 < p < q < \infty$, then
 \[
-  \|f\|_p \le \mu(X)^{(q-p)/(pq)} \|f\|_q \implies L^q(\mu) \subset L^p(\mu).
+  \|f\|_p \le \mu(X)^{(q-p)/(pq)} \|f\|_q \implies \mathcal{L}^q(\mu) \subset \mathcal{L}^p(\mu).
 \]
 On a probability space ($\mu(X) = 1$), $\|f\|_p \le \|f\|_q$ whenever $p < q$:
 a finite higher moment guarantees finite lower moments. On an infinite space
@@ -69,13 +69,6 @@ $f, g \in \mathcal{L}^p(\mu)$, then
   \|f + g\|_p \le \|f\|_p + \|g\|_p.
 \]
 \end{theorem}
-
-Also, for $1 \le p < \infty$ (and $p = \infty$ if $\mu$ is $\sigma$-finite),
-you can compute $\|f\|_p$ by testing against unit vectors in $L^{p'}$:
-\[
-  \|f\|_p = \sup\left\{ \left|\int fh\,d\mu\right| :
-  h \in \mathcal{L}^{p'}(\mu),\ \|h\|_{p'} \le 1 \right\}.
-\]
 
 \subsection{\texorpdfstring{$L^p(\mu)$}{Lp(mu)} as a Banach Space and Duality}
 
@@ -117,6 +110,12 @@ pointwise convergence.
 
 Finally, every $h \in L^{p'}(\mu)$ gives a bounded linear functional on
 $L^p(\mu)$ via $\phi_h(f) = \int fh\,d\mu$.
+Conversely, for $1 \le p < \infty$ (and $p = \infty$ if $\mu$ is
+$\sigma$-finite), you can compute $\|f\|_p$ by testing against unit vectors:
+\[
+  \|f\|_p = \sup\left\{ |\phi_h(f)| :
+  h \in \mathcal{L}^{p'}(\mu),\ \|h\|_{p'} \le 1 \right\}.
+\]
 
 \begin{theorem}[duality embedding and $\ell^p$ duality]\label{thm:ch07-duality}
 Let $(X, \mathcal{S}, \mu)$ be a measure space and $1 < p \le \infty$ (or
