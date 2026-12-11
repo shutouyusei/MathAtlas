@@ -10,6 +10,11 @@ Compact maps of open math textbooks for applied researchers — [Read online (Gi
 Standard textbooks are too long to scan quickly.
 MathAtlas distills them into plain-English motivation, exact definitions, full theorem hypotheses, and examples—while dropping formal proofs and exercises.
 
+**Got stuck? Make it clearer.**  
+Every book starts as an AI draft and is never "finished".
+When a passage is hard to follow, work out why and send a small PR that fixes it for the next reader.
+Rewriting what confused you is itself the study method.
+
 ## License Policy
 
 - **Allowed:** Open-licensed textbooks (`CC-BY-*`, `CC-BY-SA-*`, `CC-BY-NC-*`, `CC-BY-NC-SA-*`, `CC0-1.0`, `Public-Domain`) or original multi-source guides.
@@ -27,8 +32,8 @@ MathAtlas distills them into plain-English motivation, exact definitions, full t
 
 ## Contributing
 
-1. Open a **New Book Proposal** issue to verify the source license before starting.
-2. Add `notes/<topic>/SOURCE.toml` and `notes/<topic>/note/` (2-column LaTeX using `tex/macros.sty`).
-3. Run `python3 scripts/check_notes.py` and open a small PR (one chapter per PR).
+- **Improve a book:** When a passage is hard to follow, open a small clarity-fix PR, or a **Hard to Understand** issue if you are still stuck.
+- **Start a new book:** Open a **New Book Proposal** issue to check the source license. An AI then drafts every chapter in one PR (`.agents/skills/condense-textbook/SKILL.md`).
+- Run `python3 scripts/check_notes.py` before every PR.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the full rules and PR checklist.

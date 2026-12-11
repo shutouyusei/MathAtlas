@@ -2,6 +2,12 @@
 
 Always follow these repository rules when authoring, auditing, or explaining notes.
 
+## 0. Project Model: Draft First, Improve Forever
+- A new book starts with an AI draft of **every** chapter in one PR. That PR must pass `scripts/check_notes.py`; line-by-line review is not required.
+- After that, the book is never "done" or "verified". Readers improve it through small PRs.
+- The main kind of PR is a **clarity fix**: a reader got stuck, worked out why, and rewrote the passage so the next reader does not get stuck.
+- Chapter m may refer to chapter n only when n < m. Never point forward to a later chapter.
+
 ## 1. License & Hygiene (Hard Rule)
 - Never condense copyrighted, all-rights-reserved textbooks—only approved open licenses (`CC-BY-*`, `CC-BY-SA-*`, `CC-BY-NC-*`, `CC-BY-NC-SA-*`, `CC0-1.0`, `Public-Domain`) or `original-guide` syntheses.
 - Every `notes/<topic>/` folder with `note/main.tex` must define `notes/<topic>/SOURCE.toml` and preserve `-NC` / `-SA` terms.
@@ -21,9 +27,9 @@ Always follow these repository rules when authoring, auditing, or explaining not
 
 ## 4. Verification Gate
 - Run `python3 scripts/check_notes.py` before concluding any note or rule change.
-- Never set `human_verified = true` in `SOURCE.toml` without explicit human review of the theorems and hypotheses.
+- When reviewing a clarity fix, check that a simpler wording did not drop a hypothesis, change a quantifier, or remove a source citation. Clearer but wrong is a regression.
 
 ## 5. Available Skills
-- `.agents/skills/condense-textbook/SKILL.md` — condense an open-licensed textbook into 2-column LaTeX.
+- `.agents/skills/condense-textbook/SKILL.md` — draft every chapter of an open-licensed textbook into 2-column LaTeX.
 - `.agents/skills/audit-math-pr/SKILL.md` — audit a PR for dropped hypotheses, notation drift, and license compliance.
-- `.agents/skills/study-tutor/SKILL.md` — tutor a reader who gets stuck on a theorem or definition.
+- `.agents/skills/study-tutor/SKILL.md` — tutor a reader who gets stuck on a theorem or definition, then help turn what they learned into a clarity fix.

@@ -133,9 +133,6 @@ def validate_source_toml(book_dir: Path) -> list[str]:
             f"{prefix}: 'output_license' {output_license!r} is not an approved open license."
         )
 
-    if data.get("human_verified") is not True:
-        errors.append(f"{prefix}: 'human_verified' must be true before merging.")
-
     if kind == "condensed-textbook":
         source_tbl = data.get("source")
         if not isinstance(source_tbl, dict):
