@@ -1,0 +1,12 @@
+kind = "condensed-textbook"
+title = "Stochastic Estimation Notes: Kalman and Bayesian Filters in Python"
+output_license = "CC-BY-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+
+[source]
+title = "Kalman and Bayesian Filters in Python"
+authors = ["Roger R. Labbe Jr."]
+year = 2018
+url = "https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python"
+license = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"

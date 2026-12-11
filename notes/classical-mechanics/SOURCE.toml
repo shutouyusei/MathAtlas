@@ -1,0 +1,12 @@
+kind = "condensed-textbook"
+title = "Classical Mechanics Notes: Variational Principles in Classical Mechanics"
+output_license = "CC-BY-NC-SA-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+
+[source]
+title = "Variational Principles in Classical Mechanics"
+authors = ["Douglas Cline"]
+year = 2019
+url = "https://phys.libretexts.org/Bookshelves/Classical_Mechanics/Variational_Principles_in_Classical_Mechanics_(Cline)"
+license = "CC-BY-NC-SA-4.0"
+license_url = "https://creativecommons.org/licenses/by-nc-sa/4.0/"

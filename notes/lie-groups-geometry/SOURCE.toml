@@ -1,0 +1,12 @@
+kind = "condensed-textbook"
+title = "3D Geometry & Lie Groups Notes: A Micro Lie Theory for State Estimation in Robotics"
+output_license = "CC-BY-NC-SA-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+
+[source]
+title = "A micro Lie theory for state estimation in robotics"
+authors = ["Joan Solà", "Jérémie Deray", "Dinesh Atchuthan"]
+year = 2018
+url = "https://arxiv.org/abs/1812.01537"
+license = "CC-BY-NC-SA-4.0"
+license_url = "https://creativecommons.org/licenses/by-nc-sa/4.0/"

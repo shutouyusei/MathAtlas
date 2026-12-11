@@ -1,0 +1,30 @@
+# Probability & Statistics
+
+Planned condensed, intuition-first 2-column notes based on Jeremy Orloff and Jonathan Bloom's *18.05 Introduction to Probability and Statistics (Reading Notes)* (`CC-BY-NC-SA-4.0`), omitting formal proofs and exercises.
+
+**Robotics AI Focus:** Probability axioms, discrete & continuous distributions, expectation/covariance, Bayesian inference, conjugate priors, MLE/MAP, and hypothesis testing.
+
+## Status
+
+- Scaffolded — verified open-licensed source ready for full-book chapter drafting (see `.agents/skills/condense-textbook/SKILL.md`).
+
+## Structure
+
+- [SOURCE.toml](SOURCE.toml) — source and `CC-BY-NC-SA-4.0` license metadata
+- [note/.latexmkrc](note/.latexmkrc) — LaTeX build configuration (`note/main.tex` will be added in the initial full-book draft PR)
+- `note/section/` — directory for per-chapter `.tex` files
+
+## Build
+
+Once drafted:
+
+```sh
+cd note
+latexmk -pdf -outdir=build main.tex
+```
+
+## Attribution & License
+
+- **Original book:** Jeremy Orloff and Jonathan Bloom, *18.05 Introduction to Probability and Statistics (Reading Notes)* (MIT OpenCourseWare, 2022) — <https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/>
+- **License:** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (NonCommercial, ShareAlike)
+- **Changes planned:** Intuition-first 2-column summary in plain English; formal proofs and exercises omitted.

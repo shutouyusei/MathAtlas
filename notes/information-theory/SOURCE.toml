@@ -1,0 +1,12 @@
+kind = "condensed-textbook"
+title = "Information Theory Notes: A Tutorial Introduction"
+output_license = "CC-BY-NC-SA-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+
+[source]
+title = "Information Theory: A Tutorial Introduction"
+authors = ["James V. Stone"]
+year = 2018
+url = "https://arxiv.org/abs/1802.05968"
+license = "CC-BY-NC-SA-4.0"
+license_url = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
