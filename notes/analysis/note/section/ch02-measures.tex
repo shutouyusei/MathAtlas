@@ -2,13 +2,13 @@
 
 \subsection{Outer Measure on \texorpdfstring{$\R$}{R}}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 To build a better integral, we first need a way to measure the ``size'' of a
 general set $A \subset \R$ that matches the usual length when $A$ is an
 interval. A natural idea is to cover $A$ with a sequence of open intervals and
 look for the smallest possible sum of their lengths
 (Figure~\ref{fig:ch02-covers}).
+\end{motivation}
 
 \begin{figure}[htbp]
 \centering
@@ -213,16 +213,27 @@ There exist disjoint sets $A, B \subset \R$ with $|A \cup B| \ne |A| + |B|$.
 No other notion of size can fix this either: no function on \emph{all}
 subsets of $\R$ gives intervals their length, is unchanged by shifts, and is
 countably additive (Axler~2.22). So we give up on measuring every set and
-measure only a smaller family of ``measurable'' sets.
+measure only a smaller collection of ``measurable'' sets.
 
 \subsection{Measurable Spaces and Functions}
 
-\subsubsection*{Motivation}
-
-To work smoothly with limits, our family of measurable sets needs to stay
-closed when we take complements or countable unions. Once we fix such a
-family on a space $X$, we call a function $f : X \to \R$ measurable if pulling
-back simple sets of outputs gives measurable sets of inputs.
+\begin{motivation}
+In the previous section (Theorem~\ref{thm:ch02-nonadditive}), additivity failed
+on \emph{all} subsets of $\R$. Here we restrict to a smaller collection of
+``measurable'' sets---a \emph{measurable space}---where additivity can work:
+\begin{itemize}
+  \item \emph{Complements ($X \setminus E$)}: cut overlapping sets into
+        disjoint pieces so additivity applies.
+  \item \emph{Countable unions ($\bigcup_{k=1}^{\infty} E_k$)}: glue countably
+        many pieces for countable additivity and limits.
+  \item \emph{No uncountable unions}: gluing points $\{x\}$ uncountably
+        rebuilds \emph{every} subset of $\R$, bringing back the non-additive
+        sets of Theorem~\ref{thm:ch02-nonadditive}.
+\end{itemize}
+With a measurable space in place, we then define \emph{measurable functions}
+$f : X \to \R$: functions that pull simple output sets back to measurable
+input sets and survive limits.
+\end{motivation}
 
 \begin{definition}[$\sigma$-algebra and measurable space; Axler~2.23, 2.26]\label{def:ch02-sigma-algebra}
 Let $X$ be a set. A collection $\mathcal{S}$ of subsets of $X$ is a
@@ -239,10 +250,70 @@ $\mathcal{S}$ are called \emph{$\mathcal{S}$-measurable}.
 
 From these three rules and De Morgan's laws, any $\sigma$-algebra also
 contains $X$ and is closed under finite unions, set differences $D \setminus E$,
-and countable intersections $\bigcap_{k=1}^{\infty} E_k$.
+and countable intersections $\bigcap_{k=1}^{\infty} E_k$
+(Figure~\ref{fig:ch02-sigma-algebra}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]
+  \tikzset{
+    card/.style={rounded corners=2.5pt, fill=white, draw=blue!45!black},
+    inpt/.style={circle, minimum size=10pt, inner sep=0pt, fill=blue!22, draw=blue!60!black, thick, font=\tiny, text=blue!60!black},
+    outpt/.style={circle, minimum size=10pt, inner sep=0pt, fill=white, draw=gray!50, font=\tiny, text=gray!60},
+    badpt/.style={circle, minimum size=10pt, inner sep=0pt, fill=red!18, draw=red!70!black, thick, font=\tiny, text=red!70!black}
+  }
+  % outer sigma-algebra box
+  \draw[rounded corners=4pt, fill=blue!6, draw=blue!60!black, thick] (0, 0) rectangle (5.55, 3.10);
+  \node[anchor=west, blue!60!black] at (0.15, 2.84) {\textbf{$\mathcal{S}$} \scriptsize (on $X = \{1,2,3\}$)};
+  % card 1: empty set (top-left)
+  \draw[card] (0.20, 1.72) rectangle (1.95, 2.56);
+  \node at (1.075, 2.38) {$\emptyset$};
+  \node[outpt] at (0.62, 1.98) {1};
+  \node[outpt] at (1.075, 1.98) {2};
+  \node[outpt] at (1.53, 1.98) {3};
+  % card 2: X (top-right)
+  \draw[card] (3.60, 1.72) rectangle (5.35, 2.56);
+  \node at (4.475, 2.38) {$X$};
+  \node[inpt] at (4.02, 1.98) {1};
+  \node[inpt] at (4.475, 1.98) {2};
+  \node[inpt] at (4.93, 1.98) {3};
+  % card 3: E = {1} (bottom-left)
+  \draw[card] (0.20, 0.20) rectangle (1.95, 1.04);
+  \node at (1.075, 0.86) {$E = \{1\}$};
+  \node[inpt] at (0.62, 0.46) {1};
+  \node[outpt] at (1.075, 0.46) {2};
+  \node[outpt] at (1.53, 0.46) {3};
+  % card 4: X \ E = {2,3} (bottom-right)
+  \draw[card] (3.60, 0.20) rectangle (5.35, 1.04);
+  \node at (4.475, 0.86) {$X \setminus E$};
+  \node[outpt] at (4.02, 0.46) {1};
+  \node[inpt] at (4.475, 0.46) {2};
+  \node[inpt] at (4.93, 0.46) {3};
+  % complement arrows
+  \draw[<->, blue!60!black] (2.00, 2.14) -- (3.55, 2.14);
+  \node[above, blue!60!black] at (2.775, 2.14) {\scriptsize complement};
+  \draw[<->, blue!60!black] (2.00, 0.62) -- (3.55, 0.62);
+  \node[below, blue!60!black] at (2.775, 0.62) {\scriptsize complement};
+  % union arrow from E and X\E to X
+  \node[blue!60!black, inner sep=1.5pt] (U) at (2.775, 1.38) {\scriptsize union};
+  \draw[blue!60!black] (1.75, 1.04) -- (U.south west);
+  \draw[blue!60!black] (3.80, 1.04) -- (U.south east);
+  \draw[->, blue!60!black] (U.north east) -- (3.72, 1.70);
+  % outside subset not in S
+  \draw[rounded corners=2.5pt, fill=white, draw=gray!65, densely dashed] (5.80, 1.15) rectangle (7.45, 1.99);
+  \node[red!70!black] at (6.625, 1.81) {$\{2\} \notin \mathcal{S}$};
+  \node[outpt] at (6.17, 1.41) {1};
+  \node[badpt] at (6.625, 1.41) {2};
+  \node[outpt] at (7.08, 1.41) {3};
+  \node[gray!75!black, align=center] at (6.625, 0.72) {\scriptsize other subsets\\[-2pt]\scriptsize can stay out};
+\end{tikzpicture}
+\caption{A $\sigma$-algebra $\mathcal{S}$ on $X = \{1,2,3\}$: its elements are
+\emph{subsets} of $X$, and complements and unions never leave $\mathcal{S}$.}
+\label{fig:ch02-sigma-algebra}
+\end{figure}
 
 Because the intersection of any collection of $\sigma$-algebras on $X$ is
-again a $\sigma$-algebra, any starting family $\mathcal{A}$ of subsets
+again a $\sigma$-algebra, any starting collection $\mathcal{A}$ of subsets
 generates a unique \emph{smallest $\sigma$-algebra containing $\mathcal{A}$}.
 
 \begin{definition}[Borel set; Axler~2.29]\label{def:ch02-borel}
@@ -252,55 +323,178 @@ equivalently, all open intervals).
 \end{definition}
 
 Every open set, closed set, countable set, countable union of closed sets, and
-countable intersection of open sets is Borel. For practical purposes, every
-subset of $\R$ you can write down explicitly is a Borel set. On the extended
-line $[-\infty, \infty]$, a set $C$ is Borel if $C \cap \R$ is Borel in $\R$.
+countable intersection of open sets is Borel (Figure~\ref{fig:ch02-borel}).
+For practical purposes, every subset of $\R$ you can write down explicitly is
+a Borel set. On the extended line $[-\infty, \infty]$, a set $C$ is Borel if
+$C \cap \R$ is Borel in $\R$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]
+  % outer box: all subsets of R
+  \draw[rounded corners=5pt, fill=red!5, draw=red!65!black, densely dashed] (0, 0) rectangle (7.4, 3.25);
+  \node[anchor=west, red!70!black] at (0.15, 3.00) {\textbf{All subsets of $\R$}};
+  \node[anchor=west, red!70!black] at (0.20, 0.27) {\scriptsize Outside $\mathcal{B}$: non-additive sets (Theorem~\ref{thm:ch02-nonadditive})};
+  % middle box: Borel sets B
+  \draw[rounded corners=4pt, fill=blue!7, draw=blue!60!black, thick] (0.20, 0.55) rectangle (7.20, 2.75);
+  \node[anchor=west, blue!60!black] at (0.35, 2.50) {\textbf{Borel sets $\mathcal{B}$} \scriptsize (smallest $\sigma$-algebra with open sets)};
+  % inner box: open sets
+  \draw[rounded corners=3pt, fill=blue!20, draw=blue!60!black, thick] (0.35, 0.85) rectangle (2.35, 2.15);
+  \node[align=center, blue!60!black] at (1.35, 1.50) {\textbf{Open sets}\\[2pt]\scriptsize built from\\\scriptsize intervals $(a,b)$};
+  % generation arrows
+  \draw[->, thick, blue!60!black] (2.40, 1.85) -- (4.35, 1.85);
+  \node[above, blue!60!black] at (3.375, 1.86) {\scriptsize complement};
+  \node[anchor=west, blue!60!black] at (4.42, 1.85) {Closed sets $[a,b]$};
+  \draw[->, thick, blue!60!black] (2.40, 1.18) -- (4.35, 1.18);
+  \node[below, blue!60!black] at (3.375, 1.17) {\scriptsize countable $\cup, \cap$};
+  \node[anchor=west, blue!60!black] at (4.42, 1.18) {$[a,b)$, $\{x\}$, $\Q$, \dots};
+\end{tikzpicture}
+\caption{Borel sets $\mathcal{B}$ start from open intervals $(a,b)$ and grow
+via complements and countable unions/intersections, leaving out the
+non-additive sets of Theorem~\ref{thm:ch02-nonadditive}.}
+\label{fig:ch02-borel}
+\end{figure}
 
 \begin{definition}[measurable function; Axler~2.51]\label{def:ch02-measurable-fn}
 Let $(X, \mathcal{S})$ be a measurable space. A function
-$f : X \to [-\infty, \infty]$ is \emph{$\mathcal{S}$-measurable} if
-$f^{-1}(B) \in \mathcal{S}$ for every Borel set $B \subset [-\infty, \infty]$,
-where $f^{-1}(B) = \{x \in X : f(x) \in B\}$. When $X \subset \R$ and
-$\mathcal{S}$ consists of the Borel subsets of $X$, $f$ is called
-\emph{Borel measurable}.
+$f : X \to [-\infty, \infty]$ is \emph{$\mathcal{S}$-measurable} if for every
+Borel set $B \subset [-\infty, \infty]$, its \emph{preimage}
+\[
+  f^{-1}(B) = \{x \in X : f(x) \in B\}
+\]
+belongs to $\mathcal{S}$. (Here $f^{-1}(B)$ means all inputs landing in $B$;
+$f$ need not have an inverse function.)
+
+When $X \subset \R$ and $\mathcal{S}$ consists of the Borel subsets of $X$,
+$f$ is called \emph{Borel measurable}.
 \end{definition}
 
-You do not have to check every Borel set $B$: checking half-infinite intervals
-is enough.
+Why? To integrate $f$, Lebesgue slices the $y$-axis into height bands $B$
+and measures the matching input set $f^{-1}(B)$
+(Figure~\ref{fig:ch02-measurable-fn}, top).
 
-\begin{proposition}[simple test for measurability; Axler~2.52]\label{prop:ch02-measurable-crit}
-A function $f : X \to [-\infty, \infty]$ is $\mathcal{S}$-measurable if and
-only if $\{x \in X : f(x) > a\} \in \mathcal{S}$ for every $a \in \R$.
-\end{proposition}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.78cm, font=\footnotesize]
+  % --- Top panel: Definition 2.9 (any Borel set B) ---
+  \begin{scope}[shift={(0, 7.55)}]
+    \node[anchor=west] at (0.75, 2.85) {\textbf{Def.~\ref{def:ch02-measurable-fn}:} any Borel set $B$};
+    \fill[purple!10] (0.90, 1.15) rectangle (6.20, 1.90);
+    \draw[densely dashed, purple!55] (0.90, 1.15) -- (6.20, 1.15);
+    \draw[densely dashed, purple!55] (0.90, 1.90) -- (6.20, 1.90);
+    \draw[densely dashed, blue!55] (1.60, 1.15) -- (1.60, 0);
+    \draw[densely dashed, blue!55] (2.60, 1.90) -- (2.60, 0);
+    \draw[densely dashed, blue!55] (4.60, 1.90) -- (4.60, 0);
+    \draw[densely dashed, blue!55] (5.60, 1.15) -- (5.60, 0);
+    \draw[->] (0.75, 0) -- (6.50, 0) node[right] {$X$};
+    \draw[->] (0.90, -0.15) -- (0.90, 2.45) node[left] {$y$};
+    \draw[thick, black, domain=1.10:6.10, samples=80, smooth]
+      plot (\x, {2.15 - 0.25*(\x - 3.60)*(\x - 3.60)});
+    \node at (3.60, 0.65) {$y = f(x)$};
+    \draw[line width=2.6pt, purple!75!black] (0.90, 1.15) -- (0.90, 1.90);
+    \draw[fill=white, draw=purple!75!black, thick] (0.90, 1.15) circle (1.6pt);
+    \draw[fill=white, draw=purple!75!black, thick] (0.90, 1.90) circle (1.6pt);
+    \node[left, purple!75!black] at (0.82, 1.525) {$B$};
+    \draw[line width=2.6pt, blue!60!black] (1.60, 0) -- (2.60, 0);
+    \draw[line width=2.6pt, blue!60!black] (4.60, 0) -- (5.60, 0);
+    \foreach \px in {1.60, 2.60, 4.60, 5.60}
+      \draw[fill=white, draw=blue!60!black, thick] (\px, 0) circle (1.6pt);
+    \node[blue!60!black] at (3.60, -0.45) {$f^{-1}(B) \in \mathcal{S}$};
+    \draw[->, blue!60!black] (2.82, -0.40) -- (2.15, -0.10);
+    \draw[->, blue!60!black] (4.38, -0.40) -- (5.05, -0.10);
+  \end{scope}
 
-\begin{example}[characteristic functions]\label{ex:ch02-char-fn}
-For $E \subset X$, the \emph{characteristic function} $\chi_E : X \to \R$ is
-$1$ on $E$ and $0$ outside $E$. Then $\chi_E$ is $\mathcal{S}$-measurable if
-and only if $E \in \mathcal{S}$.
-\end{example}
+  % --- Middle panel: simple cutoff test (Axler 2.52) ---
+  \begin{scope}[shift={(0, 3.55)}]
+    \node[anchor=west] at (0.75, 2.85) {\textbf{Simple test:} just $f(x) > a$ is enough};
+    \fill[purple!10] (0.90, 1.15) rectangle (6.20, 2.38);
+    \draw[densely dashed, purple!55] (0.90, 1.15) -- (6.20, 1.15);
+    \node[purple!75!black, anchor=west] at (5.15, 2.08) {$y > a$};
+    \draw[densely dashed, blue!55] (1.60, 1.15) -- (1.60, 0);
+    \draw[densely dashed, blue!55] (5.60, 1.15) -- (5.60, 0);
+    \draw[->] (0.75, 0) -- (6.50, 0) node[right] {$X$};
+    \draw[->] (0.90, -0.15) -- (0.90, 2.45) node[left] {$y$};
+    \draw[thick, black, domain=1.10:6.10, samples=80, smooth]
+      plot (\x, {2.15 - 0.25*(\x - 3.60)*(\x - 3.60)});
+    \node at (3.60, 0.65) {$y = f(x)$};
+    \draw[->, line width=2.2pt, purple!75!black] (0.90, 1.15) -- (0.90, 2.42);
+    \draw[fill=white, draw=purple!75!black, thick] (0.90, 1.15) circle (1.6pt);
+    \node[left, purple!75!black] at (0.82, 1.15) {$a$};
+    \draw[line width=2.6pt, blue!60!black] (1.60, 0) -- (5.60, 0);
+    \foreach \px in {1.60, 5.60}
+      \draw[fill=white, draw=blue!60!black, thick] (\px, 0) circle (1.6pt);
+    \node[blue!60!black] at (3.60, -0.45) {$\{x \in X : f(x) > a\} \in \mathcal{S}$};
+  \end{scope}
 
-Almost every function we use in practice is measurable, and measurability
-survives all standard operations:
+  % --- Bottom panel: characteristic function \chi_E ---
+  \begin{scope}[shift={(0, 0)}]
+    \node[anchor=west] at (0.75, 2.45) {\textbf{Characteristic $\chi_E$:} $1$ on $E$, $0$ outside};
+    \fill[purple!10] (0.90, 0.70) rectangle (6.20, 1.82);
+    \draw[densely dashed, purple!55] (0.90, 0.70) -- (6.20, 0.70);
+    \node[purple!75!black, anchor=west] at (5.15, 1.50) {$y > a$};
+    \draw[densely dashed, blue!55] (2.10, 1.40) -- (2.10, 0);
+    \draw[densely dashed, blue!55] (4.90, 1.40) -- (4.90, 0);
+    \draw[->] (0.75, 0) -- (6.50, 0) node[right] {$X$};
+    \draw[->] (0.90, -0.15) -- (0.90, 1.95) node[left] {$y$};
+    % y-axis ticks and purple ray (a, \infty]
+    \draw[->, line width=2.2pt, purple!75!black] (0.90, 0.70) -- (0.90, 1.92);
+    \draw[fill=white, draw=purple!75!black, thick] (0.90, 0.70) circle (1.6pt);
+    \node[left, purple!75!black] at (0.82, 0.70) {$a$};
+    \draw (0.84, 1.40) -- (0.96, 1.40);
+    \node[left] at (0.82, 1.40) {$1$};
+    \node[left] at (0.82, 0) {$0$};
+    % graph of \chi_E: 0 outside E, 1 on E
+    \draw[thick, black] (1.10, 0) -- (2.10, 0);
+    \draw[thick, black] (4.90, 0) -- (6.10, 0);
+    \draw[thick, black] (2.10, 1.40) -- (4.90, 1.40);
+    \fill[black] (2.10, 1.40) circle (1.6pt);
+    \fill[black] (4.90, 1.40) circle (1.6pt);
+    \node[above] at (3.50, 1.42) {$y = \chi_E(x)$};
+    % preimage E on x-axis
+    \draw[line width=2.6pt, blue!60!black] (2.10, 0) -- (4.90, 0);
+    \fill[blue!60!black] (2.10, 0) circle (1.6pt);
+    \fill[blue!60!black] (4.90, 0) circle (1.6pt);
+    \node[blue!60!black] at (3.50, -0.45) {$\{\chi_E > a\} = E \in \mathcal{S}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Top: any Borel height band $B$ (purple) pulls back to
+$f^{-1}(B) \in \mathcal{S}$ (blue). Middle: checking cutoffs $f(x) > a$ is
+enough. Bottom: for $\chi_E$, a cutoff $a \in (0,1)$ recovers $E$, so $\chi_E$
+is measurable iff $E \in \mathcal{S}$.}
+\label{fig:ch02-measurable-fn}
+\end{figure}
+
+In practice, measurable functions are easy to test and build:
 \begin{itemize}
-  \item Every continuous function and every monotone (increasing or decreasing)
-        function on a Borel set is Borel measurable.
-  \item Sums, differences, products, and quotients (when the denominator is
-        nonzero) of measurable functions are measurable, as is $h \circ f$
-        when $h$ is Borel measurable.
-  \item If $f_1, f_2, \dots : X \to [-\infty, \infty]$ are $\mathcal{S}$-measurable,
-        then $\inf_k f_k$, $\sup_k f_k$, and the pointwise limit
-        $\lim_{k\to\infty} f_k$ (if it exists) are all $\mathcal{S}$-measurable.
+  \item \emph{Simple test} (Axler~2.52): it is enough to check
+        $\{x \in X : f(x) > a\} \in \mathcal{S}$ for every $a \in \R$
+        (Figure~\ref{fig:ch02-measurable-fn}, middle).
+  \item \emph{Characteristic function} $\chi_E$ ($1$ on $E$, $0$ outside $E$):
+        $\mathcal{S}$-measurable if and only if $E \in \mathcal{S}$
+        (Figure~\ref{fig:ch02-measurable-fn}, bottom). For instance,
+        $\chi_{\Q \cap [0,1]}$ is Borel measurable even though it failed
+        Riemann integrability in Chapter~1
+        (Table~\ref{tab:ch01-riemann-failures}).
+  \item \emph{Basic functions}: continuous or monotone functions on a Borel
+        set are Borel measurable.
+  \item \emph{Operations}: for real-valued measurable $f, g$, $f \pm g$,
+        $fg$, $f/g$ ($g \ne 0$), and $h \circ f$ ($h$ Borel measurable) stay
+        measurable.
+  \item \emph{Limits}: for $\mathcal{S}$-measurable
+        $f_k : X \to [-\infty, \infty]$, $\inf_k f_k$, $\sup_k f_k$, and
+        $\lim_{k\to\infty} f_k$ (when it exists) stay
+        $\mathcal{S}$-measurable.
 \end{itemize}
 Unlike Riemann integrability in Chapter~1, measurability never breaks under
 pointwise limits.
 
 \subsection{Measures and Their Properties}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 A measure generalizes length, area, volume, mass, and probability to any
 measurable space $(X, \mathcal{S})$. Countable additivity is the key rule that
 lets us take limits inside integrals.
+\end{motivation}
 
 \begin{definition}[measure and measure space; Axler~2.54, 2.56]\label{def:ch02-measure}
 Let $(X, \mathcal{S})$ be a measurable space. A \emph{measure} on
@@ -347,11 +541,11 @@ $\emptyset$ (size $0$), even though every $E_k$ has infinite measure.
 
 \subsection{Lebesgue Measure}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Theorem~\ref{thm:ch02-nonadditive} showed that outer measure is not additive
 on all subsets of $\R$. If we restrict outer measure to Borel sets (or sets
 that differ from a Borel set by a set of size $0$), additivity works again.
+\end{motivation}
 
 \begin{theorem}[Lebesgue measure; Axler~2.68, 2.69]\label{thm:ch02-lebesgue-measure}
 Outer measure is a genuine measure on $(\R, \mathcal{B})$. On $\mathcal{B}$,
@@ -389,14 +583,14 @@ So ``measure $0$'' is much broader than ``countable.''
 
 \subsection{Convergence of Measurable Functions}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Measure theory distinguishes three ways a sequence of functions $f_k$ can
 approach $f$: everywhere at the same speed (uniform), at each input on its
 own schedule (pointwise), or pointwise outside a set of size $0$ (almost
 everywhere). On spaces of finite total measure, Egorov's and Luzin's theorems
 show that measurable functions and pointwise limits are surprisingly close to
 continuous functions and uniform limits.
+\end{motivation}
 
 \begin{definition}[pointwise and uniform convergence; Axler~2.82]\label{def:ch02-conv}
 Let $f_1, f_2, \dots$ and $f$ map $X$ to $\R$.

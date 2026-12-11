@@ -2,13 +2,13 @@
 
 \subsection{Inner Product Spaces}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Banach spaces give us length and completeness, but no angles or perpendicular
 directions. In robotics, control, and machine learning, we constantly project
 vectors onto subspaces, solve least-squares problems, and use orthogonal
 components. A Hilbert space is a Banach space whose length comes from an
 inner product, bringing Euclidean geometry into infinite dimensions.
+\end{motivation}
 
 \begin{definition}[inner product and inner product space]\label{def:ch08-inner-prod}
 An \emph{inner product} on a vector space $V$ over $\F$ ($\R$ or $\C$) takes
@@ -63,13 +63,13 @@ with the sup norm fail it.
 
 \subsection{Orthogonal Projections, Complements, and Riesz Representation}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Suppose you have a vector $f$ and a closed set or subspace $U$ of allowed
 models, and you want the closest point $P_U f \in U$ to $f$. In a general
 Banach space, a closest point might not exist or might not be unique. In a
 Hilbert space, completeness plus the Parallelogram Equality guarantees there
 is always a single best approximation.
+\end{motivation}
 
 \begin{definition}[Hilbert space]\label{def:ch08-hilbert}
 A \emph{Hilbert space} is an inner product space that is complete under its
@@ -129,12 +129,12 @@ In particular, $(L^2(\mu))' \cong L^2(\mu)$ directly from inner-product geometry
 
 \subsection{Orthonormal Bases}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 In $\R^n$, an orthonormal basis turns vectors into coordinate lists and inner
 products into dot products. In an infinite-dimensional Hilbert space, finite
 sums are not enough; instead we use convergent infinite series, which turn
 every separable Hilbert space into a copy of $\ell^2$.
+\end{motivation}
 
 \begin{definition}[orthonormal family and orthonormal basis]\label{def:ch08-onb}
 A family $\{e_k\}_{k \in \Gamma}$ in an inner product space $V$ is

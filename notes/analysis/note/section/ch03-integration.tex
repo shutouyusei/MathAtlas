@@ -2,8 +2,7 @@
 
 \subsection{Integration with Respect to a Measure}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 In Chapter~1, the Riemann integral cut $[a,b]$ into subintervals and
 multiplied each length by the lowest value of $f$ on that subinterval. The
 Lebesgue integral uses the same idea, except it cuts the domain $X$ into
@@ -11,6 +10,7 @@ arbitrary measurable sets $A_1, \dots, A_m$ and replaces length with any
 measure $\mu$. Letting the pieces be general measurable sets allows us to
 group inputs by their $f(x)$ values, fixing all the flaws of Riemann
 integration.
+\end{motivation}
 
 \begin{definition}[$\mathcal{S}$-partition and lower Lebesgue sum]\label{def:ch03-lower-sum}
 Let $(X, \mathcal{S}, \mu)$ be a measure space. An
@@ -104,8 +104,7 @@ For any $E \in \mathcal{S}$, the integral over $E$ is $\int_E f\,d\mu =
 
 \subsection{Limits of Integrals and Integrals of Limits}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 In machine learning, optimization, and probability, we constantly need to know
 when we can swap a limit (or derivative) and an integral:
 \[
@@ -113,6 +112,7 @@ when we can swap a limit (or derivative) and an integral:
 \]
 For example, this justifies differentiating under an expectation in policy
 gradients or variational inference.
+\end{motivation}
 
 Sets of measure $0$ never affect an integral.
 

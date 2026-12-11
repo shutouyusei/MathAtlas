@@ -2,13 +2,13 @@
 
 \subsection{Probability Spaces and Measure-Theoretic Translation}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Modern probability theory---which underlies Bayesian filtering, SLAM,
 stochastic control, and reinforcement learning---is just measure theory on a
 space of total size $1$. The math is the same as in Chapters~2--9, only with
 different names and symbols. Table~\ref{tab:ch12-dictionary} gives the
 translation.
+\end{motivation}
 
 \begin{table*}[t]
 \centering
@@ -43,11 +43,11 @@ $[0,1]$ contains infinitely many rational numbers.
 
 \subsection{Independence, Expectation, Variance, and Chebyshev's Inequality}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 What separates probability from general measure theory is \emph{independence}---how
 we model separate sensor readings or noise samples that do not influence one
 another. Below, all random variables map $\Omega$ into $\R$.
+\end{motivation}
 
 \begin{definition}[independence]\label{def:ch12-indep}
 Let $(\Omega, \mathcal{F}, \P)$ be a probability space.
@@ -117,11 +117,11 @@ If $X \in L^2(\P)$ and $t > 0$, then
 
 \subsection{Conditional Probability and Bayes' Theorem}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 In robotics and state estimation, we start with a prior belief over states
 $A_k$ and update it when a sensor sees an observation $B$. Conditioning
 shrinks the sample space to $B$ and rescales probabilities to sum to $1$.
+\end{motivation}
 
 \begin{definition}[conditional probability]\label{def:ch12-cond}
 Let $B \in \mathcal{F}$ have $\P(B) > 0$. The \emph{conditional probability}
@@ -152,11 +152,11 @@ Let $B \in \mathcal{F}$ satisfy $\P(B) > 0$.
 
 \subsection{Distributions, Densities, and the Weak Law of Large Numbers}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Usually we care about the values a random variable $X$ takes in $\R$ rather
 than the abstract sample space $\Omega$. That information lives in $X$'s
 distribution, CDF, and (when smooth) PDF.
+\end{motivation}
 
 \begin{definition}[distribution, CDF, and density]\label{def:ch12-dist-pdf}
 Let $X$ be a random variable on $(\Omega, \mathcal{F}, \P)$.

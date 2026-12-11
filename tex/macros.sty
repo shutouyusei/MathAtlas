@@ -31,10 +31,11 @@
 \theoremstyle{mathdef}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
+\newtheorem*{motivation}{Motivation}
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
 
-% Boxed environments: separate definitions/results/examples from prose.
+% Boxed environments: separate definitions/results/examples/motivations from prose.
 % Boxes are unbreakable: a box never splits across columns or pages.
 % With unbreakable boxes, let columns end short instead of stretching the
 % space between paragraphs to fill them.
@@ -53,3 +54,4 @@
 \tcolorboxenvironment{proposition}{mathboxstyle=orange}
 \tcolorboxenvironment{corollary}{mathboxstyle=orange}
 \tcolorboxenvironment{example}{mathboxstyle=green}
+\tcolorboxenvironment{motivation}{mathboxstyle=purple}

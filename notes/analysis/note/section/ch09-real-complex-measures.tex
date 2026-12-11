@@ -2,14 +2,14 @@
 
 \subsection{Total Variation}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Measures in Chapter~2 only take nonnegative values in $[0, \infty]$. Often we
 also want set functions that can be negative or complex---for instance, the
 difference $\P - \mathbb{Q}$ between two probability distributions, or a
 weighted integral $\int_E h\,d\mu$ where $h$ changes sign. Allowing finite
 values in $\R$ or $\C$ (never $\pm\infty$) gives real and complex measures,
 plus a natural norm called total variation.
+\end{motivation}
 
 \begin{definition}[real and complex measures]\label{def:ch09-real-complex}
 Let $(X, \mathcal{S})$ be a measurable space. A function $\nu : \mathcal{S} \to \F$
@@ -52,13 +52,13 @@ how far apart two probability models are.
 
 \subsection{Decomposition Theorems and the Radon--Nikodym Theorem}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Just as a real number splits into positive and negative parts, a real measure
 splits into a positive measure and a negative measure on disjoint regions.
 More broadly, comparing any measure $\nu$ to a reference measure $\mu$
 (such as Lebesgue measure $\lambda$) splits $\nu$ into a density part $h\,d\mu$
 and a part concentrated on a $\mu$-null set.
+\end{motivation}
 
 \begin{theorem}[Hahn and Jordan Decompositions]\label{thm:ch09-hahn-jordan}
 Let $\nu$ be a real measure on $(X, \mathcal{S})$.

@@ -2,13 +2,13 @@
 
 \subsection{Fourier Series and the Poisson Kernel}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 In signal processing, vibration analysis, and control, working in frequency
 space turns derivatives and convolutions into simple multiplication. Periodic
 functions on $(-\pi, \pi]$ correspond to functions on the unit circle
 $\partial D = \{z \in \C : |z| = 1\}$ via $t \mapsto e^{it}$, where powers
 $z^n = e^{int}$ make calculations clean. In this chapter we take $\F = \C$.
+\end{motivation}
 
 \begin{definition}[unit circle measure and Fourier coefficients]\label{def:ch11-fourier-coeff}
 Let $D = \{w \in \C : |w| < 1\}$ be the open unit disk and $\partial D =
@@ -58,12 +58,12 @@ $\partial D$ (solving the Dirichlet problem on the disk).
 
 \subsection{Fourier Series in \texorpdfstring{$L^2(\partial D)$}{L2(dD)} and Convolution}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 While pointwise convergence of Fourier series can fail, convergence in the
 $L^2$ energy norm always holds because $\{z^n\}_{n \in \Z}$ is an orthonormal
 basis of $L^2(\partial D)$. Also, Fourier coefficients turn convolution
 (sliding-window filtering) into simple multiplication.
+\end{motivation}
 
 \begin{theorem}[orthonormal basis and Parseval on $\partial D$]\label{thm:ch11-l2-circle}
 $\{z^n\}_{n \in \Z}$ is an orthonormal basis of $L^2(\partial D)$. Therefore,
@@ -100,11 +100,11 @@ is uniquely fixed by its Fourier coefficients ($\hat{f}(n) = 0$ for all $n
 
 \subsection{The Fourier Transform on \texorpdfstring{$\R$}{R}}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Non-periodic signals, PDFs, and filter impulse responses live on the whole
 line $\R$ instead of the circle $\partial D$. Replacing integer frequencies
 $n \in \Z$ by continuous frequencies $t \in \R$ gives the Fourier transform.
+\end{motivation}
 
 \begin{definition}[Fourier transform on $L^1(\R)$]\label{def:ch11-ft}
 For $f \in L^1(\R)$, its \emph{Fourier transform} $\hat{f} : \R \to \C$ is

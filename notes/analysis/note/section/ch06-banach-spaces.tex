@@ -2,8 +2,7 @@
 
 \subsection{Metric Spaces and Completeness}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 In analysis we often construct an object as the limit of approximations: a
 real number from its decimal expansion, the sum of a series from its partial
 sums, or the output of an iterative algorithm. Before we can use the limit, we
@@ -16,6 +15,7 @@ A space is complete when this test is always enough.
 
 To talk about limits in general sets of vectors or functions, we first pick
 out the one geometric tool we need: a distance function.
+\end{motivation}
 
 \begin{definition}[metric space]\label{def:ch06-metric}
 A \emph{metric} on a nonempty set $V$ is a distance function
@@ -75,12 +75,12 @@ subset is complete if and only if it is closed.
 
 \subsection{Complex Integration and Vector Spaces}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Fourier analysis and eigenvalues naturally use
 complex numbers $\C$, because waves $e^{i\omega t}$ and eigenvalues of real
 matrices can be complex. To cover both $\R$ and $\C$ at once, write $\F$ for
 either $\R$ or $\C$.
+\end{motivation}
 
 A function $f : X \to \C$ is $\mathcal{S}$-measurable if both its real part
 $\operatorname{Re} f$ and imaginary part $\operatorname{Im} f$ are
@@ -96,8 +96,7 @@ $C([0,1])$, or $\mathcal{L}^1(\mu)$).
 
 \subsection{Banach Spaces and Bounded Linear Maps}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Analysis on $\R$ works because $\R$ is complete: a sequence of numbers that
 ought to converge really does have a limit in $\R$. This is what lets us
 define a number as the limit of approximations, for example the sum of an
@@ -118,6 +117,7 @@ A Banach space is a vector space with both properties. It keeps the two
 features of $\R^n$ that analysis depends on, length and completeness, while
 allowing the space to be infinite-dimensional, as spaces of functions usually
 are.
+\end{motivation}
 
 \begin{definition}[norm and normed vector space]\label{def:ch06-norm}
 A \emph{norm} on a vector space $V$ over $\F$ is a length function
@@ -190,12 +190,12 @@ stretches it to length $k$.
 
 \subsection{Linear Functionals and the Hahn--Banach Theorem}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 A \emph{linear functional} is a linear map $\phi : V \to \F$ that turns a
 vector or function into a single number---like taking an integral, reading a
 coordinate, or evaluating a cost. In optimization, bounded linear functionals
 act as separating hyperplanes and Lagrange multipliers.
+\end{motivation}
 
 \begin{definition}[linear functional and dual space]\label{def:ch06-dual}
 A \emph{linear functional} on $V$ is a linear map $\phi : V \to \F$. The
@@ -231,12 +231,12 @@ separation and duality.
 
 \subsection{Consequences of Baire's Theorem}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 When both $V$ and $W$ are complete (Banach spaces), bounded linear maps
 behave much more rigidly than on incomplete spaces. These properties all come
 from Baire's Theorem, which says you cannot build a complete metric space out
 of countably many ``thin'' closed sets (sets with empty interior).
+\end{motivation}
 
 \begin{theorem}[Baire's Theorem]\label{thm:ch06-baire}
 A complete metric space $V$ cannot be written as a countable union of closed

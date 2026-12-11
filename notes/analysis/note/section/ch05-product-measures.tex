@@ -2,13 +2,13 @@
 
 \subsection{Products of Measure Spaces}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 In robotics and machine learning, problems rarely live on a single $1$-D line.
 We integrate over joint state spaces $X \times Y$, take expectations over
 several random variables, and integrate out variables one at a time. To do
 this cleanly, we build a product measure $\mu \times \nu$ on $X \times Y$ so
 that any rectangle $A \times B$ has size $\mu(A)\nu(B)$.
+\end{motivation}
 
 \begin{definition}[product $\sigma$-algebra and rectangles]\label{def:ch05-prod-sigma}
 Let $(X, \mathcal{S})$ and $(Y, \mathcal{T})$ be measurable spaces. A
@@ -56,12 +56,12 @@ $\sigma$-algebra containing it.
 
 \subsection{Iterated Integrals: Tonelli and Fubini}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 When can you evaluate a double integral over $X \times Y$ as two $1$-D integrals
 one after the other, and when can you swap the order ($dx\,dy$ vs.\ $dy\,dx$)?
 Tonelli's Theorem handles nonnegative functions, and Fubini's Theorem handles
 functions whose absolute integral is finite.
+\end{motivation}
 
 \begin{theorem}[Tonelli's Theorem]\label{thm:ch05-tonelli}
 Let $(X, \mathcal{S}, \mu)$ and $(Y, \mathcal{T}, \nu)$ be $\sigma$-finite
@@ -123,11 +123,11 @@ $\int_{[0,1]^2} |f|\,d(\lambda \times \lambda) = \infty$.
 
 \subsection{Lebesgue Integration on \texorpdfstring{$\R^n$}{Rn}}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Joint probability distributions, robot joint angles, and multivariable
 calculus all live in $\R^n$. Product measures give us $n$-dimensional volume
 $\lambda_n$ directly from $1$-D length $\lambda_1$.
+\end{motivation}
 
 \begin{definition}[Borel sets and Lebesgue measure on $\R^n$]\label{def:ch05-lebesgue-rn}
 The \emph{Borel sets} $\mathcal{B}_n$ on $\R^n$ form the smallest

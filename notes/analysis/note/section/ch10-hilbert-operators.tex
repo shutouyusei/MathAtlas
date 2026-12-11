@@ -2,13 +2,13 @@
 
 \subsection{Adjoints and Invertibility}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 In finite-dimensional linear algebra, every matrix $K$ has a conjugate transpose
 $K^*$, and tools like symmetric diagonalization and the Singular Value
 Decomposition (SVD) power PCA, least squares, and control. On an
 infinite-dimensional Hilbert space (such as $L^2$), the Hilbert-space adjoint
 $T^*$ replaces the conjugate transpose.
+\end{motivation}
 
 \begin{definition}[adjoint]\label{def:ch10-adjoint}
 Let $V$ and $W$ be Hilbert spaces and $T \in \mathcal{B}(V, W)$. The
@@ -59,12 +59,12 @@ onto $V$.
 
 \subsection{Spectrum, Self-Adjoint, Normal, and Unitary Operators}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 For matrices, $T - \alpha I$ fails to be invertible only at eigenvalues $\alpha$.
 In infinite dimensions, $T - \alpha I$ can also fail to be invertible by not
 covering the whole space. The \emph{spectrum} collects all $\alpha$ where
 $T - \alpha I$ fails to be invertible.
+\end{motivation}
 
 \begin{definition}[spectrum and eigenvalues]\label{def:ch10-spectrum}
 For $T \in \mathcal{B}(V)$ on a Banach space $V$, $\alpha \in \F$ is an
@@ -106,12 +106,12 @@ implies two-sided invertibility.
 
 \subsection{Compact Operators and the Fredholm Alternative}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 General bounded operators can have continuous spectra (like $[0,1]$) with no
 eigenvectors at all. \emph{Compact operators} behave much more like finite-rank
 matrices: they squeeze bounded sequences so that images always have convergent
 subsequences, which forces their nonzero spectrum to be pure eigenvalues.
+\end{motivation}
 
 \begin{definition}[compact operator]\label{def:ch10-compact}
 An operator $T$ on a Hilbert space $V$ is \emph{compact} (written
@@ -143,12 +143,12 @@ Let $T \in \mathcal{C}(V)$ be a compact operator on a Hilbert space $V$.
 
 \subsection{Spectral Theorem and Singular Value Decomposition}
 
-\subsubsection*{Motivation}
-
+\begin{motivation}
 Combining compactness with self-adjointness (or normality over $\C$) lets us
 diagonalize the operator in an orthonormal basis. Dropping self-adjointness
 still gives the Singular Value Decomposition (SVD), the infinite-dimensional
 version of matrix SVD and PCA.
+\end{motivation}
 
 \begin{theorem}[Spectral Theorem for compact operators]\label{thm:ch10-spectral}\leavevmode
 \begin{enumerate}
