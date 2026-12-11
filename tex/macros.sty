@@ -19,23 +19,31 @@
 \DeclareMathOperator{\Var}{Var}
 \DeclareMathOperator{\Cov}{Cov}
 
-% Theorem environments
+% Theorem environments. The header sits on its own line, so the statement
+% starts at the left edge under it (easier to find than after the title).
+\newtheoremstyle{mathplain}{}{}{\itshape}{}{\bfseries}{.}{\newline}{}
+\newtheoremstyle{mathdef}{}{}{\normalfont}{}{\bfseries}{.}{\newline}{}
+\theoremstyle{mathplain}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
-\theoremstyle{definition}
+\theoremstyle{mathdef}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
 
 % Boxed environments: separate definitions/results/examples from prose.
+% Boxes are unbreakable: a box never splits across columns or pages.
+% With unbreakable boxes, let columns end short instead of stretching the
+% space between paragraphs to fill them.
+\AtBeginDocument{\raggedbottom}
 % Wraps the amsthm environments above, so numbering and labels are unchanged.
 \RequirePackage{xcolor}
 \RequirePackage[most]{tcolorbox}
 \tcbset{mathboxstyle/.style={
-  enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+  enhanced, sharp corners, boxrule=0pt, frame hidden,
   borderline west={2pt}{0pt}{#1!70!black}, colback=#1!6,
   left=5pt, right=4pt, top=2pt, bottom=2pt,
   before skip=8pt, after skip=8pt}}

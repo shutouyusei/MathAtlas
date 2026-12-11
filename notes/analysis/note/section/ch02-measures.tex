@@ -7,15 +7,49 @@
 To build a better integral, we first need a way to measure the ``size'' of a
 general set $A \subset \R$ that matches the usual length when $A$ is an
 interval. A natural idea is to cover $A$ with a sequence of open intervals and
-look for the smallest possible sum of their lengths.
+look for the smallest possible sum of their lengths
+(Figure~\ref{fig:ch02-covers}).
 
-\begin{definition}[length of an open interval]\label{def:ch02-interval-length}
-The \emph{length} $\ell(I)$ of an open interval $I \subset \R$ is $b - a$ if
-$I = (a,b)$ with $a < b$, $0$ if $I = \emptyset$, and $\infty$ if $I$ is
-unbounded.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.7cm, y=1cm, font=\footnotesize]
+  % set A = [0.4,1.3] U [2.1,3.0] U {3.7}, drawn on two copies of the line
+  \foreach \y/\lab in {1.5/{Loose cover}, 0/{Tight cover}} {
+    \draw[->] (-0.2,\y) -- (4.3,\y);
+    \draw[line width=2.5pt, black] (0.4,\y) -- (1.3,\y);
+    \draw[line width=2.5pt, black] (2.1,\y) -- (3.0,\y);
+    \fill (3.7,\y) circle (1.6pt);
+    \node[anchor=west] at (-0.2,\y+0.75) {\lab};
+  }
+  \node[below] at (0.85,1.45) {$A$};
+  % loose cover: one interval (0.1, 4.0)
+  \draw[red!70!black, thick, {Parenthesis[]}-{Parenthesis[]}] (0.1,1.85) -- (4.0,1.85);
+  \node[red!70!black, anchor=west] at (2.6,2.25) {sum $= 3.9$};
+  % tight cover: three intervals hugging the pieces of A
+  \draw[blue!60!black, thick, {Parenthesis[]}-{Parenthesis[]}] (0.3,0.35) -- (1.4,0.35);
+  \draw[blue!60!black, thick, {Parenthesis[]}-{Parenthesis[]}] (2.0,0.35) -- (3.1,0.35);
+  \draw[blue!60!black, thick, {Parenthesis[]}-{Parenthesis[]}] (3.62,0.35) -- (3.78,0.35);
+  \node[blue!60!black, anchor=west] at (2.6,0.75) {sum $= 2.36$};
+\end{tikzpicture}
+\caption{Two ways to cover the same set $A$ (black) with open intervals.
+Red wastes length on gaps; blue fits closely. The outer measure $|A|$ is the
+smallest total length any cover can reach.}
+\label{fig:ch02-covers}
+\end{figure}
+
+\begin{definition}[length of an open interval; Axler~2.1]\label{def:ch02-interval-length}
+The \emph{length} of an open interval $I \subset \R$ is
+\[
+  \ell(I) =
+  \begin{cases}
+    b - a  & \text{if } I = (a,b),\ a < b,\\
+    0      & \text{if } I = \emptyset,\\
+    \infty & \text{if } I \text{ is unbounded.}
+  \end{cases}
+\]
 \end{definition}
 
-\begin{definition}[outer measure]\label{def:ch02-outer-measure}
+\begin{definition}[outer measure; Axler~2.2]\label{def:ch02-outer-measure}
 The \emph{outer measure} $|A|$ of a set $A \subset \R$ is
 \begin{multline*}
   |A| = \inf\Biggl\{ \sum_{k=1}^{\infty} \ell(I_k) : I_1, I_2, \dots \\
@@ -23,41 +57,163 @@ The \emph{outer measure} $|A|$ of a set $A \subset \R$ is
 \end{multline*}
 \end{definition}
 
-Outer measure has four clean properties we want from any notion of size:
+Why open intervals? Closed intervals would give the same value, so the choice
+is only a technical convenience.
+
+Outer measure has four properties we want from any notion of size:
 \begin{itemize}
-  \item \emph{Countable sets have size $0$}: every finite or countable set $A
-        \subset \R$ (such as $\Q$) has $|A| = 0$, because we can cover the
-        $k$-th point by an interval of length $\varepsilon / 2^k$.
-  \item \emph{Order}: $A \subset B \implies |A| \le |B|$.
-  \item \emph{Shift invariance}: shifting a set does not change its size,
-        $|t + A| = |A|$ for any $t \in \R$, where $t + A = \{t + a : a \in A\}$.
-  \item \emph{Countable subadditivity}: for any sequence of sets
-        $A_1, A_2, \dots \subset \R$,
-        \[
-          \left| \bigcup_{k=1}^{\infty} A_k \right| \le \sum_{k=1}^{\infty} |A_k|.
-        \]
+  \item \emph{Countable sets have size $0$} (Axler~2.4): e.g.\ $|\Q| = 0$. Cover the
+        $k$-th point by an interval of length $\varepsilon / 2^k$; the total
+        is at most $\varepsilon$.
+  \item \emph{Bigger set, bigger size} (2.5): $A \subset B \implies |A| \le |B|$.
+  \item \emph{Shifting keeps size} (2.7): $|t + A| = |A|$, where
+        $t + A = \{t + a : a \in A\}$.
+  \item \emph{Size of a union is at most the sum} (2.8):
+        $\bigl| \bigcup_{k} A_k \bigr| \le \sum_{k} |A_k|$
+        for any sets $A_1, A_2, \dots \subset \R$.
 \end{itemize}
 
-\begin{proposition}[outer measure of an interval]\label{prop:ch02-interval-outer}
-If $a < b$, then $|[a,b]| = b - a$, and the same holds for $(a,b)$, $[a,b)$,
-and $(a,b]$. Therefore every interval with more than one point is uncountable.
+\begin{proposition}[outer measure of an interval; Axler~2.14]\label{prop:ch02-interval-outer}
+Let $a, b \in \R$ with $a < b$. Then
+\[
+  |[a,b]| = |(a,b)| = |[a,b)| = |(a,b]| = b - a.
+\]
 \end{proposition}
 
-Notice why the last sentence follows: any countable set has size $0$, while
-$|[a,b]| = b - a > 0$. Sadly, outer measure has one fatal flaw if we allow
-\emph{every} subset of $\R$.
+Here $|[a,b]|$ is the outer measure of the set $[a,b]$, not an absolute
+value. The proposition says outer measure gives every interval its usual
+length.
 
-\begin{theorem}[outer measure is not additive]\label{thm:ch02-nonadditive}
-There exist disjoint sets $A, B \subset \R$ such that $|A \cup B| \ne
-|A| + |B|$. In fact, no function defined on \emph{all} subsets of $\R$ can
-give open intervals their length, stay unchanged under shifts, and add up over
-all countable disjoint unions.
+Why is $|[a,b]| = b - a$? We show two bounds
+(Figure~\ref{fig:ch02-two-bounds}).
+\begin{itemize}
+  \item $\le$: the single interval $(a - \varepsilon, b + \varepsilon)$
+        covers $[a,b]$ and has length $b - a + 2\varepsilon$.
+  \item $\ge$: \emph{finitely} many open intervals that cover $[a,b]$ must
+        overlap from $a$ to $b$, so their lengths add up to at least $b - a$.
+        A cover may have infinitely many intervals, but the Heine--Borel
+        Theorem below lets us keep just finitely many.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=4.2cm, y=1cm, font=\footnotesize]
+  \tikzset{oi/.style={thick, {Parenthesis[]}-{Parenthesis[]}}}
+  % row 1: upper bound, one interval
+  \node[anchor=west] at (-0.05,2.45) {$\le$: one interval};
+  \draw[->] (-0.05,1.6) -- (1.2,1.6);
+  \draw[line width=2.5pt] (0.15,1.6) -- (1,1.6);
+  \draw[oi, red!70!black] (0.08,1.85) -- (1.07,1.85);
+  \node[red!70!black, above] at (0.575,1.85) {length $b - a + 2\varepsilon$};
+  % row 2: lower bound, finitely many overlapping intervals
+  \node[anchor=west] at (-0.05,1.05) {$\ge$: finitely many, no gaps};
+  \draw[->] (-0.05,0) -- (1.2,0);
+  \draw[line width=2.5pt] (0.15,0) -- (1,0);
+  \draw[oi, blue!60!black] (0.08,0.25) -- (0.45,0.25);
+  \draw[oi, blue!60!black] (0.38,0.5) -- (0.76,0.5);
+  \draw[oi, blue!60!black] (0.69,0.25) -- (1.06,0.25);
+  \node[blue!60!black, anchor=west] at (0.78,0.62) {total $\ge b - a$};
+  \foreach \y in {0,1.6} {
+    \node[below] at (0.15,\y-0.05) {$a$};
+    \node[below] at (1,\y-0.05) {$b$};
+  }
+\end{tikzpicture}
+\caption{The two bounds behind $|[a,b]| = b - a$.}
+\label{fig:ch02-two-bounds}
+\end{figure}
+
+\begin{definition}[open cover; finite subcover; Axler~2.10]\label{def:ch02-open-cover}
+Let $A \subset \R$.
+\begin{itemize}
+  \item A collection $\mathcal{C}$ of open subsets of $\R$ is an
+        \emph{open cover} of $A$ if $A$ is contained in the union of all the
+        sets in $\mathcal{C}$.
+  \item An open cover $\mathcal{C}$ of $A$ has a \emph{finite subcover} if
+        $A$ is contained in the union of some finite list of sets in
+        $\mathcal{C}$.
+\end{itemize}
+\end{definition}
+
+The sets in an open cover may overlap and may stick out past $A$; they only
+must leave no point of $A$ uncovered.
+
+\begin{theorem}[Heine--Borel Theorem; Axler~2.12]\label{thm:ch02-heine-borel}
+Let $F \subset \R$ be closed and bounded. Then every open cover of $F$ has a
+finite subcover.
 \end{theorem}
 
-This theorem (proved using a Vitali set built via the Axiom of Choice) tells
-us something deep: the problem is not a bug in outer measure, but an
-impossibility for the set of all subsets of $\R$. We must restrict to a smaller,
-well-behaved family of ``measurable'' sets.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=4.2cm, y=1cm, font=\footnotesize]
+  \tikzset{oi/.style={thick, {Parenthesis[]}-{Parenthesis[]}}}
+  % row 1: an infinite open cover of [0,1] (centers 0, 0.1, ..., 1)
+  \node[anchor=west] at (-0.15,4.75) {An open cover of $[0,1]$};
+  \draw[->] (-0.15,3.6) -- (1.3,3.6);
+  \draw[line width=2.5pt] (0,3.6) -- (1,3.6);
+  \foreach \i in {0,...,10}
+    \draw[oi, gray] ({\i*0.1-0.12},{3.85+0.25*mod(\i,3)}) -- ({\i*0.1+0.12},{3.85+0.25*mod(\i,3)});
+  \node[gray, anchor=west] at (1.14,4.1) {$\cdots$};
+  % row 2: a finite subcover chosen from it (every second interval)
+  \node[anchor=west] at (-0.15,2.85) {A finite subcover: 6 of them};
+  \draw[->] (-0.15,1.95) -- (1.3,1.95);
+  \draw[line width=2.5pt] (0,1.95) -- (1,1.95);
+  \foreach \i in {0,...,5}
+    \draw[oi, blue!60!black] ({\i*0.2-0.12},{2.2+0.25*mod(\i,2)}) -- ({\i*0.2+0.12},{2.2+0.25*mod(\i,2)});
+\end{tikzpicture}
+\caption{An infinite open cover of $[0,1]$ (top) and a finite subcover (bottom).}
+\label{fig:ch02-heine-borel}
+\end{figure}
+
+So any cover of $[a,b]$ by open intervals has a finite part with total
+length at least $b - a$ (Figure~\ref{fig:ch02-heine-borel}, bottom); the
+whole cover is even longer. This proves $|[a,b]| \ge b - a$.
+Heine--Borel needs $F$ to be both closed and bounded. Drop either one and it
+can fail (Figure~\ref{fig:ch02-hb-fails}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=4.2cm, y=1cm, font=\footnotesize]
+  % row 1: (0,1] with the cover (1/n, 2): no finite subcover
+  \node[anchor=west] at (-0.15,1.45) {Not closed: $(0,1]$ and the intervals $(\tfrac1n, 2)$};
+  \draw[->] (-0.15,0) -- (1.3,0);
+  \draw[line width=2.5pt] (0,0) -- (1,0);
+  \draw[fill=white] (0,0) circle (1.8pt);
+  \foreach \n in {2,...,6}
+    \draw[thick, red!70!black, {Parenthesis[]}-] ({1/\n},{0.2*(\n-1)}) -- (1.22,{0.2*(\n-1)});
+  \node[red!70!black, anchor=west] at (1.22,0.6) {$\to 2$};
+  \node[below] at (0,-0.05) {$0$};
+  \node[below] at (1,-0.05) {$1$};
+  % row 2: R with the cover (-n, n): no finite subcover
+  \node[anchor=west] at (-0.15,-0.75) {Not bounded: $\R$ and the intervals $(-n, n)$};
+  \draw[<->, line width=2.5pt] (-0.15,-2) -- (1.3,-2);
+  \foreach \n in {1,...,4}
+    \draw[thick, red!70!black, {Parenthesis[]}-{Parenthesis[]}]
+      ({0.575-0.16*\n},{-2+0.22*\n}) -- ({0.575+0.16*\n},{-2+0.22*\n});
+  \node[red!70!black, anchor=west] at (1.22,-1.35) {$\cdots$};
+  \node[below] at (0.575,-2.05) {$0$};
+\end{tikzpicture}
+\caption{No finite subcover: $(0,1]$ is not closed (top); $\R$ is not bounded (bottom).}
+\label{fig:ch02-hb-fails}
+\end{figure}
+
+We also want one more property: \emph{additivity}. If a set is split into
+disjoint pieces, its size should be the sum of the sizes of the pieces; for
+example, $|[0,2]| = |[0,1)| + |[1,2]|$. Without it, the size of a set would
+depend on how we cut it up. The better integral we are after adds up
+``value $\times$ size'' over the pieces of a set, so it gives a
+well-defined answer only if size is additive. We need this even for
+countably many pieces, so that the integral behaves well under limits.
+
+Sadly, additivity fails if we allow \emph{every} subset of $\R$.
+
+\begin{theorem}[outer measure is not additive; Axler~2.18]\label{thm:ch02-nonadditive}
+There exist disjoint sets $A, B \subset \R$ with $|A \cup B| \ne |A| + |B|$.
+\end{theorem}
+
+No other notion of size can fix this either: no function on \emph{all}
+subsets of $\R$ gives intervals their length, is unchanged by shifts, and is
+countably additive (Axler~2.22). So we give up on measuring every set and
+measure only a smaller family of ``measurable'' sets.
 
 \subsection{Measurable Spaces and Functions}
 
@@ -68,7 +224,7 @@ closed when we take complements or countable unions. Once we fix such a
 family on a space $X$, we call a function $f : X \to \R$ measurable if pulling
 back simple sets of outputs gives measurable sets of inputs.
 
-\begin{definition}[$\sigma$-algebra and measurable space]\label{def:ch02-sigma-algebra}
+\begin{definition}[$\sigma$-algebra and measurable space; Axler~2.23, 2.26]\label{def:ch02-sigma-algebra}
 Let $X$ be a set. A collection $\mathcal{S}$ of subsets of $X$ is a
 \emph{$\sigma$-algebra} on $X$ if:
 \begin{enumerate}
@@ -89,7 +245,7 @@ Because the intersection of any collection of $\sigma$-algebras on $X$ is
 again a $\sigma$-algebra, any starting family $\mathcal{A}$ of subsets
 generates a unique \emph{smallest $\sigma$-algebra containing $\mathcal{A}$}.
 
-\begin{definition}[Borel set]\label{def:ch02-borel}
+\begin{definition}[Borel set; Axler~2.29]\label{def:ch02-borel}
 The \emph{Borel subsets} $\mathcal{B}$ of $\R$ form the smallest
 $\sigma$-algebra on $\R$ that contains all open subsets of $\R$ (or
 equivalently, all open intervals).
@@ -100,7 +256,7 @@ countable intersection of open sets is Borel. For practical purposes, every
 subset of $\R$ you can write down explicitly is a Borel set. On the extended
 line $[-\infty, \infty]$, a set $C$ is Borel if $C \cap \R$ is Borel in $\R$.
 
-\begin{definition}[measurable function]\label{def:ch02-measurable-fn}
+\begin{definition}[measurable function; Axler~2.51]\label{def:ch02-measurable-fn}
 Let $(X, \mathcal{S})$ be a measurable space. A function
 $f : X \to [-\infty, \infty]$ is \emph{$\mathcal{S}$-measurable} if
 $f^{-1}(B) \in \mathcal{S}$ for every Borel set $B \subset [-\infty, \infty]$,
@@ -112,7 +268,7 @@ $\mathcal{S}$ consists of the Borel subsets of $X$, $f$ is called
 You do not have to check every Borel set $B$: checking half-infinite intervals
 is enough.
 
-\begin{proposition}[simple test for measurability]\label{prop:ch02-measurable-crit}
+\begin{proposition}[simple test for measurability; Axler~2.52]\label{prop:ch02-measurable-crit}
 A function $f : X \to [-\infty, \infty]$ is $\mathcal{S}$-measurable if and
 only if $\{x \in X : f(x) > a\} \in \mathcal{S}$ for every $a \in \R$.
 \end{proposition}
@@ -146,7 +302,7 @@ A measure generalizes length, area, volume, mass, and probability to any
 measurable space $(X, \mathcal{S})$. Countable additivity is the key rule that
 lets us take limits inside integrals.
 
-\begin{definition}[measure and measure space]\label{def:ch02-measure}
+\begin{definition}[measure and measure space; Axler~2.54, 2.56]\label{def:ch02-measure}
 Let $(X, \mathcal{S})$ be a measurable space. A \emph{measure} on
 $(X, \mathcal{S})$ is a function $\mu : \mathcal{S} \to [0, \infty]$ such that
 $\mu(\emptyset) = 0$ and
@@ -169,7 +325,7 @@ Common examples are:
   \item \emph{Lebesgue measure} on $(\R, \mathcal{B})$ (see next section).
 \end{itemize}
 
-\begin{proposition}[basic rules for measures]\label{prop:ch02-measure-props}
+\begin{proposition}[basic rules for measures; Axler~2.57--2.60]\label{prop:ch02-measure-props}
 Let $(X, \mathcal{S}, \mu)$ be a measure space.
 \begin{enumerate}
   \item \emph{Order and difference}: if $D \subset E$, then $\mu(D) \le \mu(E)$;
@@ -185,9 +341,9 @@ Let $(X, \mathcal{S}, \mu)$ be a measure space.
 \end{enumerate}
 \end{proposition}
 
-Watch out for the $\mu(E_1) < \infty$ condition in part~4! On $\R$ with
-Lebesgue measure, $E_k = [k, \infty)$ shrinks down to $\emptyset$ (size $0$),
-even though every $E_k$ has infinite measure.
+Watch out for the $\mu(E_1) < \infty$ condition in part~4! With counting
+measure on $\N$, the sets $E_k = \{k, k+1, k+2, \dots\}$ shrink down to
+$\emptyset$ (size $0$), even though every $E_k$ has infinite measure.
 
 \subsection{Lebesgue Measure}
 
@@ -197,12 +353,12 @@ Theorem~\ref{thm:ch02-nonadditive} showed that outer measure is not additive
 on all subsets of $\R$. If we restrict outer measure to Borel sets (or sets
 that differ from a Borel set by a set of size $0$), additivity works again.
 
-\begin{theorem}[Lebesgue measure]\label{thm:ch02-lebesgue-measure}
+\begin{theorem}[Lebesgue measure; Axler~2.68, 2.69]\label{thm:ch02-lebesgue-measure}
 Outer measure is a genuine measure on $(\R, \mathcal{B})$. On $\mathcal{B}$,
 it is called \emph{Lebesgue measure} (often written $\lambda$).
 \end{theorem}
 
-\begin{definition}[Lebesgue measurable set]\label{def:ch02-lebesgue-measurable}
+\begin{definition}[Lebesgue measurable set; Axler~2.70]\label{def:ch02-lebesgue-measurable}
 A set $A \subset \R$ is \emph{Lebesgue measurable} if there is a Borel set
 $B \subset A$ such that $|A \setminus B| = 0$.
 \end{definition}
@@ -242,7 +398,7 @@ everywhere). On spaces of finite total measure, Egorov's and Luzin's theorems
 show that measurable functions and pointwise limits are surprisingly close to
 continuous functions and uniform limits.
 
-\begin{definition}[pointwise and uniform convergence]\label{def:ch02-conv}
+\begin{definition}[pointwise and uniform convergence; Axler~2.82]\label{def:ch02-conv}
 Let $f_1, f_2, \dots$ and $f$ map $X$ to $\R$.
 \begin{itemize}
   \item $f_k \to f$ \emph{pointwise} on $X$ if $\lim_{k\to\infty} f_k(x) = f(x)$
@@ -257,7 +413,7 @@ A uniform limit of continuous functions is always continuous, while a pointwise
 limit of continuous functions can develop jumps. On a finite measure space,
 however, pointwise convergence becomes uniform once we remove a tiny bad set.
 
-\begin{theorem}[Egorov's Theorem]\label{thm:ch02-egorov}
+\begin{theorem}[Egorov's Theorem; Axler~2.85]\label{thm:ch02-egorov}
 Let $(X, \mathcal{S}, \mu)$ be a measure space with $\mu(X) < \infty$. If
 $f_1, f_2, \dots : X \to \R$ are $\mathcal{S}$-measurable and converge
 pointwise to $f : X \to \R$, then for every $\varepsilon > 0$ there is a set
@@ -269,25 +425,7 @@ Notice why $\mu(X) < \infty$ is required: on $\R$, the sliding block
 $f_k = \chi_{[k, k+1]}$ goes to $0$ at every point, but never uniformly on any
 set whose complement has finite length.
 
-\begin{definition}[simple function]\label{def:ch02-simple}
-A function is \emph{simple} if it takes only finitely many values. Every
-$\mathcal{S}$-measurable simple function has the form $\sum_{j=1}^n c_j \chi_{E_j}$
-with $E_j \in \mathcal{S}$.
-\end{definition}
-
-\begin{theorem}[approximation by simple functions]\label{thm:ch02-simple-approx}
-Let $(X, \mathcal{S})$ be a measurable space and let $f : X \to [-\infty, \infty]$
-be $\mathcal{S}$-measurable. There exists a sequence $f_1, f_2, \dots$ of
-$\mathcal{S}$-measurable simple functions such that $|f_k(x)| \le |f_{k+1}(x)|
-\le |f(x)|$ for all $k, x$, and $\lim_{k\to\infty} f_k(x) = f(x)$ pointwise
-(and uniformly if $f$ is bounded).
-\end{theorem}
-
-Theorem~\ref{thm:ch02-simple-approx} is the main tool for defining Lebesgue
-integrals: it cuts the output range into dyadic slices of size $2^{-k}$ so
-any measurable function can be built up from simple functions.
-
-\begin{theorem}[Luzin's Theorem]\label{thm:ch02-luzin}
+\begin{theorem}[Luzin's Theorem; Axler~2.93]\label{thm:ch02-luzin}
 Let $E \subset \R$ and let $g : E \to \R$ be Borel measurable. For every
 $\varepsilon > 0$, there exist a closed set $F \subset E$ and a continuous
 function $h : \R \to \R$ such that $|E \setminus F| < \varepsilon$ and
@@ -301,3 +439,21 @@ function on $E$---for example, $\chi_\Q$ jumps everywhere on $\R$, yet equals
 the continuous function $0$ on a large closed subset of $\R \setminus \Q$.)
 Finally, every Lebesgue measurable function $\R \to \R$ equals a Borel
 measurable function outside a set of measure $0$.
+
+\begin{definition}[simple function; Axler~2.88]\label{def:ch02-simple}
+A function is \emph{simple} if it takes only finitely many values. Every
+$\mathcal{S}$-measurable simple function has the form $\sum_{j=1}^n c_j \chi_{E_j}$
+with $E_j \in \mathcal{S}$.
+\end{definition}
+
+\begin{theorem}[approximation by simple functions; Axler~2.89]\label{thm:ch02-simple-approx}
+Let $(X, \mathcal{S})$ be a measurable space and let $f : X \to [-\infty, \infty]$
+be $\mathcal{S}$-measurable. There exists a sequence $f_1, f_2, \dots$ of
+$\mathcal{S}$-measurable simple functions such that $|f_k(x)| \le |f_{k+1}(x)|
+\le |f(x)|$ for all $k, x$, and $\lim_{k\to\infty} f_k(x) = f(x)$ pointwise
+(and uniformly if $f$ is bounded).
+\end{theorem}
+
+Theorem~\ref{thm:ch02-simple-approx} is the main tool for defining Lebesgue
+integrals: it cuts the output range into dyadic slices of size $2^{-k}$ so
+any measurable function can be built up from simple functions.
