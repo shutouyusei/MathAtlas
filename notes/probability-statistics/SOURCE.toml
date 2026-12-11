@@ -1,0 +1,12 @@
+kind = "condensed-textbook"
+title = "Probability & Statistics Notes: MIT 18.05 Reading Notes"
+output_license = "CC-BY-NC-SA-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+
+[source]
+title = "18.05 Introduction to Probability and Statistics (Reading Notes)"
+authors = ["Jeremy Orloff", "Jonathan Bloom"]
+year = 2022
+url = "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/"
+license = "CC-BY-NC-SA-4.0"
+license_url = "https://creativecommons.org/licenses/by-nc-sa/4.0/"

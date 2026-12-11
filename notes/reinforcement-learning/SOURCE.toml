@@ -1,0 +1,12 @@
+kind = "condensed-textbook"
+title = "Reinforcement Learning Theory Notes: A Tutorial Introduction to Reinforcement Learning"
+output_license = "CC-BY-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+
+[source]
+title = "A Tutorial Introduction to Reinforcement Learning"
+authors = ["Mathukumalli Vidyasagar"]
+year = 2023
+url = "https://arxiv.org/abs/2304.00803"
+license = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"

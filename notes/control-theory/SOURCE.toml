@@ -1,0 +1,12 @@
+kind = "condensed-textbook"
+title = "Control Theory Notes: Control Theory Tutorial"
+output_license = "CC-BY-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+
+[source]
+title = "Control Theory Tutorial: Basic Concepts Illustrated by Software Examples"
+authors = ["Steven A. Frank"]
+year = 2018
+url = "https://doi.org/10.1007/978-3-319-91707-8"
+license = "CC-BY-4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"

@@ -1,0 +1,12 @@
+kind = "condensed-textbook"
+title = "Multivariable Calculus Notes: CLP-3 Multivariable Calculus"
+output_license = "CC-BY-NC-SA-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+
+[source]
+title = "CLP-3 Multivariable Calculus"
+authors = ["Joel Feldman", "Andrew Rechnitzer", "Elyse Yeager"]
+year = 2024
+url = "https://personal.math.ubc.ca/~CLP/CLP3/"
+license = "CC-BY-NC-SA-4.0"
+license_url = "https://creativecommons.org/licenses/by-nc-sa/4.0/"

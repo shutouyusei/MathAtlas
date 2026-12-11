@@ -1,0 +1,12 @@
+kind = "condensed-textbook"
+title = "Optimization Notes: Convex Optimization for Machine Learning"
+output_license = "CC-BY-NC-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+
+[source]
+title = "Convex Optimization for Machine Learning"
+authors = ["Changho Suh"]
+year = 2022
+url = "https://doi.org/10.1561/9781638280538"
+license = "CC-BY-NC-4.0"
+license_url = "https://creativecommons.org/licenses/by-nc/4.0/"

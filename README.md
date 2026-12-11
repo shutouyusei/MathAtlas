@@ -24,6 +24,20 @@ Rewriting what confused you is itself the study method.
 
 - [Analysis](notes/analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, Chapters 1–12)
 
+### Scaffolded (Robotics AI Track)
+
+- [Linear Algebra](notes/linear-algebra/README.md) — Sheldon Axler, _Linear Algebra Done Right (4th Edition)_ (`CC-BY-NC-4.0`)
+- [Multivariable Calculus](notes/multivariable-calculus/README.md) — Joel Feldman, Andrew Rechnitzer, and Elyse Yeager, _CLP-3 Multivariable Calculus_ (`CC-BY-NC-SA-4.0`)
+- [Probability & Statistics](notes/probability-statistics/README.md) — Jeremy Orloff and Jonathan Bloom, _18.05 Introduction to Probability and Statistics (Reading Notes)_ (`CC-BY-NC-SA-4.0`)
+- [Optimization](notes/optimization/README.md) — Changho Suh, _Convex Optimization for Machine Learning_ (`CC-BY-NC-4.0`)
+- [3D Geometry & Lie Groups](notes/lie-groups-geometry/README.md) — Joan Solà, Jérémie Deray, and Dinesh Atchuthan, _A micro Lie theory for state estimation in robotics_ (`CC-BY-NC-SA-4.0`)
+- [Classical Mechanics](notes/classical-mechanics/README.md) — Douglas Cline, _Variational Principles in Classical Mechanics_ (`CC-BY-NC-SA-4.0`)
+- [Control Theory](notes/control-theory/README.md) — Steven A. Frank, _Control Theory Tutorial: Basic Concepts Illustrated by Software Examples_ (`CC-BY-4.0`)
+- [Stochastic Estimation](notes/stochastic-estimation/README.md) — Roger R. Labbe Jr., _Kalman and Bayesian Filters in Python_ (`CC-BY-4.0`)
+- [Reinforcement Learning Theory](notes/reinforcement-learning/README.md) — Mathukumalli Vidyasagar, _A Tutorial Introduction to Reinforcement Learning_ (`CC-BY-4.0`)
+- [Generative Modeling (Diffusion & Flow Matching)](notes/diffusion-flow-matching/README.md) — Preetum Nakkiran, Arwen Bradley, Hattie Zhou, and Madhu Advani, _Step-by-Step Diffusion: An Elementary Tutorial_ (`CC-BY-NC-SA-4.0`)
+- [Information Theory](notes/information-theory/README.md) — James V. Stone, _Information Theory: A Tutorial Introduction_ (`CC-BY-NC-SA-4.0`)
+
 ## AI Skills & Tools
 
 - [AGENTS.md](AGENTS.md) — Repository rules for AI coding and study assistants.

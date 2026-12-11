@@ -1,0 +1,12 @@
+kind = "condensed-textbook"
+title = "Generative Modeling Notes: Step-by-Step Diffusion"
+output_license = "CC-BY-NC-SA-4.0"
+summary_changes = "Intuition-first 2-column summary in plain English; formal proofs and exercises omitted."
+
+[source]
+title = "Step-by-Step Diffusion: An Elementary Tutorial"
+authors = ["Preetum Nakkiran", "Arwen Bradley", "Hattie Zhou", "Madhu Advani"]
+year = 2024
+url = "https://arxiv.org/abs/2406.08929"
+license = "CC-BY-NC-SA-4.0"
+license_url = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
