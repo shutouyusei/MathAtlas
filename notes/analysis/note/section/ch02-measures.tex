@@ -512,54 +512,87 @@ triple $(X, \mathcal{S}, \mu)$ is called a \emph{measure space}.
 \subsection{Lebesgue Measure}
 
 \begin{motivation}
-Theorem~\ref{thm:ch02-nonadditive} showed that outer measure is not additive
-on all subsets of $\R$. If we restrict outer measure to Borel sets (or sets
-that differ from a Borel set by a set of size $0$), additivity works again.
+Now we put the pieces together: outer measure from Section~2.1 failed
+additivity on \emph{all} subsets of $\R$ (Theorem~\ref{thm:ch02-nonadditive}),
+but restricting it to the Borel sets $\mathcal{B}$ gives a genuine measure
+on $\R$---\emph{Lebesgue measure}.
 \end{motivation}
 
 \begin{theorem}[Lebesgue measure; Axler~2.68, 2.69]\label{thm:ch02-lebesgue-measure}
-Outer measure is a genuine measure on $(\R, \mathcal{B})$. On $\mathcal{B}$,
-it is called \emph{Lebesgue measure} (often written $\lambda$).
+Outer measure is a genuine measure on $(\R, \mathcal{B})$.\\
+On $\mathcal{B}$, it is called \emph{Lebesgue measure} (often written $\lambda$).
 \end{theorem}
 
-\begin{definition}[Lebesgue measurable set; Axler~2.70]\label{def:ch02-lebesgue-measurable}
-A set $A \subset \R$ is \emph{Lebesgue measurable} if there is a Borel set
-$B \subset A$ such that $|A \setminus B| = 0$.
-\end{definition}
-
-Equivalently, $A \subset \R$ is Lebesgue measurable if it can be approximated
-arbitrarily closely in outer measure from inside by closed sets and from
-outside by open sets. The collection $\mathcal{L}$ of Lebesgue measurable sets
-is a $\sigma$-algebra containing $\mathcal{B}$ and all sets of outer measure
-$0$, and outer measure is also a measure on $(\R, \mathcal{L})$. Since any
-Lebesgue measurable set matches a Borel set up to a set of measure $0$, and
-measure-$0$ sets do not affect integrals, working on $\mathcal{B}$ or
-$\mathcal{L}$ gives the same practical results.
+In Section~2.1 we saw that every countable set (like $\Q$) has size $0$. Can
+an \emph{uncountable} set also have measure $0$? Yes.
 
 \begin{example}[the Cantor set]\label{ex:ch02-cantor}
-Start with $[0,1]$ and keep deleting the open middle third of each remaining
-segment: first $(\tfrac{1}{3}, \tfrac{2}{3})$, then $(\tfrac{1}{9}, \tfrac{2}{9})
-\cup (\tfrac{7}{9}, \tfrac{8}{9})$, and so on. The leftover set $C$ consists of
-the numbers in $[0,1]$ that can be written in base~$3$ using only $0$s and $2$s.
+Start with $[0,1]$ and repeatedly delete the open middle third of every
+remaining segment (Figure~\ref{fig:ch02-cantor}). Call the leftover set $C$.
 \begin{itemize}
-  \item $C$ is closed and contains no interval with more than one point.
-  \item The removed lengths add up to $\sum_{n=1}^{\infty} 2^{n-1}/3^n = 1$,
-        so $\lambda(C) = 1 - 1 = 0$.
-  \item Yet $C$ is \emph{uncountable} (replacing each $2$ by $1$ and reading in
-        base~$2$ maps $C$ onto $[0,1]$).
+  \item \emph{Measure $0$}: the removed lengths sum to
+        $\tfrac{1}{3} + \tfrac{2}{9} + \tfrac{4}{27} + \dots = 1$, so
+        $\lambda(C) = 1 - 1 = 0$.
+  \item \emph{Yet uncountable}: each step splits every segment into $2$
+        pieces (left or right), giving as many points as binary sequences in
+        $[0,1]$.
 \end{itemize}
 So ``measure $0$'' is much broader than ``countable.''
 \end{example}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=5.0cm, y=1cm, font=\footnotesize]
+  % step labels (left) and remaining total length (right)
+  \node[anchor=east] at (-0.04, 2.10) {$n=0$};
+  \node[anchor=east] at (-0.04, 1.40) {$n=1$};
+  \node[anchor=east] at (-0.04, 0.70) {$n=2$};
+  \node[anchor=east] at (-0.04, 0.00) {$n=3$};
+  \node[anchor=west, blue!60!black] at (1.04, 2.10) {len $1$};
+  \node[anchor=west, blue!60!black] at (1.04, 1.40) {len $\tfrac{2}{3}$};
+  \node[anchor=west, blue!60!black] at (1.04, 0.70) {len $\tfrac{4}{9}$};
+  \node[anchor=west, blue!60!black] at (1.04, 0.00) {len $\tfrac{8}{27}$};
+  % n = 0
+  \draw[line width=2.8pt, blue!60!black] (0, 2.10) -- (1, 2.10);
+  \node[above] at (0, 2.16) {$0$};
+  \node[above] at (1, 2.16) {$1$};
+  % n = 1
+  \draw[line width=2.8pt, blue!60!black] (0, 1.40) -- (0.3333, 1.40);
+  \draw[line width=2.8pt, blue!60!black] (0.6667, 1.40) -- (1, 1.40);
+  \draw[thick, red!65!black, densely dashed] (0.3333, 1.40) -- (0.6667, 1.40);
+  \node[above, red!70!black] at (0.5, 1.42) {\scriptsize removed};
+  \node[below] at (0.3333, 1.34) {\scriptsize $\tfrac{1}{3}$};
+  \node[below] at (0.6667, 1.34) {\scriptsize $\tfrac{2}{3}$};
+  % n = 2
+  \foreach \a/\b in {0/0.1111, 0.2222/0.3333, 0.6667/0.7778, 0.8889/1}
+    \draw[line width=2.8pt, blue!60!black] (\a, 0.70) -- (\b, 0.70);
+  \foreach \a/\b in {0.1111/0.2222, 0.7778/0.8889}
+    \draw[thick, red!65!black, densely dashed] (\a, 0.70) -- (\b, 0.70);
+  % n = 3
+  \foreach \a/\b in {0/0.0370, 0.0741/0.1111, 0.2222/0.2593, 0.2963/0.3333,
+                     0.6667/0.7037, 0.7407/0.7778, 0.8889/0.9259, 0.9630/1}
+    \draw[line width=2.8pt, blue!60!black] (\a, 0.00) -- (\b, 0.00);
+  \foreach \a/\b in {0.0370/0.0741, 0.2593/0.2963, 0.7037/0.7407, 0.9259/0.9630}
+    \draw[thick, red!65!black, densely dashed] (\a, 0.00) -- (\b, 0.00);
+  % limit row
+  \node at (0.5, -0.35) {$\vdots$};
+  \node[anchor=west, blue!60!black] at (1.04, -0.35) {$\to 0$};
+\end{tikzpicture}
+\caption{First four stages of the Cantor set $C$ (blue = kept, dashed red =
+deleted middle thirds). Remaining length shrinks as $(2/3)^n \to 0$, yet $C$
+remains uncountable.}
+\label{fig:ch02-cantor}
+\end{figure}
+
 \subsection{Convergence of Measurable Functions}
 
 \begin{motivation}
-Measure theory distinguishes three ways a sequence of functions $f_k$ can
-approach $f$: everywhere at the same speed (uniform), at each input on its
-own schedule (pointwise), or pointwise outside a set of size $0$ (almost
-everywhere). On spaces of finite total measure, Egorov's and Luzin's theorems
-show that measurable functions and pointwise limits are surprisingly close to
-continuous functions and uniform limits.
+To define integrals, we approximate any measurable function $f$ by simpler
+functions $f_k \to f$. On a bounded domain, uniform limits safely keep
+continuity and integrals, while pointwise limits can jump or break
+$\lim \int f_k = \int f$ (Figure~\ref{fig:ch02-conv}). Fortunately, removing a
+tiny bad set makes pointwise limits uniform on finite measure spaces and makes
+Borel functions continuous.
 \end{motivation}
 
 \begin{definition}[pointwise and uniform convergence; Axler~2.82]\label{def:ch02-conv}
@@ -573,51 +606,183 @@ Let $f_1, f_2, \dots$ and $f$ map $X$ to $\R$.
 \end{itemize}
 \end{definition}
 
-A uniform limit of continuous functions is always continuous, while a pointwise
-limit of continuous functions can develop jumps. On a finite measure space,
-however, pointwise convergence becomes uniform once we remove a tiny bad set.
+On a finite measure space, however, pointwise convergence becomes uniform once
+we remove a tiny bad set.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]
+  % --- Top panel: uniform convergence f_k(x) = x/k -> 0 ---
+  \begin{scope}[shift={(0, 2.85)}]
+    \node[anchor=west] at (0.45, 2.00) {\textbf{Uniform:} $f_k(x) = x/k \to f(x) = 0$};
+    % epsilon-band around 0
+    \fill[blue!10] (0.60, 0) rectangle (5.40, 0.45);
+    \draw[densely dashed, blue!55] (0.60, 0.45) -- (5.40, 0.45);
+    \node[left, blue!60!black] at (0.55, 0.45) {$\varepsilon$};
+    % axes
+    \draw[->] (0.45, 0) -- (5.75, 0);
+    \draw[->] (0.60, -0.10) -- (0.60, 1.80);
+    \draw (0.55, 1.60) -- (0.65, 1.60);
+    \node[left] at (0.55, 1.60) {$1$};
+    \node[below] at (0.60, -0.06) {$0$};
+    \node[below] at (5.40, -0.06) {$1$};
+    % curves f_k(x) = x/k
+    \draw[gray] (0.60, 0) -- (5.40, 1.60) node[right] {\scriptsize $k{=}1$};
+    \draw[gray] (0.60, 0) -- (5.40, 0.80) node[right] {\scriptsize $k{=}2$};
+    \draw[thick, blue!60!black] (0.60, 0) -- (5.40, 0.40) node[right] {\scriptsize $k{=}4$};
+    \draw[thick, blue!60!black] (0.60, 0) -- (5.40, 0.20);
+    % emphasized limit f(x) = 0 (continuous)
+    \draw[line width=2.2pt, black] (0.60, 0) -- (5.40, 0);
+    \fill[black] (0.60, 0) circle (1.7pt);
+    \fill[black] (5.40, 0) circle (1.7pt);
+    \node[below] at (3.00, -0.06) {\scriptsize \textbf{limit $f(x) = 0$} (continuous)};
+    \node[blue!60!black, anchor=west, align=left] at (0.75, 1.35) {\scriptsize whole curve enters\\[-1pt]\scriptsize $\varepsilon$-band for $k \ge 4$};
+  \end{scope}
+
+  % --- Bottom panel: pointwise only f_k(x) = x^k ---
+  \begin{scope}[shift={(0, 0)}]
+    \node[anchor=west] at (0.45, 2.00) {\textbf{Pointwise only:} $f_k(x) = x^k \to f(x)$};
+    % epsilon-band around 0
+    \fill[blue!10] (0.60, 0) rectangle (5.40, 0.45);
+    \draw[densely dashed, blue!55] (0.60, 0.45) -- (5.40, 0.45);
+    \node[left, blue!60!black] at (0.55, 0.45) {$\varepsilon$};
+    % axes
+    \draw[->] (0.45, 0) -- (5.75, 0);
+    \draw[->] (0.60, -0.10) -- (0.60, 1.80);
+    \draw (0.55, 1.60) -- (0.65, 1.60);
+    \node[left] at (0.55, 1.60) {$1$};
+    \node[below] at (0.60, -0.06) {$0$};
+    \node[below] at (5.40, -0.06) {$1$};
+    % curves f_k(x) = x^k for k = 1, 2, 5, 15
+    \draw[gray] (0.60, 0) -- (5.40, 1.60);
+    \draw[gray, domain=0:1, samples=50, smooth] plot ({0.60 + 4.80*\x}, {1.60*(\x)^2});
+    \draw[thick, red!70!black, domain=0:1, samples=60, smooth] plot ({0.60 + 4.80*\x}, {1.60*(\x)^5});
+    \draw[thick, red!70!black, domain=0:1, samples=80, smooth] plot ({0.60 + 4.80*\x}, {1.60*(\x)^15});
+    % emphasized limit f(x): 0 on [0,1), jumps to 1 at x = 1
+    \draw[line width=2.2pt, black] (0.60, 0) -- (5.40, 0);
+    \fill[black] (0.60, 0) circle (1.7pt);
+    \draw[fill=white, thick] (5.40, 0) circle (1.9pt);
+    \fill[black] (5.40, 1.60) circle (2.0pt);
+    \draw[->, densely dashed, black, thick] (5.40, 0.12) -- (5.40, 1.48);
+    \node[anchor=west, align=left] at (5.48, 0.85) {\scriptsize \textbf{limit $f$}\\[-2pt]\scriptsize \textbf{jumps}};
+    \node[below] at (3.00, -0.06) {\scriptsize \textbf{limit $f(x) = 0$} on $[0,1)$, $f(1) = 1$};
+    % direction arrow k increasing
+    \draw[->, red!70!black] (3.45, 0.72) -- (4.70, 0.72);
+    \node[above, red!70!black] at (4.075, 0.72) {\scriptsize $k \uparrow$};
+    \node[anchor=west, align=left] at (0.75, 1.35) {\scriptsize drops to $0$ for $x < 1$,\\[-1pt]\scriptsize \textcolor{red!70!black}{but escapes near $1$}};
+  \end{scope}
+\end{tikzpicture}
+\caption{Bold black shows the limit function $f(x)$. Top: $f_k(x) = x/k$ enters
+the $\varepsilon$-band everywhere at once, giving a continuous limit $f = 0$
+(uniform). Bottom: $f_k(x) = x^k$ flattens to $0$ on $[0,1)$ while staying at
+$1$ at $x = 1$, so the limit $f$ jumps at $x = 1$ (pointwise only).}
+\label{fig:ch02-conv}
+\end{figure}
 
 \begin{theorem}[Egorov's Theorem; Axler~2.85]\label{thm:ch02-egorov}
-Let $(X, \mathcal{S}, \mu)$ be a measure space with $\mu(X) < \infty$. If
-$f_1, f_2, \dots : X \to \R$ are $\mathcal{S}$-measurable and converge
-pointwise to $f : X \to \R$, then for every $\varepsilon > 0$ there is a set
-$E \in \mathcal{S}$ with $\mu(X \setminus E) < \varepsilon$ such that
-$f_k \to f$ uniformly on $E$.
+Let $(X, \mathcal{S}, \mu)$ be a measure space with $\mu(X) < \infty$, and let
+$f_1, f_2, \dots : X \to \R$ be $\mathcal{S}$-measurable functions with
+$f_k \to f : X \to \R$ pointwise.\\
+Then for every $\varepsilon > 0$, there exists $E \in \mathcal{S}$ such that:
+\begin{enumerate}
+  \item $\mu(X \setminus E) < \varepsilon$ (the removed piece is tiny);
+  \item $f_k \to f$ uniformly on $E$.
+\end{enumerate}
 \end{theorem}
 
-Notice why $\mu(X) < \infty$ is required: on $\R$, the sliding block
-$f_k = \chi_{[k, k+1]}$ goes to $0$ at every point, but never uniformly on any
-set whose complement has finite length.
+For example, in Figure~\ref{fig:ch02-conv} (bottom), removing a tiny strip
+$(1 - \varepsilon, 1]$ makes $x^k \to 0$ uniformly on $E = [0, 1 - \varepsilon]$.
+Why is $\mu(X) < \infty$ required? On $\R$, the sliding block
+$f_k = \chi_{[k, k+1]}$ goes to $0$ at every point, yet keeps escaping to
+infinity, so no finite-length removal makes convergence uniform.
+
+Egorov upgrades a \emph{sequence} (pointwise $\to$ almost uniform); Luzin
+upgrades a \emph{single function} (measurable $\to$ almost continuous).
 
 \begin{theorem}[Luzin's Theorem; Axler~2.93]\label{thm:ch02-luzin}
-Let $E \subset \R$ and let $g : E \to \R$ be Borel measurable. For every
-$\varepsilon > 0$, there exist a closed set $F \subset E$ and a continuous
-function $h : \R \to \R$ such that $|E \setminus F| < \varepsilon$ and
-$h(x) = g(x)$ for all $x \in F$.
+Let $E \subset \R$ and let $g : E \to \R$ be Borel measurable.\\
+Then for every $\varepsilon > 0$, there exist a closed set $F \subset E$ and
+a continuous function $h : \R \to \R$ such that:
+\begin{enumerate}
+  \item $|E \setminus F| < \varepsilon$ (the removed piece is tiny);
+  \item $h(x) = g(x)$ for all $x \in F$.
+\end{enumerate}
 \end{theorem}
 
-In short, any Borel measurable function can be turned into a continuous
-function on $\R$ by changing it on a set of arbitrarily small measure. (Be
-careful: $g$ itself does not have to be continuous at points of $F$ as a
-function on $E$---for example, $\chi_\Q$ jumps everywhere on $\R$, yet equals
-the continuous function $0$ on a large closed subset of $\R \setminus \Q$.)
-Finally, every Lebesgue measurable function $\R \to \R$ equals a Borel
-measurable function outside a set of measure $0$.
+In short, changing a Borel function $g$ on a tiny set turns it into a
+continuous function $h$ on $\R$. Note that $g$ itself can still jump at points
+of $F$: $\chi_\Q$ jumps everywhere, yet matches $h = 0$ on a closed set
+$F \subset \R \setminus \Q$ with $|\R \setminus F| < \varepsilon$.
 
 \begin{definition}[simple function; Axler~2.88]\label{def:ch02-simple}
-A function is \emph{simple} if it takes only finitely many values. Every
-$\mathcal{S}$-measurable simple function has the form $\sum_{j=1}^n c_j \chi_{E_j}$
-with $E_j \in \mathcal{S}$.
+A function is \emph{simple} if it takes only finitely many values.\\
+Every $\mathcal{S}$-measurable simple function can be written as a finite sum
+\[
+  \sum_{j=1}^n c_j \chi_{E_j} \qquad (\text{disjoint } E_j \in \mathcal{S}),
+\]
+giving constant height $c_j$ on each measurable piece $E_j$.
 \end{definition}
 
 \begin{theorem}[approximation by simple functions; Axler~2.89]\label{thm:ch02-simple-approx}
 Let $(X, \mathcal{S})$ be a measurable space and let $f : X \to [-\infty, \infty]$
-be $\mathcal{S}$-measurable. There exists a sequence $f_1, f_2, \dots$ of
-$\mathcal{S}$-measurable simple functions such that $|f_k(x)| \le |f_{k+1}(x)|
-\le |f(x)|$ for all $k, x$, and $\lim_{k\to\infty} f_k(x) = f(x)$ pointwise
-(and uniformly if $f$ is bounded).
+be $\mathcal{S}$-measurable.\\
+Then there exists a sequence $f_1, f_2, \dots$ of $\mathcal{S}$-measurable
+simple functions such that:
+\begin{enumerate}
+  \item $|f_k(x)| \le |f_{k+1}(x)| \le |f(x)|$ for all $k \ge 1$ and $x \in X$;
+  \item $\lim_{k\to\infty} f_k(x) = f(x)$ pointwise on $X$;
+  \item if $f$ is bounded, then $f_k \to f$ uniformly on $X$.
+\end{enumerate}
 \end{theorem}
 
-Theorem~\ref{thm:ch02-simple-approx} is the main tool for defining Lebesgue
-integrals: it cuts the output range into dyadic slices of size $2^{-k}$ so
-any measurable function can be built up from simple functions.
+Theorem~\ref{thm:ch02-simple-approx} is the bridge to Lebesgue integration: it
+slices the $y$-axis into steps of size $2^{-k}$ so any measurable function $f$
+can be built up from simple functions (Figure~\ref{fig:ch02-simple-approx}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize]
+  % horizontal y-slices at c_1 = 0.5, c_2 = 1.0, c_3 = 1.5, top = 2.0
+  \foreach \y in {0.50, 1.00, 1.50}
+    \draw[densely dashed, purple!45] (0.80, \y) -- (5.55, \y);
+  % simple function staircase f_k <= f = 2 - 0.5*(x - 3.2)^2
+  \fill[blue!15] (1.468, 0) rectangle (1.786, 0.50);
+  \fill[blue!15] (1.786, 0) rectangle (2.200, 1.00);
+  \fill[blue!15] (2.200, 0) rectangle (4.200, 1.50);
+  \fill[blue!15] (4.200, 0) rectangle (4.614, 1.00);
+  \fill[blue!15] (4.614, 0) rectangle (4.932, 0.50);
+  \draw[thick, blue!60!black]
+    (1.200, 0) -- (1.468, 0)
+    (1.468, 0.50) -- (1.786, 0.50)
+    (1.786, 1.00) -- (2.200, 1.00)
+    (2.200, 1.50) -- (4.200, 1.50)
+    (4.200, 1.00) -- (4.614, 1.00)
+    (4.614, 0.50) -- (4.932, 0.50)
+    (4.932, 0) -- (5.200, 0);
+  \draw[blue!45]
+    (1.468, 0) -- (1.468, 0.50)
+    (1.786, 0) -- (1.786, 1.00)
+    (2.200, 0) -- (2.200, 1.50)
+    (4.200, 0) -- (4.200, 1.50)
+    (4.614, 0) -- (4.614, 1.00)
+    (4.932, 0) -- (4.932, 0.50);
+  % axes
+  \draw[->] (0.65, 0) -- (5.80, 0) node[right] {$X$};
+  \draw[->] (0.80, -0.15) -- (0.80, 2.35) node[left] {$y$};
+  % y-slice labels
+  \node[left, purple!75!black] at (0.76, 0.50) {$c_1$};
+  \node[left, purple!75!black] at (0.76, 1.00) {$c_2$};
+  \node[left, purple!75!black] at (0.76, 1.50) {$c_3$};
+  % slice thickness indicator
+  \draw[<->, purple!75!black] (5.55, 1.00) -- (5.55, 1.50);
+  \node[right, purple!75!black] at (5.58, 1.25) {\scriptsize $2^{-k}$};
+  % curve y = f(x)
+  \draw[thick, black, domain=1.20:5.20, samples=80, smooth]
+    plot (\x, {2.00 - 0.50*(\x - 3.20)*(\x - 3.20)});
+  \node[above] at (3.20, 2.02) {$y = f(x)$};
+  \node[blue!60!black] at (3.20, 0.72) {$f_k = \sum c_j \chi_{E_j}$};
+\end{tikzpicture}
+\caption{Slicing the $y$-axis into steps of size $2^{-k}$ builds a simple
+function $f_k$ (blue staircase) climbing up to $f$ (black) as $k \to \infty$.}
+\label{fig:ch02-simple-approx}
+\end{figure}
