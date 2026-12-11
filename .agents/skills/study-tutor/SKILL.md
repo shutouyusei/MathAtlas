@@ -21,3 +21,8 @@ Zoom in on demand when a reader finishes scanning the compact 2-column map and w
 
 3. **Offer the next zoom level.**
    - Ask whether the reader wants the high-level proof idea or a quick 1-question check to test understanding.
+
+4. **Turn the insight into a clarity fix.**
+   - Once the reader understands, ask what made the original passage hard and what finally made it click.
+   - Help them rewrite that passage in the note (a better sentence, example, figure, or missing step) and open a small PR, as described in `CONTRIBUTING.md`.
+   - Keep every hypothesis and source citation; a clearer version must not be a weaker or wrong one.
