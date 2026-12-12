@@ -1,0 +1,60 @@
+\section{Smoothing}
+
+\subsection{Filtering vs.\ Smoothing and the Rauch--Tung--Striebel Smoother}
+
+\begin{motivation}
+A causal filter computes $\hat{x}_k = \E[x_k \mid z_{1:k}]$ using only past and
+present measurements. Offline mapping, post-flight trajectory reconstruction,
+or delayed sliding windows can wait for \emph{future} measurements $z_{k+1:N}$
+to look ahead and eliminate lag and random measurement runs.
+\end{motivation}
+
+\begin{definition}[Prediction, filtering, and three smoothing regimes; Labbe Ch.~13]\label{def:ch09-types}
+\leavevmode
+For measurements $z_{1:N}$:
+\begin{enumerate}
+  \item \emph{Filtering} estimates $p(x_k \mid z_{1:k})$ online; \emph{prediction}
+        forecasts $p(x_{k+m} \mid z_{1:k})$ ($m > 0$); \emph{smoothing} estimates
+        $p(x_k \mid z_{1:M})$ with $M > k$.
+  \item \emph{Fixed-point} estimates $x_k$ for one fixed $k$ as $N$ grows;
+        \emph{fixed-lag} outputs $x_{k-L}$ using a sliding lookahead of $L$ steps;
+        \emph{fixed-interval} runs a forward filter then a backward pass over a
+        batch $1 \dots N$ for optimal estimation at every $k$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Rauch--Tung--Striebel (RTS) fixed-interval smoother; Labbe Ch.~13]\label{thm:ch09-rts}
+Suppose a linear Gaussian system (Section~3) has been filtered forward on
+$k = 1, \dots, N$, storing filtered estimates $(x_k, P_k)$. Initialize
+smoothed terminal state $x_N^s = x_N$, $P_N^s = P_N$, and recurse backward for
+$k = N-1, N-2, \dots, 1$:
+\begin{align*}
+  \bar{P}_{k+1} &= F P_k F^\top + Q, \\
+  C_k &= P_k F^\top \bar{P}_{k+1}^{-1} \quad\text{(smoother gain)}, \\
+  x_k^s &= x_k + C_k\bigl(x_{k+1}^s - F x_k\bigr), \\
+  P_k^s &= P_k + C_k\bigl(P_{k+1}^s - \bar{P}_{k+1}\bigr) C_k^\top
+\end{align*}
+(assuming $\bar{P}_{k+1} \succ 0$ invertible; when $B u_{k+1}$ is present,
+$F x_k$ becomes $F x_k + B u_{k+1}$). The smoothed covariance satisfies
+$P_k^s \preceq P_k$ for every $k \le N$.
+\end{theorem}
+
+\begin{example}[Reconstructing hidden velocity across noisy runs; Labbe Ch.~13]\label{ex:ch09-rts}
+When five consecutive position measurements bias positively, the causal Kalman
+filter (Section~3) drifts temporarily off a straight constant-velocity track.
+Running the backward RTS pass of Theorem~\ref{thm:ch09-rts} sees that future
+points return to the line and pulls both earlier position and hidden velocity
+estimates closely onto the true trajectory.
+\end{example}
+
+\begin{example}[Failure modes: non-causality and model-dependent smoothing]\label{ex:ch09-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Fixed-interval RTS is non-causal}: Because computing $x_k^s$ requires
+        measurements up to $z_N$, Theorem~\ref{thm:ch09-rts} cannot run in a
+        zero-lag real-time feedback loop without incurring fixed-lag delay $L$.
+  \item \emph{Reliance on small process noise $Q$}: If $Q$ is very large
+        (e.g., erratic gusts), future measurements carry little information about
+        $x_k$ ($C_k \to 0$), so $x_k^s$ improves little over causal filtering $x_k$.
+\end{enumerate}
+\end{example}

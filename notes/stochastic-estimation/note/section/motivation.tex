@@ -1,0 +1,43 @@
+\section*{Motivation}
+
+\begin{motivation}
+Mobile robots, autonomous vehicles, and legged platforms never observe
+their true state directly: wheel encoders slip, IMUs drift, and cameras or
+GPS receivers return noisy, incomplete, and nonlinear measurements. Stochastic
+estimation fuses uncertain motion predictions with noisy sensor readings in a
+principled predict--update recursion—producing not only a best state estimate
+$\hat{x}$, but also an honest uncertainty covariance $P$.
+\end{motivation}
+
+These notes condense Chapters~1--14 of Roger R.\ Labbe Jr., \emph{Kalman and
+Bayesian Filters in Python} (2018), omitting Python code listings and exercises
+into ten self-contained sections:
+
+\begin{enumerate}
+  \item \textbf{$g$-$h$ and Discrete Bayes Filters (Book Chs.~1--2):} The
+        universal predict--update loop, fixed-gain tracking, and grid-based
+        discrete probability filters.
+  \item \textbf{Gaussians and 1D Kalman Filters (Book Chs.~3--4):} Closure of
+        Gaussians under addition and multiplication, and scalar Kalman gain.
+  \item \textbf{Multivariate Gaussians and the Linear Kalman Filter (Book Chs.~5--6):}
+        Cross-covariance fusion of hidden variables and the full vector-matrix
+        Kalman recursion.
+  \item \textbf{Discretization, Process Noise, and Numerical Stability (Book Ch.~7):}
+        Matrix exponentials, continuous vs.\ piecewise-white $Q$, MMSE optimality,
+        and the Joseph covariance update.
+  \item \textbf{Filter Design, Sensor Fusion, and Consistency Diagnostics (Book Ch.~8):}
+        Multi-sensor fusion and chi-squared NEES/NIS consistency checks.
+  \item \textbf{Nonlinear Filtering and the Unscented Kalman Filter (Book Chs.~9--10):}
+        Van der Merwe scaled sigma points, the Unscented Transform, UKF updates,
+        and circular $SO(2)$ angle statistics.
+  \item \textbf{The Extended Kalman Filter (Book Ch.~11):} First-order Jacobian
+        linearization and EKF vs.\ UKF trade-offs.
+  \item \textbf{Particle Filters (Book Ch.~12):} Sequential Importance Sampling
+        and Resampling (SIR), effective sample size $N_{\text{eff}}$, and
+        resampling algorithms.
+  \item \textbf{Smoothing (Book Ch.~13):} Fixed-interval, fixed-lag, and
+        backward Rauch--Tung--Striebel (RTS) smoothing.
+  \item \textbf{Adaptive and Interacting Multiple Model Filtering (Book Ch.~14):}
+        Fading-memory filters, adaptive $Q$, and the IMM Markov bank for
+        maneuvering targets.
+\end{enumerate}

@@ -1,0 +1,74 @@
+\section{Multivariate Gaussians and the Linear Kalman Filter}
+
+\subsection{Multivariate Gaussians and Cross-Covariance}
+
+\begin{motivation}
+A 1D filter cannot infer hidden states like velocity from position-only sensors.
+Multivariate Gaussians store off-diagonal covariances between state components
+so measuring position automatically updates velocity.
+\end{motivation}
+
+\begin{definition}[Multivariate Gaussian and Mahalanobis distance; Labbe Ch.~5]\label{def:ch03-mvg}
+\leavevmode
+A random vector $x \in \R^n$ follows $x \sim \mathcal{N}(\mu, \Sigma)$ with
+mean $\mu \in \R^n$ and symmetric positive definite covariance
+$\Sigma = \E[(x - \mu)(x - \mu)^\top] \succ 0$ if its PDF is
+\[
+  p(x) = \frac{1}{(2\pi)^{n/2}|\Sigma|^{1/2}} \exp\!\left(-\frac{1}{2}(x - \mu)^\top \Sigma^{-1}(x - \mu)\right).
+\]
+The \emph{Mahalanobis distance} $D_M(x) = \sqrt{(x - \mu)^\top \Sigma^{-1}(x - \mu)}$
+measures standard deviations from $\mu$ accounting for covariance correlations.
+Under any full-row-rank affine map $y = Fx + Bu$ ($F \in \R^{m \times n}$),
+$y \sim \mathcal{N}(F\mu + Bu,\, F\Sigma F^\top)$.
+\end{definition}
+
+\subsection{The Discrete-Time Linear Kalman Filter}
+
+\begin{theorem}[Multivariate Linear Kalman Filter; Labbe Ch.~6, App.~B]\label{thm:ch03-kf}
+\leavevmode
+Consider a linear discrete-time system with state $x_k \in \R^n$, control
+$u_k \in \R^m$, and measurement $z_k \in \R^p$:
+\[
+  x_k = F x_{k-1} + B u_k + w_k, \qquad z_k = H x_k + v_k,
+\]
+where initial state $x_0 \sim \mathcal{N}(\hat{x}_0, P_0)$ ($P_0 \succeq 0$),
+process noise $w_k \sim \mathcal{N}(0, Q)$ ($Q \succeq 0$), and measurement noise
+$v_k \sim \mathcal{N}(0, R)$ ($R \succ 0$) are mutually uncorrelated white
+Gaussian sequences. The exact posterior $x_k \mid z_{1:k} \sim \mathcal{N}(x, P)$
+is propagated recursively by:
+\begin{enumerate}
+  \item \emph{Predict}:
+        \[
+          \bar{x} = F x + B u, \qquad
+          \bar{P} = F P F^\top + Q.
+        \]
+  \item \emph{Update}:
+        \begin{align*}
+          y &= z - H\bar{x}, &
+          S &= H\bar{P}H^\top + R, \\
+          K &= \bar{P}H^\top S^{-1}, &
+          x &= \bar{x} + K y, \\
+          P &= (I_n - K H)\bar{P}.
+        \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Inferring hidden velocity from position measurements; Labbe Ch.~6]\label{ex:ch03-hidden}
+Track 1D position and velocity $x = (p, v)^\top$ with $F = \begin{pmatrix} 1 & \Delta t \\ 0 & 1 \end{pmatrix}$
+and position-only sensor $H = \begin{pmatrix} 1 & 0 \end{pmatrix}$. Even though
+$H$ never observes $v$ directly, $F P F^\top$ builds positive position-velocity
+covariance $\bar{P}_{pv} > 0$, so $K = \bar{P}H^\top S^{-1}$ updates both
+position and velocity from residual $y = z - \bar{p}$!
+\end{example}
+
+\begin{example}[Failure modes: dropping off-diagonal covariance and unmodeled dynamics]\label{ex:ch03-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Zeroing off-diagonal terms of $P$}: If one discards $P_{pv}$
+        between steps, then $K_v = \bar{P}_{pv}/S \to 0$ and hidden velocity
+        estimates freeze despite accurate position measurements.
+  \item \emph{Unmodeled maneuver under tiny $Q$}: Tracking a sharply braking car
+        using a constant-velocity $F$ with near-zero $Q$ causes $K$ to shrink so
+        fast that estimated position overshoots the car indefinitely.
+\end{enumerate}
+\end{example}

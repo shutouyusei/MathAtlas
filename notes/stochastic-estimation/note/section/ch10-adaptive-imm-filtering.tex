@@ -1,0 +1,79 @@
+\section{Adaptive and Interacting Multiple Model Filtering}
+
+\subsection{Fading-Memory and Adaptive Process-Noise Filters}
+
+\begin{motivation}
+A single constant-velocity filter either lags behind sharp maneuvers (if $Q$ is
+small) or amplifies sensor noise during straight cruises (if $Q$ is large).
+Adaptive filters detect innovation spikes online or blend multiple motion
+models dynamically.
+\end{motivation}
+
+\begin{proposition}[Fading-memory filter and innovation-based $Q$; Labbe Ch.~14]\label{prop:ch10-adapt}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Fading-memory Kalman filter}: Introducing a forgetting factor
+        $\alpha \ge 1$ inflates the predicted state covariance in Section~3:
+        \[
+          \bar{P} = \alpha^2 F P F^\top + Q,
+        \]
+        exponentially discounting measurements older than $k$ steps by $\alpha^{-2}$,
+        raising Kalman gain $K$ to adapt rapidly to maneuvers.
+  \item \emph{Innovation-gated $Q$ scaling}: Monitoring the normalized innovation
+        NIS $\epsilon_{y,k} = y_k^\top S_k^{-1} y_k$ (Section~5) flags a maneuver
+        whenever $\epsilon_{y,k}$ exceeds a $\chi^2_p$ threshold, temporarily
+        boosting $Q$ (either discontinuously or continuously).
+\end{enumerate}
+\end{proposition}
+
+\subsection{Interacting Multiple Model (IMM) Estimation}
+
+\begin{theorem}[Interacting Multiple Model (IMM) recursion; Labbe Ch.~14]\label{thm:ch10-imm}
+\leavevmode
+Consider $N$ Kalman filters (modes $m_1, \dots, m_N$) governed by a homogeneous
+Markov chain with transition matrix $M \in \R^{N \times N}$ ($M_{ij} = \P(m_k = j \mid m_{k-1} = i)$,
+rows summing to $1$) and prior mode probabilities $\mu = (\mu_1, \dots, \mu_N)^\top$:
+\begin{enumerate}
+  \item \emph{Interaction / mixing}: Compute predicted mode weights
+        $\bar{c}_j = \sum_{i=1}^N \mu_i M_{ij}$ and mixing weights
+        $\omega_{ij} = \mu_i M_{ij} / \bar{c}_j$. Initialize each mode $j$'s
+        mixed state and covariance by moment matching:
+        \begin{align*}
+          x_j^m &= \sum_{i=1}^N \omega_{ij} x_i, \\
+          P_j^m &= \sum_{i=1}^N \omega_{ij}\Bigl[P_i + (x_i - x_j^m)(x_i - x_j^m)^\top\Bigr].
+        \end{align*}
+  \item \emph{Mode-matched filtering and likelihoods}: Run predict and update
+        in each filter $j$ starting from $(x_j^m, P_j^m)$, obtaining innovation
+        $y_j$, innovation covariance $S_j$, and Gaussian mode likelihood
+        \[
+          \mathcal{L}_j = \frac{1}{\sqrt{(2\pi)^p |S_j|}}\exp\!\left(-\frac{1}{2} y_j^\top S_j^{-1} y_j\right).
+        \]
+  \item \emph{Mode probability update and output combination}: Update
+        $\mu_j \leftarrow \frac{\mathcal{L}_j \bar{c}_j}{\sum_{r=1}^N \mathcal{L}_r \bar{c}_r}$,
+        and combine the Gaussian mixture into overall mean and covariance:
+        \begin{align*}
+          \hat{x} &= \sum_{j=1}^N \mu_j x_j, \\
+          P &= \sum_{j=1}^N \mu_j \Bigl[P_j + (x_j - \hat{x})(x_j - \hat{x})^\top\Bigr].
+        \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Two-mode IMM tracking a maneuvering aircraft; Labbe Ch.~14]\label{ex:ch10-imm}
+Combining a smooth cruise mode ($Q_1 \approx 0$) and a turning mode
+($Q_2 = 10^{-3}I$) with Markov matrix $M = \begin{pmatrix} 0.97 & 0.03 \\ 0.05 & 0.95 \end{pmatrix}$
+keeps noise low during straight flight, switches $\mu_2 \to 1$ rapidly during a
+$90^\circ$ turn, and prevents the cruise filter from diverging via mixing.
+\end{example}
+
+\begin{example}[Failure modes: excessive forgetting $\alpha$ and out-of-bank maneuvers]\label{ex:ch10-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Noise amplification under large $\alpha$}: Setting $\alpha \gg 1$
+        (e.g., $\alpha = 1.3$) in Proposition~\ref{prop:ch10-adapt}(1) inflates
+        $\bar{P}$ indiscriminately every step even during steady motion, feeding
+        raw measurement noise into $\hat{x}$.
+  \item \emph{Mode mismatch}: If a target executes a motion outside every filter
+        in the IMM bank $\{m_1, \dots, m_N\}$, all mode likelihoods $\mathcal{L}_j$
+        drop simultaneously and moment matching still degrades.
+\end{enumerate}
+\end{example}

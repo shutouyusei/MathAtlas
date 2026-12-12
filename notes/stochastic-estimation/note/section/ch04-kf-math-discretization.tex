@@ -1,0 +1,66 @@
+\section{Discretization, Process Noise, and Numerical Stability}
+
+\subsection{Discretizing Linear Dynamics and Process Noise Q}
+
+\begin{motivation}
+Physical dynamics live in continuous time ($\dot{x} = Ax + Gw$), whereas sensors
+arrive at discrete steps $\Delta t$. Matrix exponentials convert continuous ODEs
+into exact discrete transition matrices $F$ and noise covariances $Q$, while
+the Joseph update prevents floating-point roundoff from breaking $P \succ 0$.
+\end{motivation}
+
+\begin{proposition}[Continuous-to-discrete $F$, $Q$, and Van Loan's formula; Labbe Ch.~7]\label{prop:ch04-vanloan}
+\leavevmode
+Consider the continuous LTI SDE $\dot{x}(t) = A x(t) + G w(t)$ with white noise
+spectral density $\E[w(t)w(\tau)^\top] = Q_c \delta(t - \tau)$ ($Q_c \succeq 0$)
+over step $\Delta t > 0$:
+\begin{enumerate}
+  \item The discrete transition matrix is the matrix exponential $F = e^{A\Delta t} = \sum_{k=0}^\infty \frac{(A\Delta t)^k}{k!}$.
+  \item The exact \emph{continuous white-noise} discrete covariance is
+        $Q_{\text{cont}} = \int_0^{\Delta t} e^{A\tau} G Q_c G^\top e^{A^\top \tau}\,d\tau$.
+        (In \emph{Van Loan's method}, forming the block matrix
+        $M = \begin{pmatrix} -A & G Q_c G^\top \\ 0 & A^\top \end{pmatrix}\Delta t$
+        yields $e^M = \begin{pmatrix} * & F^{-1}Q_{\text{cont}} \\ 0 & F^\top \end{pmatrix}$,
+        giving $Q_{\text{cont}} = F \cdot (\text{upper-right block})$.)
+  \item Under the simpler \emph{piecewise white-noise} model, acceleration noise
+        $w_k$ is piecewise constant over each $\Delta t$ with $x_k = F x_{k-1} + \Gamma w_k$,
+        giving $Q_{\text{pw}} = \Gamma \sigma_a^2 \Gamma^\top$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{MMSE Optimality and the Joseph Covariance Form}
+
+\begin{theorem}[MMSE optimality of $K$ and Joseph stabilized update; Labbe Ch.~7]\label{thm:ch04-joseph}
+\leavevmode
+Under the hypotheses of Theorem~\ref{thm:ch03-kf} (Section~3):
+\begin{enumerate}
+  \item \emph{Minimum Mean-Square Error}: For any linear gain $K$, the posterior
+        error covariance is
+        \[
+          P = (I_n - K H)\bar{P}(I_n - K H)^\top + K R K^\top
+        \]
+        (the \emph{Joseph form}). Differentiating $\operatorname{tr}(P) = \E[\|x - \hat{x}\|_2^2]$
+        with respect to $K$ and setting it to zero uniquely yields the Kalman
+        gain $K^* = \bar{P}H^\top (H\bar{P}H^\top + R)^{-1}$.
+  \item \emph{Numerical stability}: Because $(I_n - K H)\bar{P}(I_n - K H)^\top \succeq 0$
+        and $K R K^\top \succeq 0$ are explicitly symmetric positive semidefinite
+        congruences, the Joseph form preserves symmetry and positive
+        definiteness even in floating-point arithmetic, whereas $P = (I_n - K H)\bar{P}$
+        does not.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[2D constant-velocity transition and continuous $Q$; Labbe Ch.~7]\label{ex:ch04-cvq}
+For 1D constant velocity $\dot{p} = v$, $\dot{v} = w(t)$ ($A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$,
+$G = (0, 1)^\top$, $Q_c = \Phi_s$), $A^2 = 0$ terminates $F = e^{A\Delta t} = I + A\Delta t = \begin{pmatrix} 1 & \Delta t \\ 0 & 1 \end{pmatrix}$,
+and Proposition~\ref{prop:ch04-vanloan}(2) integrates to
+$Q_{\text{cont}} = \Phi_s \begin{pmatrix} \Delta t^3/3 & \Delta t^2/2 \\ \Delta t^2/2 & \Delta t \end{pmatrix}$.
+\end{example}
+
+\begin{example}[Failure mode: loss of positive definiteness in naive $(I - KH)\bar{P}$]\label{ex:ch04-fail}
+When a very accurate sensor ($R = 10^{-10}$) updates a poorly known state
+($\bar{P} = 10^4$), $I - KH$ has entries near zero and subtracting $(KH)\bar{P}$
+from $\bar{P}$ suffers catastrophic cancellation—producing asymmetric or negative
+eigenvalues in $P$ and causing Cholesky/inversion crashes unless the Joseph form
+(Theorem~\ref{thm:ch04-joseph}) or square-root filtering is used.
+\end{example}

@@ -1,0 +1,68 @@
+\section{Particle Filters}
+
+\subsection{Sequential Importance Sampling and Resampling (SIR)}
+
+\begin{motivation}
+Kalman filters, EKF, and UKF all assume a single unimodal Gaussian posterior.
+When a robot starts globally lost in a symmetric hallway or hits a wall, the
+true belief is multimodal or non-Gaussian; particle filters represent arbitrary
+posteriors by a Monte Carlo cloud of weighted hypotheses.
+\end{motivation}
+
+\begin{definition}[Bootstrap Particle Filter (SIR); Labbe Ch.~12]\label{def:ch08-pf}
+\leavevmode
+Approximate the posterior $p(x_k \mid z_{1:k})$ by $N$ weighted samples
+(particles) $\{(x_k^{(i)}, w_k^{(i)})\}_{i=1}^N$ with $w_k^{(i)} \ge 0$ and
+$\sum_{i=1}^N w_k^{(i)} = 1$:
+\begin{enumerate}
+  \item \emph{Predict (importance proposal)}: Sample each particle forward
+        through the stochastic motion model $x_k^{(i)} \sim p(x_k \mid x_{k-1}^{(i)}, u_k)$.
+  \item \emph{Update (importance weighting)}: Multiply weights by measurement
+        likelihood and renormalize:
+        \[
+          \tilde{w}_k^{(i)} = w_{k-1}^{(i)}\, p(z_k \mid x_k^{(i)}), \qquad
+          w_k^{(i)} = \frac{\tilde{w}_k^{(i)}}{\sum_{j=1}^N \tilde{w}_k^{(j)}}
+        \]
+        (requires $\sum_j \tilde{w}_k^{(j)} > 0$).
+  \item \emph{State estimate}: Weighted mean $\hat{x}_k = \sum_{i=1}^N w_k^{(i)} x_k^{(i)}$
+        and covariance $P_k = \sum_{i=1}^N w_k^{(i)}(x_k^{(i)} - \hat{x}_k)(x_k^{(i)} - \hat{x}_k)^\top$
+        (once concentrated near one mode).
+  \item \emph{Effective sample size and resampling}: Monitor
+        \[
+          N_{\text{eff}} := \frac{1}{\sum_{i=1}^N (w_k^{(i)})^2} \in [1, N].
+        \]
+        Whenever $N_{\text{eff}} < N_{\text{thresh}}$ (typically $N/2$), resample
+        $N$ particles with probability proportional to $w_k^{(i)}$ and reset
+        all weights to $1/N$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Resampling schemes; Labbe Ch.~12]\label{prop:ch08-resample}
+Four standard resampling algorithms trade variance and speed in $O(N)$--$O(N\log N)$
+time: \emph{multinomial} (independent uniform draws; highest variance),
+\emph{residual} (copies $\lfloor N w^{(i)} \rfloor$ deterministically then resamples
+remainders), \emph{stratified} (one uniform draw per $1/N$ stratum), and
+\emph{systematic} (single uniform offset $u_0 \sim \mathcal{U}[0, 1/N)$ plus
+grid $u_0 + k/N$; lowest variance and $O(N)$).
+\end{proposition}
+
+\begin{example}[Global localization with landmarks; Labbe Ch.~12]\label{ex:ch08-localize}
+Scattering $N = 5000$ particles uniformly over a 2D map lets the SIR filter
+cluster particles around symmetric corridors initially ($N_{\text{eff}}$ stays
+moderate), then collapse onto the true pose once a distinguishing landmark
+measurement breaks the symmetry.
+\end{example}
+
+\begin{example}[Failure modes: weight degeneracy and particle impoverishment]\label{ex:ch08-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Weight degeneracy without resampling}: Under Sequential Importance
+        Sampling alone, variance of weights grows monotonically until one
+        particle carries $w^{(i)} \approx 1$ ($N_{\text{eff}} \to 1$) and $N - 1$
+        particles contribute nothing.
+  \item \emph{Sample impoverishment / tiny $R$}: If measurement noise $R$ is
+        very small or $N$ is too small in high dimensions ($\dim x \ge 6$), no
+        particle lands near the likelihood peak, so resampling duplicates a
+        single particle $N$ times and collapses diversity.
+\end{enumerate}
+\end{example}

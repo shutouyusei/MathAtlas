@@ -1,0 +1,66 @@
+\section{The Extended Kalman Filter}
+
+\subsection{First-Order Jacobian Linearization}
+
+\begin{motivation}
+While the UKF propagates $2n+1$ sigma points numerically, the Extended Kalman
+Filter (EKF) linearizes nonlinear motion $f(x, u)$ and measurement $h(x)$
+analytically using their first-order Jacobian matrices evaluated at the current
+estimate—reusing the linear Kalman equations from Section~3 directly.
+\end{motivation}
+
+\begin{theorem}[Discrete-time Extended Kalman Filter; Labbe Ch.~11]\label{thm:ch07-ekf}
+\leavevmode
+Consider $x_k = f(x_{k-1}, u_k) + w_k$ ($w_k \sim \mathcal{N}(0, Q_k)$) and
+$z_k = h(x_k) + v_k$ ($v_k \sim \mathcal{N}(0, R_k)$), assuming $f$ and $h$ are
+continuously differentiable ($C^1$) in a neighborhood of the trajectory:
+\begin{enumerate}
+  \item \emph{Predict}: Evaluate state Jacobian $F_k := \left.\frac{\partial f}{\partial x}\right|_{x, u}$
+        and process-noise transform (often $Q_k$ in state space or $V_k M_k V_k^\top$
+        for control noise $M_k$ with $V_k = \left.\frac{\partial f}{\partial u}\right|_{x,u}$):
+        \[
+          \bar{x} = f(x, u), \qquad
+          \bar{P} = F_k P F_k^\top + Q_k.
+        \]
+  \item \emph{Update}: Evaluate measurement Jacobian $H_k := \left.\frac{\partial h}{\partial x}\right|_{\bar{x}}$:
+        \begin{align*}
+          y &= z - h(\bar{x}), &
+          S &= H_k \bar{P} H_k^\top + R_k, \\
+          K &= \bar{P} H_k^\top S^{-1}, &
+          x &= \bar{x} + K y, \\
+          P &= (I_n - K H_k)\bar{P}
+        \end{align*}
+        (or Joseph form as in Section~4).
+\end{enumerate}
+\end{theorem}
+
+\subsection{EKF vs.\ UKF Accuracy and Cost}
+
+\begin{proposition}[First-order vs.\ unscented approximation; Labbe Chs.~10--11]\label{prop:ch07-cmp}
+The EKF matches only the first-order Taylor term of $f$ and $h$ around a single
+point ($O(n^3)$ per step when $F_k, H_k$ are dense), whereas the UKF (Section~6)
+captures posterior mean and covariance to at least second order without analytic
+Jacobians—making the UKF strictly more accurate under strong curvature or
+large initial uncertainty, while the EKF remains cheaper when sparse analytic
+Jacobians exist.
+\end{proposition}
+
+\begin{example}[Slant-range radar tracking with analytic $H_k$; Labbe Ch.~11]\label{ex:ch07-radar}
+An aircraft at horizontal distance $x$ and altitude $a$ ($x_k = (x, \dot{x}, a)^\top$)
+produces slant range $h(x_k) = \sqrt{x^2 + a^2}$. Theorem~\ref{thm:ch07-ekf}
+computes $H_k = \begin{pmatrix} \frac{x}{\sqrt{x^2+a^2}} & 0 & \frac{a}{\sqrt{x^2+a^2}} \end{pmatrix}$
+at $\bar{x}$ and updates position, horizontal speed, and altitude linearly.
+\end{example}
+
+\begin{example}[Failure modes: EKF divergence under strong nonlinearity and missing Jacobians]\label{ex:ch07-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Large uncertainty or strong curvature}: If $\bar{P}$ spans a wide
+        angle range through $r\cos\theta$, first-order tangent-line linearization
+        underestimates the true curved variance (placing $\mu_y$ outside the
+        banana-shaped cloud), making $P$ overconfident and causing EKF divergence.
+  \item \emph{Nondifferentiable sensors}: Quantized encoders, step thresholds,
+        or piecewise lookup tables fail $C^1$ differentiability, leaving $H_k$
+        undefined (whereas UKF or particle filters need no derivatives).
+\end{enumerate}
+\end{example}
