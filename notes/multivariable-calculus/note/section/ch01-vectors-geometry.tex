@@ -1,0 +1,187 @@
+\section{Vectors and Geometry in Two and Three Dimensions}
+
+\subsection{Points, Vectors, Dot Products, and Cross Products}
+
+\begin{motivation}
+To track robot links, forces, and camera rays in space, we separate
+\emph{positions} (points in $\R^2$ or $\R^3$) from \emph{displacements and
+directions} (vectors). Dot products measure angles and orthogonal
+projections; cross products measure oriented areas and perpendicular axes in
+$\R^3$.
+\end{motivation}
+
+In $\R^3$, the distance between points $(x, y, z)$ and $(x_1, y_1, z_1)$ is
+$\sqrt{(x - x_1)^2 + (y - y_1)^2 + (z - z_1)^2}$, so a sphere of radius $R$
+centered at $(x_0, y_0, z_0)$ has equation $(x - x_0)^2 + (y - y_0)^2 +
+(z - z_0)^2 = R^2$ (CLP-3 Sec.~1.1).
+
+\begin{definition}[vectors, operations, and length; CLP-3 Def.~1.2.2, 1.2.5--1.2.7]\label{def:ch01-vec}
+A \emph{vector} $\mathbf{a} = \langle a_1, a_2, a_3 \rangle \in \R^3$ (or
+$\langle a_1, a_2 \rangle \in \R^2$) has \emph{length} (norm)
+$|\mathbf{a}| = \sqrt{a_1^2 + a_2^2 + a_3^2}$. The displacement vector from
+point $P_0(x_0, y_0, z_0)$ to $P_1(x_1, y_1, z_1)$ is
+$\overrightarrow{P_0 P_1} = \langle x_1 - x_0, y_1 - y_0, z_1 - z_0 \rangle$.
+Addition $\mathbf{a} + \mathbf{b}$ and scalar multiplication $s\mathbf{a}$
+($s \in \R$) act componentwise, satisfying standard commutative, associative,
+and distributive laws (CLP-3 Thm.~1.2.3). A \emph{unit vector} has length $1$;
+the standard basis vectors in $\R^3$ are
+$\hat{\boldsymbol{\imath}} = \langle 1, 0, 0 \rangle$,
+$\hat{\boldsymbol{\jmath}} = \langle 0, 1, 0 \rangle$, and
+$\hat{\mathbf{k}} = \langle 0, 0, 1 \rangle$.
+\end{definition}
+
+\begin{definition}[dot product and projection; CLP-3 Def.~1.2.10, 1.2.13, Eq.~1.2.14]\label{def:ch01-dot}
+For $\mathbf{a}, \mathbf{b} \in \R^n$ ($n = 2, 3$), their \emph{dot product}
+is $\mathbf{a} \cdot \mathbf{b} = \sum_{k=1}^n a_k b_k$. Whenever
+$\mathbf{b} \ne \mathbf{0}$, the \emph{orthogonal projection} of $\mathbf{a}$
+onto $\mathbf{b}$ is
+\[
+  \operatorname{proj}_{\mathbf{b}}\mathbf{a} =
+  \frac{\mathbf{a} \cdot \mathbf{b}}{|\mathbf{b}|^2}\mathbf{b}.
+\]
+\end{definition}
+
+\begin{theorem}[properties of the dot product; CLP-3 Thm.~1.2.11]\label{thm:ch01-dot}
+\leavevmode
+For all vectors $\mathbf{a}, \mathbf{b}, \mathbf{c} \in \R^n$ and $s \in \R$:
+\begin{enumerate}
+  \item $\mathbf{a} \cdot \mathbf{a} = |\mathbf{a}|^2$,
+        $\mathbf{a} \cdot \mathbf{b} = \mathbf{b} \cdot \mathbf{a}$,
+        $\mathbf{a} \cdot (\mathbf{b} + \mathbf{c}) = \mathbf{a} \cdot \mathbf{b} + \mathbf{a} \cdot \mathbf{c}$,
+        and $(s\mathbf{a}) \cdot \mathbf{b} = s(\mathbf{a} \cdot \mathbf{b})$.
+  \item $\mathbf{a} \cdot \mathbf{b} = |\mathbf{a}|\,|\mathbf{b}|\cos\theta$,
+        where $\theta \in [0, \pi]$ is the angle between $\mathbf{a}$ and
+        $\mathbf{b}$.
+  \item $\mathbf{a} \cdot \mathbf{b} = 0 \iff \mathbf{a} = \mathbf{0}$,
+        $\mathbf{b} = \mathbf{0}$, or $\mathbf{a} \perp \mathbf{b}$
+        (orthogonal).
+\end{enumerate}
+\end{theorem}
+
+\begin{definition}[cross product; CLP-3 Def.~1.2.19]\label{def:ch01-cross}
+For $\mathbf{a} = \langle a_1, a_2, a_3 \rangle$ and
+$\mathbf{b} = \langle b_1, b_2, b_3 \rangle$ in $\R^3$, their \emph{cross
+product} is the vector in $\R^3$ given by
+\[
+  \mathbf{a} \times \mathbf{b} =
+  \langle a_2 b_3 - a_3 b_2,\; a_3 b_1 - a_1 b_3,\; a_1 b_2 - a_2 b_1 \rangle.
+\]
+\end{definition}
+
+\begin{theorem}[properties of the cross product; CLP-3 Thm.~1.2.23, Lem.~1.2.27]\label{thm:ch01-cross}
+\leavevmode
+Let $\mathbf{a}, \mathbf{b}, \mathbf{c} \in \R^3$ and $s \in \R$.
+\begin{enumerate}
+  \item $\mathbf{a} \times \mathbf{b}$ is orthogonal to both $\mathbf{a}$
+        and $\mathbf{b}$, directed by the right-hand rule from $\mathbf{a}$
+        to $\mathbf{b}$ ($\hat{\boldsymbol{\imath}} \times \hat{\boldsymbol{\jmath}} = \hat{\mathbf{k}}$,
+        $\hat{\boldsymbol{\jmath}} \times \hat{\mathbf{k}} = \hat{\boldsymbol{\imath}}$,
+        $\hat{\mathbf{k}} \times \hat{\boldsymbol{\imath}} = \hat{\boldsymbol{\jmath}}$).
+  \item $|\mathbf{a} \times \mathbf{b}| = |\mathbf{a}|\,|\mathbf{b}|\sin\theta$,
+        which equals the area of the parallelogram spanned by $\mathbf{a}$ and
+        $\mathbf{b}$ (where $0 \le \theta \le \pi$ is the angle between them).
+        Hence $\mathbf{a} \times \mathbf{b} = \mathbf{0} \iff \mathbf{a} = \mathbf{0}$,
+        $\mathbf{b} = \mathbf{0}$, or $\mathbf{a} \parallel \mathbf{b}$.
+  \item \emph{Anticommutativity and linearity}:
+        $\mathbf{a} \times \mathbf{b} = -\mathbf{b} \times \mathbf{a}$,
+        $(s\mathbf{a}) \times \mathbf{b} = s(\mathbf{a} \times \mathbf{b})$,
+        and $\mathbf{a} \times (\mathbf{b} + \mathbf{c}) =
+        \mathbf{a} \times \mathbf{b} + \mathbf{a} \times \mathbf{c}$.
+  \item \emph{Triple products}:
+        $\mathbf{a} \cdot (\mathbf{b} \times \mathbf{c}) =
+        (\mathbf{a} \times \mathbf{b}) \cdot \mathbf{c}$ (whose absolute
+        value is the volume of the parallelepiped with edges
+        $\mathbf{a}, \mathbf{b}, \mathbf{c}$; CLP-3 Ex.~1.2.25), and
+        $\mathbf{a} \times (\mathbf{b} \times \mathbf{c}) =
+        (\mathbf{c} \cdot \mathbf{a})\mathbf{b} -
+        (\mathbf{b} \cdot \mathbf{a})\mathbf{c}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[cross product is neither commutative nor associative; CLP-3 Warning~1.2.24]\label{ex:ch01-cross-fail}
+Unlike scalar multiplication, the cross product fails both commutativity
+and associativity:
+\begin{align*}
+  \hat{\boldsymbol{\imath}} \times (\hat{\boldsymbol{\imath}} \times \hat{\boldsymbol{\jmath}})
+  &= \hat{\boldsymbol{\imath}} \times \hat{\mathbf{k}} = -\hat{\boldsymbol{\jmath}}, \\
+  (\hat{\boldsymbol{\imath}} \times \hat{\boldsymbol{\imath}}) \times \hat{\boldsymbol{\jmath}}
+  &= \mathbf{0} \times \hat{\boldsymbol{\jmath}} = \mathbf{0}.
+\end{align*}
+\end{example}
+
+\subsection{Lines, Planes, Space Curves, and Surfaces}
+
+\begin{motivation}
+Lines and planes are the linear building blocks of 3D geometry. Curved
+paths $\mathbf{r}(t)$ describe robot trajectories and particle motion, while
+quadric surfaces classify the shapes that approximate curved geometry.
+\end{motivation}
+
+\begin{definition}[lines in $\R^2$ and $\R^3$, and planes in $\R^3$; CLP-3 Eq.~1.3.1, 1.4.1, 1.5.1]\label{def:ch01-lines-planes}
+\leavevmode
+\begin{enumerate}
+  \item A \emph{line} through point $\mathbf{x}_0$ in direction
+        $\mathbf{d} \ne \mathbf{0}$ has vector parametric form
+        $\mathbf{x}(t) = \mathbf{x}_0 + t\mathbf{d}$ ($t \in \R$).
+        In $\R^2$, a line with normal vector $\mathbf{n} = \langle a, b \rangle \ne \mathbf{0}$
+        also has equation $\mathbf{n} \cdot (\mathbf{x} - \mathbf{x}_0) = 0$,
+        or $ax + by = c$.
+  \item A \emph{plane} in $\R^3$ through $(x_0, y_0, z_0)$ with nonzero
+        normal vector $\mathbf{n} = \langle a, b, c \rangle$ has equation
+        \[
+          \mathbf{n} \cdot \langle x - x_0,\, y - y_0,\, z - z_0 \rangle = 0
+          \quad\text{or}\quad ax + by + cz = d.
+        \]
+\end{enumerate}
+\end{definition}
+
+\begin{example}[skew lines in $\R^3$]\label{ex:ch01-skew}
+In $\R^2$, any two non-parallel lines must intersect. In $\R^3$, this fails:
+the lines $\mathbf{r}_1(t) = \langle t, 0, 0 \rangle$ and
+$\mathbf{r}_2(s) = \langle 0, s, 1 \rangle$ have non-parallel directions
+$\langle 1, 0, 0 \rangle$ and $\langle 0, 1, 0 \rangle$, yet they never
+intersect because their $z$-coordinates are always $0$ and $1$ (skew lines).
+\end{example}
+
+For a differentiable space curve $\mathbf{r}(t) = \langle x(t), y(t), z(t) \rangle$
+(CLP-3 Def.~1.6.9), differentiation acts componentwise and obeys product
+rules for scalar multiplication, dot products, cross products, and
+composition (CLP-3 Thm.~1.6.11).
+
+\begin{theorem}[tangent vector, velocity, acceleration, and arc length; CLP-3 Lem.~1.6.12, 1.6.13]\label{thm:ch01-curves}
+\leavevmode
+Suppose $\mathbf{r}(t) = \langle x(t), y(t), z(t) \rangle$ is a differentiable
+curve (twice differentiable for acceleration) on an interval containing
+$[T_0, T]$.
+\begin{enumerate}
+  \item If $\mathbf{r}'(t) \ne \mathbf{0}$, the \emph{unit tangent vector}
+        pointing in the direction of increasing $t$ is
+        $\widehat{\mathbf{T}}(t) = \mathbf{r}'(t) / |\mathbf{r}'(t)|$.
+  \item Treating $t$ as time, $\mathbf{v}(t) = \mathbf{r}'(t)$ is velocity,
+        $\frac{ds}{dt}(t) = |\mathbf{v}(t)| = \sqrt{x'(t)^2 + y'(t)^2 + z'(t)^2}$
+        is speed, and $\mathbf{a}(t) = \mathbf{v}'(t) = \mathbf{r}''(t)$ is
+        acceleration.
+  \item The \emph{arc length} between $\mathbf{r}(T_0)$ and $\mathbf{r}(T)$
+        ($T_0 \le T$) is
+        \begin{align*}
+          s(T) - s(T_0) &= \int_{T_0}^T |\mathbf{r}'(t)|\,dt \\
+          &= \int_{T_0}^T \sqrt{x'(t)^2 + y'(t)^2 + z'(t)^2}\,dt.
+        \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[helix arc length; CLP-3 Ex.~1.6.15]\label{ex:ch01-helix}
+For the circular helix $\mathbf{r}(t) = \langle 6\sin(2t),\, 6\cos(2t),\, 5t \rangle$,
+we have $\mathbf{r}'(t) = \langle 12\cos(2t),\, -12\sin(2t),\, 5 \rangle$
+and constant speed $|\mathbf{r}'(t)| = \sqrt{144 + 25} = 13$. Hence the
+arc length over $0 \le t \le \pi$ is $\int_0^\pi 13\,dt = 13\pi$.
+\end{example}
+
+Finally, surfaces in $\R^3$ are visualized via cross-sections (slices with
+$x$, $y$, or $z$ held constant) and \emph{level curves} / \emph{level
+surfaces} $f(x, y) = k$ or $G(x, y, z) = k$ (CLP-3 Sec.~1.7). A
+\emph{cylinder} is formed by translating a plane curve along parallel lines
+(such as $x^2 + y^2 = 1$ in $\R^3$, where $z$ is free; CLP-3 Def.~1.8.1),
+and a \emph{quadric surface} is the zero set of a degree-two polynomial in
+$x, y, z$—including spheres, ellipsoids, elliptic/hyperbolic paraboloids,
+cones, and one- or two-sheeted hyperboloids (CLP-3 Def.~1.9.1).

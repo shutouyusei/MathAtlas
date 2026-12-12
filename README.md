@@ -24,10 +24,10 @@ Rewriting what confused you is itself the study method.
 
 - [Analysis](notes/analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, Chapters 1–12)
 - [Linear Algebra](notes/linear-algebra/README.md) — Summary of Sheldon Axler, _Linear Algebra Done Right (4th Edition)_ (`CC-BY-NC-4.0`, Chapters 1–9)
+- [Multivariable Calculus](notes/multivariable-calculus/README.md) — Summary of Joel Feldman, Andrew Rechnitzer, and Elyse Yeager, _CLP-3 Multivariable Calculus_ (`CC-BY-NC-SA-4.0`, Chapters 1–3)
 
 ### Scaffolded (Robotics AI Track)
 
-- [Multivariable Calculus](notes/multivariable-calculus/README.md) — Joel Feldman, Andrew Rechnitzer, and Elyse Yeager, _CLP-3 Multivariable Calculus_ (`CC-BY-NC-SA-4.0`)
 - [Probability & Statistics](notes/probability-statistics/README.md) — Jeremy Orloff and Jonathan Bloom, _18.05 Introduction to Probability and Statistics (Reading Notes)_ (`CC-BY-NC-SA-4.0`)
 - [Optimization](notes/optimization/README.md) — Changho Suh, _Convex Optimization for Machine Learning_ (`CC-BY-NC-4.0`)
 - [3D Geometry & Lie Groups](notes/lie-groups-geometry/README.md) — Joan Solà, Jérémie Deray, and Dinesh Atchuthan, _A micro Lie theory for state estimation in robotics_ (`CC-BY-NC-SA-4.0`)

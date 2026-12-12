@@ -1,0 +1,203 @@
+\section{Partial Derivatives}
+
+\subsection{Limits, Continuity, Partial Derivatives, and Clairaut's Theorem}
+
+\begin{motivation}
+In one variable, $x \to a$ can only happen from the left or the right. In
+$\R^m$ ($m \ge 2$), $\mathbf{x} \to \mathbf{a}$ can happen along infinitely
+many straight lines and curved paths—and a limit exists only if \emph{every}
+path gives the same value.
+\end{motivation}
+
+\begin{definition}[multivariable limit and continuity; CLP-3 Def.~2.1.2, 2.1.3]\label{def:ch02-limit}
+Let $\mathbf{a} \in \R^m$ and let $f$ be defined for all $\mathbf{x} \in \R^m$
+in some open ball around $\mathbf{a}$ (except possibly at $\mathbf{a}$ itself),
+taking values in $\R^n$. We write $\lim_{\mathbf{x} \to \mathbf{a}} f(\mathbf{x})
+= \mathbf{L}$ if $f(\mathbf{x})$ stays arbitrarily close to $\mathbf{L}$
+whenever $\mathbf{x} \ne \mathbf{a}$ is sufficiently close to $\mathbf{a}$.
+If $f$ is defined at $\mathbf{a}$ and $\lim_{\mathbf{x} \to \mathbf{a}} f(\mathbf{x})
+= f(\mathbf{a})$, then $f$ is \emph{continuous at $\mathbf{a}$}.
+\end{definition}
+
+Multivariable limits obey standard sum, product, quotient (nonzero
+denominator), and composition rules (CLP-3 Thm.~2.1.5), and polynomials,
+rational functions, roots, trigonometric functions, exponentials, and
+logarithms are continuous everywhere on their domains (CLP-3 Thm.~2.1.6).
+
+\begin{example}[path-dependent limit failing to exist]\label{ex:ch02-limit-fail}
+Let $f(x, y) = \frac{xy}{x^2 + y^2}$ for $(x, y) \ne (0, 0)$. Along the
+$x$-axis ($y = 0$), $f(x, 0) = 0 \to 0$. Along the diagonal $y = x$ ($x \ne 0$),
+$f(x, x) = \frac{x^2}{2x^2} = \frac{1}{2} \to \frac{1}{2}$. Since different
+paths give different limits, $\lim_{(x,y)\to(0,0)} f(x, y)$ does not exist.
+\end{example}
+
+\begin{definition}[partial derivatives; CLP-3 Def.~2.2.1]\label{def:ch02-partial}
+For $f(x, y)$ defined near $(x_0, y_0)$, the \emph{partial derivatives}
+$f_x = \frac{\partial f}{\partial x}$ and $f_y = \frac{\partial f}{\partial y}$
+at $(x_0, y_0)$ are the single-variable derivatives obtained by freezing the
+other variable:
+\begin{align*}
+  f_x(x_0, y_0) &= \lim_{h \to 0} \frac{f(x_0 + h, y_0) - f(x_0, y_0)}{h}, \\
+  f_y(x_0, y_0) &= \lim_{h \to 0} \frac{f(x_0, y_0 + h) - f(x_0, y_0)}{h},
+\end{align*}
+provided the limits exist (and analogously for $n$ variables).
+\end{definition}
+
+\begin{theorem}[Clairaut's / Schwarz's Theorem; CLP-3 Thm.~2.3.4]\label{thm:ch02-clairaut}
+Suppose the mixed second-order partial derivatives
+$\frac{\partial^2 f}{\partial x \partial y}$ and
+$\frac{\partial^2 f}{\partial y \partial x}$ exist near $(x_0, y_0)$ and are
+continuous at $(x_0, y_0)$. Then
+\[
+  \frac{\partial^2 f}{\partial x \partial y}(x_0, y_0)
+  = \frac{\partial^2 f}{\partial y \partial x}(x_0, y_0).
+\]
+\end{theorem}
+
+\begin{example}[failure without continuity of mixed partials; CLP-3 Sec.~2.3.2]\label{ex:ch02-clairaut-fail}
+Define $f(x, y) = xy \frac{x^2 - y^2}{x^2 + y^2}$ for $(x, y) \ne (0,0)$ and
+$f(0, 0) = 0$. One finds $f_x(0, y) = -y$ and $f_y(x, 0) = x$, so
+$f_{xy}(0, 0) = -1 \ne 1 = f_{yx}(0, 0)$. Continuity of the mixed partials
+at $(0, 0)$ fails, so Clairaut's Theorem does not apply.
+\end{example}
+
+\subsection{Chain Rule, Tangent Planes, Linear Approximation, and Gradients}
+
+\begin{motivation}
+Unlike one-variable derivatives, merely having partial derivatives along the
+coordinate axes does \emph{not} guarantee a function is smooth or even
+continuous. Continuity of the first partial derivatives makes the graph look
+flat locally (a tangent plane), giving the Chain Rule, linear
+approximations, and the gradient vector.
+\end{motivation}
+
+\begin{theorem}[The Chain Rule; CLP-3 Thm.~2.4.1]\label{thm:ch02-chain}
+Assume all first-order partial derivatives of $f(x, y)$, $x(s, t)$, and
+$y(s, t)$ exist and are continuous (near $(x(s,t), y(s,t))$ and $(s,t)$
+respectively). Then $F(s, t) = f(x(s, t), y(s, t))$ also has continuous
+first-order partial derivatives, and
+\[
+  \frac{\partial F}{\partial s}
+  = \frac{\partial f}{\partial x}\frac{\partial x}{\partial s}
+  + \frac{\partial f}{\partial y}\frac{\partial y}{\partial s},
+  \qquad
+  \frac{\partial F}{\partial t}
+  = \frac{\partial f}{\partial x}\frac{\partial x}{\partial t}
+  + \frac{\partial f}{\partial y}\frac{\partial y}{\partial t}
+\]
+(with the evident sum over all intermediate variables in general dimensions).
+\end{theorem}
+
+\begin{definition}[gradient and directional derivative; CLP-3 Def.~2.5.4, 2.7.1, 2.7.5]\label{def:ch02-grad}
+\leavevmode
+\begin{enumerate}
+  \item The \emph{gradient} of $f(x, y, z)$ at $(x_0, y_0, z_0)$ is
+        $\nabla f(x_0, y_0, z_0) = \bigl\langle f_x, f_y, f_z \bigr\rangle\big|_{(x_0, y_0, z_0)}$
+        (and $\langle f_x, f_y \rangle$ in $\R^2$).
+  \item For a nonzero direction vector $\mathbf{v}$, the \emph{directional
+        derivative} of $f$ at $\mathbf{a}$ in the unit direction
+        $\hat{\mathbf{u}} = \mathbf{v}/|\mathbf{v}|$ is
+        \[
+          D_{\hat{\mathbf{u}}} f(\mathbf{a})
+          = \lim_{h \to 0} \frac{f(\mathbf{a} + h\hat{\mathbf{u}}) - f(\mathbf{a})}{h}.
+        \]
+\end{enumerate}
+\end{definition}
+
+When $f$ has continuous first partial derivatives near $\mathbf{a}$,
+$D_{\hat{\mathbf{u}}} f(\mathbf{a}) = \nabla f(\mathbf{a}) \cdot \hat{\mathbf{u}}
+= |\nabla f(\mathbf{a})|\cos\theta$ (CLP-3 Sec.~2.7). Thus $\nabla f(\mathbf{a})$
+points in the direction of steepest ascent (rate $|\nabla f(\mathbf{a})|$),
+$-\nabla f(\mathbf{a})$ points in the direction of steepest descent, and
+directions orthogonal to $\nabla f(\mathbf{a})$ have zero instantaneous rate
+of change.
+
+\begin{theorem}[tangent planes, normal lines, and linear approximation; CLP-3 Thm.~2.5.1, 2.5.5, Def.~2.6.5]\label{thm:ch02-tangent}
+\leavevmode
+Assume $f$ and $G$ have continuous first partial derivatives near the point
+of interest.
+\begin{enumerate}
+  \item For the graph $z = f(x, y)$ at $(x_0, y_0, z_0)$ with
+        $z_0 = f(x_0, y_0)$, the vector
+        $\langle -f_x(x_0, y_0), -f_y(x_0, y_0), 1 \rangle$ is normal to the
+        surface, and the tangent plane (which is also the linear
+        approximation to $f$ near $(x_0, y_0)$) is
+        \begin{align*}
+          z = f(x_0, y_0) &+ f_x(x_0, y_0)(x - x_0) \\
+          &+ f_y(x_0, y_0)(y - y_0).
+        \end{align*}
+  \item For a level surface $G(x, y, z) = K$ at $(x_0, y_0, z_0)$, if
+        $\nabla G(x_0, y_0, z_0) \ne \mathbf{0}$, then $\nabla G(x_0, y_0, z_0)$
+        is normal to the surface, the tangent plane is
+        $\nabla G(x_0, y_0, z_0) \cdot \langle x - x_0, y - y_0, z - z_0 \rangle = 0$,
+        and the normal line is
+        $\langle x, y, z \rangle = \langle x_0, y_0, z_0 \rangle + t\nabla G(x_0, y_0, z_0)$.
+\end{enumerate}
+\end{theorem}
+
+Adding the degree-two terms $\frac{1}{2}\bigl(f_{xx}\Delta x^2 + 2f_{xy}\Delta x\Delta y
++ f_{yy}\Delta y^2\bigr)$ gives the quadratic approximation near $(x_0, y_0)$
+(CLP-3 Sec.~2.6.1).
+
+\begin{example}[partial derivatives exist without continuity or a tangent plane]\label{ex:ch02-not-diff}
+Let $g(x, y) = \frac{xy}{x^2 + y^2}$ for $(x, y) \ne (0,0)$ and $g(0, 0) = 0$.
+Because $g(x, 0) = g(0, y) = 0$, both partial derivatives exist at $(0, 0)$
+($g_x(0,0) = g_y(0,0) = 0$). Yet by Example~\ref{ex:ch02-limit-fail}, $g$ is
+not even continuous at $(0, 0)$, so the Chain Rule and linear approximation
+fail there.
+\end{example}
+
+\subsection{Extrema and Lagrange Multipliers}
+
+\begin{motivation}
+To minimize energy or cost in $\R^n$, we look where all directional rates
+of change vanish ($\nabla f = \mathbf{0}$) or where constraints force us
+to stay on a curve or surface $g = 0$.
+\end{motivation}
+
+\begin{theorem}[interior critical points and Second Derivative Test; CLP-3 Thm.~2.9.2, Def.~2.9.3, Thm.~2.9.16]\label{thm:ch02-extrema}
+\leavevmode
+\begin{enumerate}
+  \item Suppose $f(x, y)$ is defined on $R \subseteq \R^2$, $(a, b)$ is an
+        interior point of $R$ where the partial derivatives of $f$ exist,
+        and $f$ has a local maximum or minimum at $(a, b)$. Then
+        $\nabla f(a, b) = \mathbf{0}$ (so $(a, b)$ is a \emph{critical point}).
+  \item Assume all second-order partial derivatives of $f(x, y)$ exist and
+        are continuous in an open disk centered at $(a, b)$, and
+        $f_x(a, b) = f_y(a, b) = 0$. Let the discriminant be
+        $D(x, y) = f_{xx}(x, y)f_{yy}(x, y) - f_{xy}(x, y)^2$. Then:
+        \begin{itemize}
+          \item $D(a, b) > 0$ and $f_{xx}(a, b) > 0 \implies$ local minimum;
+          \item $D(a, b) > 0$ and $f_{xx}(a, b) < 0 \implies$ local maximum;
+          \item $D(a, b) < 0 \implies$ saddle point;
+          \item $D(a, b) = 0 \implies$ test is inconclusive.
+        \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+To find the \emph{absolute} maximum and minimum of a continuous function $f$
+on a closed bounded set $R$, we compare values of $f$ at all interior
+critical/singular points and along the boundary of $R$ (CLP-3 Sec.~2.9.1).
+
+\begin{theorem}[Lagrange Multipliers; CLP-3 Thm.~2.10.2, 2.10.8]\label{thm:ch02-lagrange}
+Let $f(x, y, z)$ and $g(x, y, z)$ have continuous first partial derivatives
+on an open region containing the surface $S = \{(x, y, z) : g(x, y, z) = 0\}$,
+and assume $\nabla g(x, y, z) \ne \mathbf{0}$ everywhere on $S$. If $f$
+restricted to $S$ has a local extremum at $(a, b, c) \in S$, then there
+exists $\lambda \in \R$ (a \emph{Lagrange multiplier}) such that
+\[
+  \nabla f(a, b, c) = \lambda \nabla g(a, b, c).
+\]
+(For two independent constraints $g(x, y, z) = h(x, y, z) = 0$ with
+$\nabla g$ and $\nabla h$ non-parallel on the curve,
+$\nabla f = \lambda \nabla g + \mu \nabla h$.)
+\end{theorem}
+
+\begin{example}[failure of Lagrange multipliers when $\nabla g = \mathbf{0}$]\label{ex:ch02-lagrange-fail}
+Minimize $f(x, y) = x$ subject to the cusp constraint $g(x, y) = y^2 - x^3 = 0$.
+Since $x^3 = y^2 \ge 0$, the minimum occurs at $(0, 0)$ where $f(0, 0) = 0$.
+However, $\nabla f(0, 0) = \langle 1, 0 \rangle$ while
+$\nabla g(0, 0) = \langle -3x^2, 2y \rangle|_{(0,0)} = \langle 0, 0 \rangle$,
+so no $\lambda \in \R$ satisfies $\nabla f(0,0) = \lambda \nabla g(0,0)$.
+The regularity hypothesis $\nabla g \ne \mathbf{0}$ cannot be omitted.
+\end{example}

@@ -1,0 +1,131 @@
+\section{Multiple Integrals}
+
+\subsection{Double Integrals, Fubini's Theorem, and Applications}
+
+\begin{motivation}
+To compute total mass, volume under a surface, probability over a 2D event,
+or a robot plate's moment of inertia, we chop a region $R \subseteq \R^2$
+into tiny rectangles, sum $f(x_i^*, y_i^*)\,\Delta A_i$, and pass to the
+limit. Fubini's Theorem turns that 2D limit into two nested 1D integrals.
+\end{motivation}
+
+Double integrals obey linearity, domain additivity, and comparison
+inequalities ($f \le g$ on $R \implies \iint_R f\,dA \le \iint_R g\,dA$;
+CLP-3 Thm.~3.1.6--3.1.8).
+
+\begin{theorem}[iterated integrals and Fubini's Theorem; CLP-3 Thm.~3.1.3, 3.1.19, 3.1.20]\label{thm:ch03-fubini}
+Suppose $f(x, y)$ is continuous on a region $R \subseteq \R^2$ described both
+as vertical slices $\{a \le x \le b,\; B(x) \le y \le T(x)\}$ and as
+horizontal slices $\{c \le y \le d,\; L(y) \le x \le R(y)\}$, where
+$B, T, L, R$ are continuous boundary functions. Then the double integral and
+both iterated integrals exist and are equal:
+\begin{align*}
+  \iint_R f(x, y)\,dx\,dy
+  &= \int_a^b \!\int_{B(x)}^{T(x)} f(x, y)\,dy\,dx \\
+  &= \int_c^d \!\int_{L(y)}^{R(y)} f(x, y)\,dx\,dy.
+\end{align*}
+\end{theorem}
+
+\begin{example}[iterated integrals disagree when continuity fails; CLP-3 Ex.~3.1.21]\label{ex:ch03-fubini-fail}
+On the unit square $[0,1] \times [0,1]$, if $f(x, y)$ equals $1$ when $x, y$
+are both rational and $0$ otherwise, Riemann sums depend on sample points
+and $\iint_{[0,1]^2} f\,dx\,dy$ does not exist. Worse, CLP-3 Ex.~3.1.21
+constructs an $f$ on $[0,1]^2$ that is continuous everywhere except $(0,0)$
+for which both iterated integrals exist yet $\int_0^1 \int_0^1 f\,dy\,dx \ne
+\int_0^1 \int_0^1 f\,dx\,dy$. Continuity (or absolute integrability) is
+essential in Fubini's Theorem.
+\end{example}
+
+\begin{definition}[average, center of mass, moment of inertia, and surface area; CLP-3 Def.~3.3.2, 3.3.15, Eq.~3.3.7, Thm.~3.4.2]\label{def:ch03-apps}
+\leavevmode
+Let $R \subseteq \R^2$ be a bounded region with area $A(R) = \iint_R dx\,dy > 0$
+and integrable density $\rho(x, y) \ge 0$ giving total mass
+$M = \iint_R \rho(x, y)\,dx\,dy > 0$.
+\begin{enumerate}
+  \item The \emph{average value} of an integrable function $f$ on $R$ is
+        $\bar{f} = \frac{1}{A(R)} \iint_R f(x, y)\,dx\,dy$.
+  \item The \emph{center of mass} is $(\bar{x}, \bar{y})$, where
+        $\bar{x} = \frac{1}{M}\iint_R x\rho(x, y)\,dx\,dy$ and
+        $\bar{y} = \frac{1}{M}\iint_R y\rho(x, y)\,dx\,dy$.
+  \item The \emph{moment of inertia} about an axis $A$ at distance $D(x, y)$
+        from $(x, y)$ is $I_A = \iint_R D(x, y)^2 \rho(x, y)\,dx\,dy$
+        (for example, $I_x = \iint_R y^2\rho\,dx\,dy$ and
+        $I_y = \iint_R x^2\rho\,dx\,dy$).
+  \item If $f(x, y)$ has continuous first partial derivatives on $D \subseteq \R^2$,
+        the \emph{surface area} of the graph $z = f(x, y)$ over $D$ is
+        \[
+          \operatorname{Area}(S) = \iint_D \sqrt{1 + f_x(x, y)^2 + f_y(x, y)^2}\,dx\,dy.
+        \]
+\end{enumerate}
+\end{definition}
+
+\subsection{Polar, Cylindrical, Spherical, and General Coordinates}
+
+\begin{motivation}
+Circular disks, cylinders, and spheres look messy in Cartesian boxes
+$dx\,dy\,dz$. Switching to polar, cylindrical, or spherical coordinates
+simplifies the bounds—provided we scale the area or volume element by the
+geometric stretching factor (the Jacobian determinant).
+\end{motivation}
+
+\begin{definition}[polar, cylindrical, and spherical coordinates; CLP-3 Def.~3.2.1, 3.6.1, 3.7.1, Eq.~3.2.5, 3.6.2, 3.7.2]\label{def:ch03-coords}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Polar} $(r, \theta)$ in $\R^2$ ($r \ge 0$, $0 \le \theta < 2\pi$):
+        $x = r\cos\theta$, $y = r\sin\theta$, with area element
+        \[
+          dA = r\,dr\,d\theta.
+        \]
+  \item \emph{Cylindrical} $(r, \theta, z)$ in $\R^3$ ($r \ge 0$):
+        $x = r\cos\theta$, $y = r\sin\theta$, $z = z$, with volume element
+        \[
+          dV = r\,dr\,d\theta\,dz.
+        \]
+  \item \emph{Spherical} $(\rho, \theta, \varphi)$ in $\R^3$ ($\rho \ge 0$,
+        $0 \le \varphi \le \pi$ from $+z$-axis, $0 \le \theta < 2\pi$ in
+        $xy$-plane):
+        \[
+          x = \rho\sin\varphi\cos\theta,\quad
+          y = \rho\sin\varphi\sin\theta,\quad
+          z = \rho\cos\varphi,
+        \]
+        with volume element $dV = \rho^2 \sin\varphi\,d\rho\,d\varphi\,d\theta$.
+\end{enumerate}
+\end{definition}
+
+Triple integrals over solids $E \subseteq \R^3$ reduce to three iterated 1D
+integrals in Cartesian, cylindrical, or spherical coordinates whenever $f$ is
+continuous and the bounding surfaces are continuous (CLP-3 Sec.~3.5--3.7).
+All three coordinate area/volume elements are special cases of the general
+change-of-variables formula.
+
+\begin{theorem}[change of variables and Jacobian; CLP-3 Thm.~3.8.3]\label{thm:ch03-jacobian}
+Let $x(u, v)$ and $y(u, v)$ have continuous first partial derivatives on a
+region $U$ in the $uv$-plane, let $(u, v) \mapsto (x(u, v), y(u, v))$ be a
+one-to-one correspondence between $U$ and $R$ in the $xy$-plane, and let
+$f(x, y)$ be continuous on $R$. Then
+\begin{align*}
+  \iint_R f(x, y)\,dx\,dy
+  &= \iint_U f\bigl(x(u,v), y(u,v)\bigr) \\
+  &\qquad \cdot \left|\det
+  \begin{bmatrix}
+    \frac{\partial x}{\partial u} & \frac{\partial x}{\partial v} \\[4pt]
+    \frac{\partial y}{\partial u} & \frac{\partial y}{\partial v}
+  \end{bmatrix}\right| du\,dv.
+\end{align*}
+(In $\R^3$, the $3 \times 3$ Jacobian determinant $|\det\frac{\partial(x,y,z)}{\partial(u,v,w)}|$
+plays the exact same role.)
+\end{theorem}
+
+\begin{example}[area of a disk and failure when omitting the Jacobian factor]\label{ex:ch03-polar}
+For the disk $R = \{x^2 + y^2 \le a^2\}$ ($a > 0$), polar coordinates give
+$U = \{0 \le r \le a,\ 0 \le \theta \le 2\pi\}$ and Jacobian
+$\det\left[\begin{smallmatrix}\cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta\end{smallmatrix}\right] = r$
+(CLP-3 Ex.~3.8.5), yielding the true area
+\[
+  \int_0^{2\pi}\!\!\int_0^a r\,dr\,d\theta = 2\pi \cdot \frac{a^2}{2} = \pi a^2.
+\]
+Forgetting the Jacobian factor $r$ (integrating $1\,dr\,d\theta$ instead)
+would yield $2\pi a$—which does not even have units of area and scales
+linearly in $a$ instead of quadratically.
+\end{example}
