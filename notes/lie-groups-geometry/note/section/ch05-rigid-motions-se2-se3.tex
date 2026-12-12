@@ -1,0 +1,76 @@
+\section{Rigid Motions and Translation Groups}
+
+\subsection{2D and 3D Rigid Motions}
+
+\begin{motivation}
+A rigid-body pose couples rotation $R \in SO(n)$ and translation $t \in \R^n$
+into a single homogeneous transformation matrix $M \in SE(n)$ whose geodesics
+correspond to simultaneous constant-twist screw motions.
+\end{motivation}
+
+\begin{proposition}[2D and 3D rigid motion groups $SE(2)$ and $SE(3)$; Sol\`a et al.\ Apps.~C--D]\label{prop:ch05-se}
+\leavevmode
+For $n \in \{2, 3\}$ ($m = 3$ for $n=2$, $m = 6$ for $n=3$), elements $M \in SE(n) \subset \R^{(n+1)\times(n+1)}$
+and twists $\tau = (\rho, \theta)^\top \in \R^m$ take the block form
+\[
+  M = \begin{pmatrix} R & t \\ 0 & 1 \end{pmatrix}, \qquad
+  \tau^\wedge = \begin{pmatrix} [\theta]_\times & \rho \\ 0 & 0 \end{pmatrix} \in \mathfrak{se}(n),
+\]
+with $M^{-1} = \begin{pmatrix} R^\top & -R^\top t \\ 0 & 1 \end{pmatrix}$,
+composition $M_a M_b = \begin{pmatrix} R_a R_b & t_a + R_a t_b \\ 0 & 1 \end{pmatrix}$,
+and point action $M \cdot p = R p + t$ ($p \in \R^n$).
+\begin{enumerate}
+  \item \emph{Exp and Log}:
+        \begin{align*}
+          \operatorname{Exp}(\tau) &= \begin{pmatrix} \operatorname{Exp}(\theta) & V(\theta)\rho \\ 0 & 1 \end{pmatrix}, \\
+          \operatorname{Log}(M) &= \begin{pmatrix} V(\theta)^{-1} t \\ \operatorname{Log}(R) \end{pmatrix},
+        \end{align*}
+        where in 2D $V(\theta) = \frac{\sin\theta}{\theta}I_2 + \frac{1-\cos\theta}{\theta}[1]_\times$
+        and in 3D ($\theta = \|\theta\|_2$)
+        \[
+          V(\theta) = I_3 + \frac{1 - \cos\theta}{\theta^2}[\theta]_\times + \frac{\theta - \sin\theta}{\theta^3}[\theta]_\times^2 = J_l(\theta)
+        \]
+        (matching the $SO(3)$ left Jacobian from Section~4; $V(\theta)$ is
+        invertible whenever $\|\theta\|_2 \neq 2\pi k$, $k \ge 1$).
+  \item \emph{Adjoint and point-action Jacobians} ($SE(2)$ top two lines, $SE(3)$ bottom two):
+        \begin{align*}
+          \mathbf{Ad}_M^{SE(2)} &= \begin{pmatrix} R & -[1]_\times t \\ 0 & 1 \end{pmatrix}, \\
+          J_M^{M \cdot p} &= \begin{pmatrix} R & R[1]_\times p \end{pmatrix} \quad (\text{2D}), \\
+          \mathbf{Ad}_M^{SE(3)} &= \begin{pmatrix} R & [t]_\times R \\ 0 & R \end{pmatrix}, \\
+          J_M^{M \cdot p} &= \begin{pmatrix} R & -R[p]_\times \end{pmatrix} \quad (\text{3D}),
+        \end{align*}
+        with $J_p^{M \cdot p} = R$ in both dimensions. (The $6\times 6$ left and
+        right Jacobians $J_l(\rho, \theta), J_r(\rho, \theta) = J_l(-\rho, -\theta)$
+        are block upper-triangular with $J_l(\theta)$ on the diagonal and a
+        coupling block $Q(\rho, \theta)$.)
+\end{enumerate}
+\end{proposition}
+
+\subsection{Translation Groups and Comparing Pose Parameterizations}
+
+\begin{proposition}[Translation groups $(\R^n, +)$ and $T(n)$; Sol\`a et al.\ App.~E]\label{prop:ch05-trans}
+The Euclidean vector space $(\R^n, +)$ is a commutative Lie group where
+$t = t^\wedge = \operatorname{Exp}(t)$, $t_1 \oplus t_2 = t_1 + t_2$, and
+$t_2 \ominus t_1 = t_2 - t_1$. Its isomorphic matrix embedding is
+$T(n) = \left\{\begin{pmatrix} I_n & t \\ 0 & 1 \end{pmatrix} : t \in \R^n\right\} \subset SE(n)$.
+\end{proposition}
+
+\begin{example}[Screw motion in $SE(2)$ vs.\ decoupled composite $\langle \R^2, SO(2) \rangle$; Sol\`a et al.\ Ex.~7]\label{ex:ch05-screw}
+Let a planar robot drive forward ($\rho = (1, 0)^\top$) while turning left
+($\theta = \pi/2$). Under $SE(2)$,
+$V(\pi/2) = \frac{2}{\pi}\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}$, so
+$t = V(\pi/2)\rho = \frac{2}{\pi}(1, 1)^\top$—a circular arc! By contrast,
+the composite $\langle \R^2, SO(2) \rangle$ ignores coupling ($V = I_2$),
+placing the robot at $t = (1, 0)^\top$.
+\end{example}
+
+\begin{example}[Counterexample: treating $SE(3)$ as $SO(3) \times \R^3$]\label{ex:ch05-fail}
+If one writes a pose perturbation in $SE(3)$ as $(R\operatorname{Exp}(\theta),\, t + R\rho)$
+(the semi-direct product $T(3) \times SO(3)$) while assuming it equals
+$\operatorname{Exp}(\rho, \theta)$, one omits the rotation-translation coupling
+matrix $V(\theta)$ in Proposition~\ref{prop:ch05-se}. Even though $t + R\rho$
+agrees with $t + R V(\theta)\rho$ to first order ($\theta \to 0$, $V(0) = I_3$),
+integrating constant twists over finite $\delta t$ produces systematic drift
+and wrong factor-graph Jacobians $J_r^{-1}(\mathcal{M}_2 \ominus \mathcal{M}_1)$
+when steps are finite.
+\end{example}

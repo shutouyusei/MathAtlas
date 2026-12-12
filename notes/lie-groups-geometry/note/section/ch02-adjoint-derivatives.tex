@@ -1,0 +1,123 @@
+\section{Adjoint Action and Lie-Group Derivatives}
+
+\subsection{The Adjoint and Adjoint Matrix}
+
+\begin{motivation}
+Because group composition is non-commutative, a small local perturbation
+applied on the right (${}^{\mathcal{X}}\tau$) differs from the same endpoint
+reached by a global perturbation on the left (${}^{\mathcal{E}}\tau$). The
+adjoint matrix converts linearly between local and global tangent spaces.
+\end{motivation}
+
+\begin{definition}[Adjoint action and adjoint matrix; Sol\`a et al.\ Sec.~II.F]\label{def:ch02-adjoint}
+\leavevmode
+Let $\mathcal{M}$ be an $m$-dimensional Lie group with Lie algebra $\mathfrak{m} \cong \R^m$
+and $\mathcal{X} \in \mathcal{M}$.
+\begin{enumerate}
+  \item Requiring $\operatorname{Exp}({}^{\mathcal{E}}\tau)\circ \mathcal{X} = \mathcal{X} \circ \operatorname{Exp}({}^{\mathcal{X}}\tau)$
+        defines the linear \emph{adjoint map}
+        \[
+          \operatorname{Ad}_{\mathcal{X}}(\tau^\wedge) := \mathcal{X}\tau^\wedge \mathcal{X}^{-1} \in \mathfrak{m}.
+        \]
+  \item In Cartesian coordinates $\R^m$, the \emph{adjoint matrix}
+        $\mathbf{Ad}_{\mathcal{X}} \in \R^{m \times m}$ is defined by
+        $\mathbf{Ad}_{\mathcal{X}} \tau := (\mathcal{X}\tau^\wedge \mathcal{X}^{-1})^\vee$,
+        so ${}^{\mathcal{E}}\tau = \mathbf{Ad}_{\mathcal{X}}\,{}^{\mathcal{X}}\tau$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Properties of the adjoint matrix; Sol\`a et al.\ Sec.~II.F]\label{prop:ch02-adprops}
+For all $\mathcal{X}, \mathcal{Y} \in \mathcal{M}$ and $\tau \in \R^m$:
+\begin{enumerate}
+  \item $\mathcal{X} \oplus \tau = (\mathbf{Ad}_{\mathcal{X}} \tau) \oplus \mathcal{X}$.
+  \item \emph{Homomorphism}: $\mathbf{Ad}_{\mathcal{X} \circ \mathcal{Y}} = \mathbf{Ad}_{\mathcal{X}} \mathbf{Ad}_{\mathcal{Y}}$
+        and $\mathbf{Ad}_{\mathcal{X}^{-1}} = \mathbf{Ad}_{\mathcal{X}}^{-1}$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Right, Left, and Elementary Manifold Jacobians}
+
+\begin{motivation}
+To run Gauss--Newton or an EKF on Lie manifolds, we need derivatives that behave
+just like Euclidean Jacobians and obey the chain rule—mapping infinitesimal
+tangent steps in $T_{\mathcal{X}}\mathcal{M} \cong \R^m$ linearly to tangent
+steps in $T_{f(\mathcal{X})}\mathcal{N} \cong \R^n$.
+\end{motivation}
+
+\begin{definition}[Right and left Jacobians on Lie groups; Sol\`a et al.\ Sec.~II.G]\label{def:ch02-jacobians}
+\leavevmode
+Let $f : \mathcal{M} \to \mathcal{N}$ be a smooth map between Lie groups of
+dimensions $m$ and $n$, with $\oplus, \ominus$ from Section~1.
+\begin{enumerate}
+  \item The \emph{right Jacobian} (default, mapping $T_{\mathcal{X}}\mathcal{M} \to T_{f(\mathcal{X})}\mathcal{N}$)
+        is
+        \begin{align*}
+          {}^{\mathcal{X}}J^{f(\mathcal{X})}_{\mathcal{X}} &:= \frac{{}^{\mathcal{X}}D f(\mathcal{X})}{D\mathcal{X}} \\
+          &= \lim_{\tau \to 0} \frac{f(\mathcal{X} \oplus \tau) \ominus f(\mathcal{X})}{\tau} \in \R^{n \times m},
+        \end{align*}
+        satisfying $f(\mathcal{X} \oplus {}^{\mathcal{X}}\tau) \approx f(\mathcal{X}) \oplus J_{\mathcal{X}}^{f(\mathcal{X})} {}^{\mathcal{X}}\tau$.
+  \item The \emph{left Jacobian} (mapping global spaces $T_{\mathcal{E}}\mathcal{M} \to T_{\mathcal{E}}\mathcal{N}$)
+        uses left-$\oplus$ and left-$\ominus$:
+        \begin{align*}
+          {}^{\mathcal{E}}J^{\mathcal{E}}_{\mathcal{X}} &:= \frac{{}^{\mathcal{E}}D f(\mathcal{X})}{D\mathcal{X}} \\
+          &= \lim_{\tau \to 0} \frac{f(\tau \oplus \mathcal{X}) \ominus f(\mathcal{X})}{\tau} \in \R^{n \times m}.
+        \end{align*}
+  \item Left and right Jacobians are linked by the adjoints:
+        ${}^{\mathcal{E}}J^{\mathcal{E}}_{\mathcal{X}}\, \mathbf{Ad}_{\mathcal{X}} = \mathbf{Ad}_{f(\mathcal{X})}\, {}^{\mathcal{X}}J^{f(\mathcal{X})}_{\mathcal{X}}$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Chain rule and elementary Jacobian blocks; Sol\`a et al.\ Sec.~III]\label{thm:ch02-blocks}
+\leavevmode
+Let $\mathcal{X}, \mathcal{Y} \in \mathcal{M}$ and $\tau \in \R^m$. For smooth
+$\mathcal{Y} = f(\mathcal{X})$ and $\mathcal{Z} = g(\mathcal{Y})$, the right
+Jacobians obey the chain rule $J_{\mathcal{X}}^{\mathcal{Z}} = J_{\mathcal{Y}}^{\mathcal{Z}} J_{\mathcal{X}}^{\mathcal{Y}}$.
+Moreover:
+\begin{enumerate}
+  \item \emph{Inverse}: $J_{\mathcal{X}}^{\mathcal{X}^{-1}} = -\mathbf{Ad}_{\mathcal{X}}$.
+  \item \emph{Composition}: $J_{\mathcal{X}}^{\mathcal{X} \circ \mathcal{Y}} = \mathbf{Ad}_{\mathcal{Y}}^{-1} = \mathbf{Ad}_{\mathcal{Y}^{-1}}$
+        and $J_{\mathcal{Y}}^{\mathcal{X} \circ \mathcal{Y}} = I_m$.
+  \item \emph{Group right/left Jacobians of $\operatorname{Exp}(\tau)$}: Defining
+        $J_r(\tau) := \frac{{}^{\tau}D\operatorname{Exp}(\tau)}{D\tau}$ and
+        $J_l(\tau) := \frac{{}^{\mathcal{E}}D\operatorname{Exp}(\tau)}{D\tau}$,
+        for small $\delta\tau$ (and where $J_r(\tau), J_l(\tau)$ are invertible):
+        \begin{align*}
+          \operatorname{Exp}(\tau + \delta\tau) &\approx \operatorname{Exp}(\tau)\operatorname{Exp}\bigl(J_r(\tau)\delta\tau\bigr) \\
+          &\approx \operatorname{Exp}\bigl(J_l(\tau)\delta\tau\bigr)\operatorname{Exp}(\tau), \\
+          \operatorname{Log}\bigl(\operatorname{Exp}(\tau)\operatorname{Exp}(\delta\tau)\bigr) &\approx \tau + J_r^{-1}(\tau)\delta\tau.
+        \end{align*}
+        Furthermore, $J_l(\tau) = J_r(-\tau) = \mathbf{Ad}_{\operatorname{Exp}(\tau)} J_r(\tau)$.
+  \item \emph{Deduced blocks for $\operatorname{Log}, \oplus, \ominus$}: At $\tau = \operatorname{Log}(\mathcal{X})$
+        (away from singularities of $\operatorname{Log}$ and $J_r$):
+        $J_{\mathcal{X}}^{\operatorname{Log}(\mathcal{X})} = J_r^{-1}(\tau)$,
+        $J_{\mathcal{X}}^{\mathcal{X}\oplus\tau} = \mathbf{Ad}_{\operatorname{Exp}(\tau)}^{-1}$,
+        $J_{\tau}^{\mathcal{X}\oplus\tau} = J_r(\tau)$,
+        $J_{\mathcal{Y}}^{\mathcal{Y}\ominus\mathcal{X}} = J_r^{-1}(\mathcal{Y}\ominus\mathcal{X})$, and
+        $J_{\mathcal{X}}^{\mathcal{Y}\ominus\mathcal{X}} = -J_l^{-1}(\mathcal{Y}\ominus\mathcal{X})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Right Jacobian of 3D point rotation $R \cdot p$; Sol\`a et al.\ Sec.~II.G]\label{ex:ch02-rp}
+For $f(R) = Rp$ with $R \in SO(3)$ and fixed $p \in \R^3$, small perturbations
+satisfy $\operatorname{Exp}(\theta) \approx I + [\theta]_\times$ and
+$[\theta]_\times p = -[p]_\times \theta$, so
+\begin{align*}
+  J_R^{Rp} &= \lim_{\theta \to 0} \frac{R\operatorname{Exp}(\theta)p - Rp}{\theta} \\
+  &= \lim_{\theta \to 0} \frac{R[\theta]_\times p}{\theta} = -R[p]_\times \in \R^{3\times 3}.
+\end{align*}
+\end{example}
+
+\begin{example}[Failure modes: mixing left/right frames and Jacobian singularities]\label{ex:ch02-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Left/right frame mismatch}: Substituting $J_{\mathcal{X}}^{\mathcal{Y}}$
+        (local tangent frame at $\mathcal{X}$) directly into a global left
+        perturbation ${}^{\mathcal{E}}\tau \oplus \mathcal{X}$ omits the adjoint
+        conjugation $\mathbf{Ad}_{\mathcal{X}}$ (Definition~\ref{def:ch02-jacobians}(3)),
+        corrupting frame alignment in nonlinear SLAM.
+  \item \emph{Singularity of $J_r^{-1}(\tau)$}: Even though $J_r(\tau)$ is smooth
+        everywhere, it becomes rank-deficient on $SO(3)$ whenever $\|\theta\|_2 = 2\pi k$
+        ($k = 1, 2, \dots$), so $J_r^{-1}(\theta)$ blows up if $\operatorname{Log}$
+        is evaluated near $\theta = 2\pi k$.
+\end{enumerate}
+\end{example}

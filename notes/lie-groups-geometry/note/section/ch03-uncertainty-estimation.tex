@@ -1,0 +1,108 @@
+\section{Uncertainty, Integration, and Estimation on Manifolds}
+
+\subsection{Manifold Uncertainty and Covariance Propagation}
+
+\begin{motivation}
+A covariance matrix $\E[(X - \bar{X})(X - \bar{X})^\top]$ in ambient
+coordinates (e.g., $9 \times 9$ for a $3 \times 3$ rotation matrix) is rank-deficient
+and violates manifold constraints. Defining Gaussian noise in the $m$-dimensional
+tangent space keeps covariances minimal, full-rank, and geometrically valid.
+\end{motivation}
+
+\begin{definition}[Tangent-space Gaussian and covariance propagation; Sol\`a et al.\ Sec.~II.H]\label{def:ch03-cov}
+\leavevmode
+Let $\bar{\mathcal{X}} \in \mathcal{M}$ be a nominal mean on an $m$-dimensional
+Lie group $\mathcal{M}$.
+\begin{enumerate}
+  \item \emph{Local Gaussian distribution} $\mathcal{X} \sim \mathcal{N}(\bar{\mathcal{X}}, {}^{\mathcal{X}}\Sigma_{\mathcal{X}})$:
+        Express random states via local perturbations $\tau \sim \mathcal{N}(0, {}^{\mathcal{X}}\Sigma_{\mathcal{X}})$
+        in $T_{\bar{\mathcal{X}}}\mathcal{M} \cong \R^m$ as $\mathcal{X} = \bar{\mathcal{X}} \oplus \tau$, with
+        \[
+          {}^{\mathcal{X}}\Sigma_{\mathcal{X}} := \E[\tau \tau^\top]
+          = \E\bigl[(\mathcal{X} \ominus \bar{\mathcal{X}})(\mathcal{X} \ominus \bar{\mathcal{X}})^\top\bigr] \in \R^{m \times m}.
+        \]
+  \item \emph{Local-to-global covariance conversion}: For global left perturbations
+        $\mathcal{X} = {}^{\mathcal{E}}\tau \oplus \bar{\mathcal{X}}$, Definition~2 (Sec.~2)
+        gives ${}^{\mathcal{E}}\tau = \mathbf{Ad}_{\bar{\mathcal{X}}} \tau$, hence
+        \[
+          {}^{\mathcal{E}}\Sigma_{\mathcal{X}} = \mathbf{Ad}_{\bar{\mathcal{X}}}\, {}^{\mathcal{X}}\Sigma_{\mathcal{X}}\, \mathbf{Ad}_{\bar{\mathcal{X}}}^\top.
+        \]
+  \item \emph{Linearized covariance propagation}: For smooth $f : \mathcal{M} \to \mathcal{N}$
+        and small perturbations around $\bar{\mathcal{X}}$ with right Jacobian
+        $J = J_{\bar{\mathcal{X}}}^{f(\bar{\mathcal{X}})}$, the pushforward covariance
+        satisfies $\Sigma_{f(\mathcal{X})} \approx J\, \Sigma_{\mathcal{X}}\, J^\top$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Integration, Composites, and Estimation (ESKF and SAM)}
+
+\begin{motivation}
+Piecewise-constant gyro and odometry integration, Error-State Kalman Filters
+(ESKF), and factor-graph Smoothing and Mapping (SAM) all take the same clean
+algebraic form once $+$ is replaced by $\oplus$ and Jacobians come from Section~2.
+\end{motivation}
+
+\begin{proposition}[Discrete integration and composite manifolds; Sol\`a et al.\ Secs.~II.I, IV]\label{prop:ch03-int-comp}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Discrete motion integration}: Given piecewise-constant local
+        velocities $v_k \in T_{\mathcal{X}_{k-1}}\mathcal{M} \cong \R^m$ over
+        steps $\delta t_k$, the discrete manifold integral recurses by
+        \[
+          \mathcal{X}_k = \mathcal{X}_{k-1} \oplus (v_k \delta t_k) = \mathcal{X}_{k-1} \circ \operatorname{Exp}(v_k \delta t_k).
+        \]
+  \item \emph{Composite manifolds}: A heterogeneous robotics state
+        $\mathcal{X} = \langle \mathcal{X}_1, \dots, \mathcal{X}_M \rangle$
+        (e.g., pose $\langle R, p \rangle$ or multi-pose SLAM state $\langle X_1, X_2, b_1 \rangle$)
+        concatenates non-interacting manifolds with block-wise composition,
+        $\boxplus$/$\boxminus$ operators, and block-wise Jacobians
+        $[D f_i / D \mathcal{X}_j]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[Error-State Kalman Filter and Factor-Graph SAM; Sol\`a et al.\ Sec.~V]\label{thm:ch03-eskf-sam}
+\leavevmode
+Let a robot state evolve by $\mathcal{X}_j = \mathcal{X}_i \oplus u_j$ under
+noisy control $u_j \sim \mathcal{N}(\bar{u}_j, W_j)$ and observe measurements
+$y_k = h(\mathcal{X}) + n_k$ ($n_k \sim \mathcal{N}(0, N)$):
+\begin{enumerate}
+  \item \emph{ESKF prediction and update}: Maintain mean $\hat{\mathcal{X}}$ and
+        tangent error covariance $P = \E[(\mathcal{X} \ominus \hat{\mathcal{X}})(\mathcal{X} \ominus \hat{\mathcal{X}})^\top]$.
+        Using Theorem~\ref{thm:ch02-blocks} from Section~2,
+        $F = \mathbf{Ad}_{\operatorname{Exp}(u_j)}^{-1}$ and $G = J_r(u_j)$:
+        \begin{align*}
+          \hat{\mathcal{X}} &\leftarrow \hat{\mathcal{X}} \oplus u_j, \\
+          P &\leftarrow F P F^\top + G W_j G^\top, \\
+          K &= P H^\top (H P H^\top + N)^{-1}, \\
+          \hat{\mathcal{X}} &\leftarrow \hat{\mathcal{X}} \oplus \bigl(K(y_k - h(\hat{\mathcal{X}}))\bigr),
+        \end{align*}
+        where $H = J_{\hat{\mathcal{X}}}^{h(\hat{\mathcal{X}})}$ and
+        $P \leftarrow (I - K H) P$.
+  \item \emph{Graph-based Gauss--Newton (SAM)}: Minimizing weighted residuals
+        $\sum_{p} \|r_p(\mathcal{X})\|_2^2$ linearizes
+        $r_p(\mathcal{X} \oplus \delta x) \approx r_p(\mathcal{X}) + J_{\mathcal{X}}^{r_p}\delta x$,
+        solves normal equations $(J^\top J)\delta x^* = -J^\top r$, and updates
+        $\mathcal{X} \leftarrow \mathcal{X} \oplus \delta x^*$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Specifying global horizontal orientation uncertainty; Sol\`a et al.\ Sec.~II.H]\label{ex:ch03-globalcov}
+If a robot's 3D attitude $\bar{R} \in SO(3)$ is known in roll and pitch up to
+global horizontal yaw uncertainty, we specify ${}^{\mathcal{E}}\Sigma = \operatorname{diag}(\sigma_\phi^2, \sigma_\theta^2, \infty)$
+in the global frame $T_I SO(3)$ and map it to the local body frame via
+${}^R\Sigma = \mathbf{Ad}_R^{-1}\, {}^{\mathcal{E}}\Sigma\, \mathbf{Ad}_R^{-\top} = R^\top {}^{\mathcal{E}}\Sigma R$.
+\end{example}
+
+\begin{example}[Failure modes: Euclidean averaging and large-covariance distortion]\label{ex:ch03-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Naive Euclidean averaging leaves $SO(3)$}: Averaging $I_3$ and
+        $\operatorname{diag}(1, -1, -1)$ (a $180^\circ$ rotation) element-wise
+        gives $\operatorname{diag}(1, 0, 0)$, which is singular and not in $SO(3)$.
+        Geodesic (Karcher) averaging via $\oplus/\ominus$ stays on $SO(3)$.
+  \item \emph{Breakdown of tangent-space Gaussian approximation}: When rotational
+        standard deviation reaches $\gtrsim 1$ rad, wrapping $\tau \sim \mathcal{N}(0, \Sigma)$
+        around $S^1$ or $SO(3)$ overlaps multiple $2\pi$ periods, making linearized
+        covariance propagation $\Sigma_Y \approx J \Sigma_X J^\top$ inaccurate.
+\end{enumerate}
+\end{example}
