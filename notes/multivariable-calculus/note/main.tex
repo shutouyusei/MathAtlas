@@ -1,0 +1,53 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.7in, columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\usepackage{../../../tex/macros}
+
+\emergencystretch=1.5em
+\numberwithin{theorem}{section}
+
+\title{Multivariable Calculus Notes\\
+\large A Simple Guide to CLP-3 Multivariable Calculus}
+\author{Yusei Shuto}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{center}
+    \small
+    \textit{A simple, intuition-first summary of Joel Feldman, Andrew Rechnitzer,
+    and Elyse Yeager,
+    \href{https://personal.math.ubc.ca/~CLP/CLP3/}{\emph{CLP-3 Multivariable Calculus}}
+    (2024, \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}).
+    Proofs and exercises are left out so you can focus on core ideas, definitions,
+    main theorems, and concrete examples.}
+
+    \end{center}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Motivation}
+\input{section/motivation}
+
+\input{section/ch01-vectors-geometry}
+
+\input{section/ch02-partial-derivatives}
+
+\input{section/ch03-multiple-integrals}
+
+\end{document}
