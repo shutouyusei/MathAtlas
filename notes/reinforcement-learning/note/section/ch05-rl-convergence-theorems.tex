@@ -1,0 +1,85 @@
+\section{Convergence of RL Algorithms and Open Directions}
+
+The convergence criteria in Section~3 required random sample-path sums $\sum \alpha_t I_{\{N_t = i\}}$ to diverge almost surely, without explaining how to verify those conditions in practice.
+Combining Batch Asynchronous SA (Section~4) with an algebraic theorem on irreducible Markov chains replaces probabilistic visit hypotheses with clean conditions on the transition matrices and deterministic step sizes.
+We conclude with the open research directions surveyed in Vidyasagar Section~6.
+
+\subsection{An Algebraic Visit-Sum Theorem for Irreducible Chains}
+
+\begin{theorem}[Divergent step-size sums on irreducible Markov chains; Vidyasagar Sec.~5.1, Thm.~16]\label{thm:ch05-irred}
+Suppose $\{N_t\}_{t \ge 0}$ is a Markov chain on $[d]$ with an irreducible, row-stochastic transition matrix $A \in [0, 1]^{d \times d}$. Let $\{\beta_t\}_{t \ge 0}$ be a deterministic sequence in $(0, 1)$ that is nonincreasing ($\beta_{t+1} \le \beta_t$ for all $t \ge 0$) and satisfies $\sum_{t=0}^\infty \beta_t = \infty$. Then there exists an event $\Omega_0$ with $\P(\Omega_0) = 1$ such that
+\[
+  \sum_{t=0}^\infty \beta_t I_{\{N_t(\omega) = i\}} = \infty \qquad \forall i \in [d], \; \forall \omega \in \Omega_0.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:ch05-irred} explains why \emph{local clocks} (Section~4) simplify RL analysis: under a local clock, every visit to state $i$ consumes the next unused $\beta_\nu$ in deterministic order, whereas under a \emph{global clock}, monotonicity $\beta_{t+1} \le \beta_t$ is needed so that late visits do not accumulate vanishingly small weights relative to early visits.
+
+\subsection{TD-Lambda Without Function Approximation Revisited}
+
+Consider tabular $\mathrm{TD}(\lambda)$ (Definition~\ref{def:ch03-td}, Section~3) with $\gamma \in (0, 1)$, $\lambda \in [0, 1)$, and update $\hat{v}_{t+1} = \hat{v}_t + \delta_{t+1}\alpha_t z_t$, using a deterministic schedule $\{\beta_t\}_{t \ge 0} \subset (0, 1)$:
+\begin{itemize}
+  \item Under a \emph{local clock}, the active step size is $\beta_{\nu_{t, N_t}}$, where $\nu_{t,i} := \sum_{\tau=0}^t I_{\{z_{\tau,i} \neq 0\}}$ counts nonzero trace updates at state $i$.
+  \item Under a \emph{global clock}, the active step size is $\alpha_t = \beta_t$.
+\end{itemize}
+
+\begin{theorem}[Algebraic convergence for tabular TD($\lambda$); Vidyasagar Sec.~5.2, Thms.~17--18]\label{thm:ch05-td-alg}
+Consider tabular $\mathrm{TD}(\lambda)$ on a finite discounted MRP $(X, A, R, \gamma)$ with deterministic bounded rewards, $\gamma \in (0, 1)$, and $\lambda \in [0, 1)$. Assume the transition matrix $A$ is irreducible and $\{\beta_t\}_{t \ge 0} \subset (0, 1)$ satisfies the Robbins--Monro conditions:
+\[
+  \sum_{t=0}^\infty \beta_t = \infty, \qquad \sum_{t=0}^\infty \beta_t^2 < \infty.
+\]
+Then $\hat{v}_t \to v^*$ almost surely as $t \to \infty$ under either clock convention:
+\begin{enumerate}
+  \item \textbf{Local clock} (Vidyasagar Thm.~17): no monotonicity assumption on $\{\beta_t\}$ is required.
+  \item \textbf{Global clock} (Vidyasagar Thm.~18): additionally assume $\{\beta_t\}$ is nonincreasing ($\beta_{t+1} \le \beta_t$ for all $t \ge 0$).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Batch Q-Learning and Algebraic Convergence}
+
+Classical Q-learning (Definition~\ref{def:ch03-q}) updates one entry per step using a global clock and leaves action selection $U_t$ unspecified. Running one parallel stream per action $u_k \in U$ fits Q-learning directly into BASA (Theorem~\ref{thm:ch04-basa}) and Theorem~\ref{thm:ch05-irred}.
+
+\begin{definition}[Batch Q-learning algorithm; Vidyasagar Sec.~5.3]\label{def:ch05-batch-q}
+Fix $Q_0 : X \times U \to \R$, $m = |U|$ initial states $X_0^k \in X$ ($k \in [m]$, not necessarily distinct), and a deterministic step-size sequence $\{\beta_t\}_{t \ge 0} \subset (0, 1)$. At time $t$:
+\begin{enumerate}
+  \item For every action index $k \in [m]$ in parallel, apply $u_k$ at current state $X_t^k = x_{i_k}$ and observe $X_{t+1}^k = x_{j_k} \sim (A^{u_k})_{i_k}$.
+  \item Define $V_t(x_{j_k}) := \max_{w_l \in U} Q_t(x_{j_k}, w_l)$ and update the $m$ active entries:
+        \begin{align*}
+          Q_{t+1}(x_{i_k}, u_k) &= Q_t(x_{i_k}, u_k) + \alpha_{t, i_k, k}\bigl[R(x_{i_k}, u_k) \\
+          &\quad + \gamma V_t(x_{j_k}) - Q_t(x_{i_k}, u_k)\bigr],
+        \end{align*}
+        leaving $Q_{t+1}(x_s, u_k) = Q_t(x_s, u_k)$ for $x_s \neq x_{i_k}$. Here $\alpha_{t,i,k} = \beta_t$ for a global clock, or $\alpha_{t,i,k} = \beta_{\nu_{t,i,k}}$ with visit count $\nu_{t,i,k} := \sum_{\tau=0}^t I_{\{X_\tau^k = x_i\}}$ for a local clock.
+\end{enumerate}
+\end{definition}
+
+Because typical MDPs have $|U| = m \ll n = |X|$, running $m$ parallel streams is computationally lightweight while updating $m$ entries of $Q_t$ per iteration.
+
+\begin{theorem}[Algebraic convergence of batch Q-learning; Vidyasagar Sec.~5.3, Thm.~19]\label{thm:ch05-q-alg}
+Consider batch Q-learning (Definition~\ref{def:ch05-batch-q}) on a finite discounted MDP $(X, U, \{A^{u_k}\}, R, \gamma)$ with bounded rewards and $\gamma \in (0, 1)$. Suppose that for every $k \in [m]$, the single-action transition matrix $A^{u_k}$ is irreducible, and $\{\beta_t\}_{t \ge 0} \subset (0, 1)$ satisfies $\sum_{t=0}^\infty \beta_t = \infty$ and $\sum_{t=0}^\infty \beta_t^2 < \infty$. Then $Q_t \to Q^*$ almost surely as $t \to \infty$ whenever either:
+\begin{enumerate}
+  \item a local clock is used, or
+  \item a global clock is used and $\{\beta_t\}$ is nonincreasing ($\beta_{t+1} \le \beta_t$ for all $t \ge 0$).
+\end{enumerate}
+\end{theorem}
+
+Crucially, Theorem~\ref{thm:ch05-q-alg} only requires the $m$ matrices $A^{u_k}$ to be irreducible—not every policy $\pi \in \Pi_d$ (checking whether every policy induces a unichain MDP is NP-hard).
+
+\subsection{Future Research Directions}
+
+Vidyasagar (Sec.~6) highlights two active frontiers beyond the single-timescale asymptotic theory covered above:
+\begin{itemize}
+  \item \textbf{Two-timescale SA and Actor--Critic methods}: Coupled iterations updating policy parameters slower than critic value estimates, analyzed via singular perturbation ODEs.
+  \item \textbf{Finite-Time Stochastic Approximation (FTSA)}: Non-asymptotic sample-complexity and convergence-rate bounds (e.g., via smooth convex envelopes and off-policy generalized Bellman operators), replacing asymptotic ``$t \to \infty$'' guarantees with explicit error vs.\ sample-size tradeoffs.
+\end{itemize}
+
+\begin{example}[Blackjack scale and verifying $\beta_t = (t+1)^{-0.75}$; Vidyasagar Sec.~5.3]\label{ex:ch05-blackjack}
+In Blackjack, $n \approx 2100$ states while $m = 2$ actions (hit/stick), so Definition~\ref{def:ch05-batch-q} runs just 2 parallel chains while updating 2 matrix entries per step. With $\beta_t = \frac{1}{2}(t+1)^{-0.75}$, the sequence lies in $(0, 1)$, is strictly decreasing, satisfies $\sum \beta_t = \infty$ ($0.75 \le 1$) and $\sum \beta_t^2 = \frac{1}{4}\sum (t+1)^{-1.5} < \infty$ ($1.5 > 1$), fulfilling both local- and global-clock conditions in Theorems~\ref{thm:ch05-td-alg} and~\ref{thm:ch05-q-alg}.
+\end{example}
+
+\begin{example}[Failure modes: reducible chains and missing actions]\label{ex:ch05-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Reducible transition matrix $A^{u_k}$}: If an action $u_k$ splits $X$ into disconnected recurrent classes or leaves transient states unvisited after finite time, Theorem~\ref{thm:ch05-irred} fails; states outside the visited recurrent class stop receiving updates, so $Q_t(x_i, u_k)$ never converges to $Q^*(x_i, u_k)$.
+  \item \emph{Unvisited actions under single-path greedy control}: Running single-trajectory greedy control instead of $m$-stream batching can violate irreducibility of $(X_t, U_t)$ over $X \times U$, bringing back the frozen-estimate failure of Section~3.
+\end{enumerate}
+\end{example}

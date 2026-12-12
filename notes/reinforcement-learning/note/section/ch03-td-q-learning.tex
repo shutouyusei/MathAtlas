@@ -1,0 +1,105 @@
+\section{Model-Free Algorithms: TD Learning and Q-Learning}
+
+Dynamic programming (Sections~1--2) computes $v^*$ and $Q^*$ only when the transition matrices $A$ and $A^{u_k}$ are explicitly known.
+When dynamics are unknown and only a sample trajectory $\{(X_t, U_t, R_t)\}$ is available, \emph{indirect} adaptive RL first estimates $\hat{A}$ from data and then runs value iteration, whereas \emph{direct} model-free methods update value estimates incrementally along the observed trajectory.
+Here we present Temporal Difference ($\mathrm{TD}(\lambda)$) prediction—both tabular and with linear function approximation—and Q-learning for control.
+
+\subsection{Tabular TD-Lambda for Value Prediction}
+
+Consider a finite discounted MRP $(X, A, R, \gamma)$ (Section~1) with unknown transition matrix $A$, observed via a sample path $\{X_t\}_{t \ge 0}$ and deterministic rewards $R(X_t)$ ($r_i := R(x_i)$), inducing the index process $N_t := i$ whenever $X_t = x_i \in X$. Let $v^* \in \R^n$ denote the unique solution to $v^* = r + \gamma A v^*$.
+
+\begin{definition}[Tabular TD($\lambda$) algorithm; Vidyasagar Sec.~3.3.1]\label{def:ch03-td}
+Given $\lambda \in [0, 1)$, initial estimate $\hat{v}_0 \in \R^n$, and nonnegative step sizes $\{\alpha_t\}_{t \ge 0}$ with $\alpha_t \in (0, 1)$, at time $t$ observing transition $X_t = x_i \to X_{t+1} = x_j$ ($N_t = i$, $N_{t+1} = j$):
+\begin{enumerate}
+  \item Compute the \emph{temporal difference} residual:
+        \[
+          \delta_{t+1} := R_{N_t} + \gamma \hat{V}_{t, N_{t+1}} - \hat{V}_{t, N_t} = r_i + \gamma \hat{V}_{t, j} - \hat{V}_{t, i}.
+        \]
+  \item Form the singleton-support \emph{eligibility vector} $z_t := \bar{z}_t e_{N_t} \in \R^n$, where
+        \[
+          \bar{z}_t := \sum_{\tau=0}^t (\gamma\lambda)^\tau I_{\{N_{t-\tau} = N_t\}}
+        \]
+        and $e_{N_t}$ is the $N_t$-th standard basis vector.
+  \item Update only the $N_t$-th entry: $\hat{v}_{t+1} := \hat{v}_t + \delta_{t+1}\alpha_t z_t$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Convergence of tabular TD($\lambda$); Vidyasagar Sec.~3.3.1, Thm.~9]\label{thm:ch03-td-conv}
+Let $(X, A, R, \gamma)$ be a finite discounted MRP with deterministic bounded rewards, $\gamma \in (0, 1)$, and $\lambda \in [0, 1)$. Suppose the deterministic step sizes $\{\alpha_t\}_{t \ge 0}$ in Definition~\ref{def:ch03-td} satisfy the sample-path visit conditions for every state $i \in [n]$:
+\begin{align*}
+  \sum_{t=0}^\infty \alpha_t^2 I_{\{N_t = i\}} &< \infty \quad \text{a.s.}, \\
+  \sum_{t=0}^\infty \alpha_t I_{\{N_t = i\}} &= \infty \quad \text{a.s.}
+\end{align*}
+Then $\hat{v}_t \to v^*$ almost surely as $t \to \infty$.
+\end{theorem}
+
+\subsection{TD-Lambda with Linear Function Approximation}
+
+When $n = |X|$ is huge, storing $\hat{v}_t \in \R^n$ is infeasible. Instead, pick a basis matrix $\Psi \in \R^{n \times d}$ with $d \ll n$ and parameter vector $\theta^t \in \R^d$, setting $\hat{v}_t = \Psi \theta^t$ ($\hat{V}_{t,i} = \Psi_i \theta^t$, where $\Psi_i$ is row $i$ of $\Psi$). Let $y_t := [\Psi_{X_t}]^\top \in \R^d$. The eligibility trace and update become
+\begin{align*}
+  z_t &= \sum_{\tau=0}^t (\gamma\lambda)^{t-\tau} y_\tau = \gamma\lambda z_{t-1} + y_t, \\
+  \theta^{t+1} &= \theta^t + \alpha_t \delta_{t+1} z_t,
+\end{align*}
+with $\delta_{t+1} = r_i + \gamma \Psi_j \theta^t - \Psi_i \theta^t$ when $X_t = x_i, X_{t+1} = x_j$. Notice that $z_t$ now has up to $d$ nonzero components rather than a singleton support.
+
+When $A$ is irreducible with stationary distribution $\mu$ ($\mu^\top A = \mu^\top$, $\mu_i > 0$), define $M := \mathrm{Diag}(\mu_1, \dots, \mu_n)$ and the weighted norm $\|v\|_M := (v^\top M v)^{1/2}$.
+
+\begin{lemma}[Contraction under stationary norm and projected TD operator; Vidyasagar Sec.~3.3.2, Lemmas~1--2]\label{lem:ch03-td-fa}
+Let $A \in [0, 1]^{n\times n}$ be row-stochastic and irreducible with stationary distribution $\mu$ and $M = \mathrm{Diag}(\mu)$. Then:
+\begin{enumerate}
+  \item $\|Av\|_M \le \|v\|_M$ for all $v \in \R^n$, so $v \mapsto r + \gamma A v$ is a $\gamma$-contraction in $\|\cdot\|_M$.
+  \item For $\lambda \in [0, 1)$, the multistep operator $T^\lambda : \R^n \to \R^n$,
+        \[
+          T^\lambda v := (1-\lambda)\sum_{l=0}^\infty \lambda^l \left(\sum_{\tau=0}^l \gamma^\tau A^\tau r + \gamma^{l+1} A^{l+1} v\right),
+        \]
+        is a contraction in $\|\cdot\|_M$ with constant $\frac{\gamma(1-\lambda)}{1-\gamma\lambda} < 1$.
+\end{enumerate}
+\end{lemma}
+
+If $\Psi \in \R^{n\times d}$ has full column rank, the $M$-orthogonal projection $\Pi a := \Psi(\Psi^\top M \Psi)^{-1}\Psi^\top M a = \arg\min_{b \in \Psi(\R^d)} \|a - b\|_M$ is nonexpansive in $\|\cdot\|_M$, making $\Pi T^\lambda$ a contraction with a unique fixed point $\bar{v} = \Psi \theta^*$.
+
+\begin{theorem}[Convergence and approximation bound for linear TD($\lambda$); Vidyasagar Sec.~3.3.2, Thm.~10]\label{thm:ch03-td-fa}
+Assume $(X, A, R, \gamma)$ has finite $X$, bounded deterministic rewards, $\gamma \in (0, 1)$, $\lambda \in [0, 1)$, an irreducible row-stochastic matrix $A$ with stationary distribution $\mu$, and a full-column-rank basis $\Psi \in \R^{n\times d}$. Suppose step sizes satisfy $\sum_{t=0}^\infty \alpha_t = \infty$ and $\sum_{t=0}^\infty \alpha_t^2 < \infty$. Then $\theta^t \to \theta^*$ almost surely, where $\Pi T^\lambda(\Psi\theta^*) = \Psi\theta^*$, and
+\[
+  \|\Psi\theta^* - v^*\|_M \le \frac{1 - \gamma\lambda}{1 - \gamma}\|\Pi v^* - v^*\|_M.
+\]
+\end{theorem}
+
+\subsection{Tabular Q-Learning for Control}
+
+For a finite discounted MDP $(X, U, \{A^{u_k}\}, R, \gamma)$ (Section~2) with unknown transition matrices, Q-learning estimates the optimal action-value matrix $Q^* \in \R^{|X|\times|U|}$ directly from observed transitions without knowing $A^{u_k}$.
+
+\begin{definition}[Q-learning algorithm; Vidyasagar Sec.~3.3.3]\label{def:ch03-q}
+Initialize $Q_0 : X \times U \to \R$ and $X_0 \in X$, and fix deterministic step sizes $\{\alpha_t\}_{t \ge 0}$. At time $t$, given $X_t = x_i$:
+\begin{enumerate}
+  \item Choose an action $U_t = u_k \in U$ and observe the next state $X_{t+1} = x_j \sim (A^{u_k})_i$ and reward $R(x_i, u_k)$.
+  \item Set $V_t(x_j) := \max_{w_l \in U} Q_t(x_j, w_l)$ and update only $(x_i, u_k)$:
+        \begin{align*}
+          Q_{t+1}(x_i, u_k) &= Q_t(x_i, u_k) + \alpha_t \bigl[R(x_i, u_k) \\
+          &\quad + \gamma V_t(x_j) - Q_t(x_i, u_k)\bigr],
+        \end{align*}
+        leaving $Q_{t+1}(x_s, w_l) = Q_t(x_s, w_l)$ for all $(x_s, w_l) \neq (x_i, u_k)$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Q-learning convergence; Vidyasagar Sec.~3.3.3, Thm.~11]\label{thm:ch03-q-conv}
+For a finite discounted MDP with bounded rewards and $\gamma \in (0, 1)$, the iterates $Q_t$ in Definition~\ref{def:ch03-q} converge almost surely to $Q^*$ as $t \to \infty$ provided that for every $(x_i, u_k) \in X \times U$:
+\begin{align*}
+  \sum_{t=0}^\infty \alpha_t I_{\{(X_t, U_t) = (x_i, u_k)\}} &= \infty \quad \text{a.s.}, \\
+  \sum_{t=0}^\infty \alpha_t^2 I_{\{(X_t, U_t) = (x_i, u_k)\}} &< \infty \quad \text{a.s.}
+\end{align*}
+\end{theorem}
+
+The main limitation of Theorems~\ref{thm:ch03-td-conv} and~\ref{thm:ch03-q-conv} is that their sufficient conditions are \emph{probabilistic} along random sample paths rather than algebraic conditions on the transition matrices and deterministic step sizes.
+
+\begin{example}[One-step TD(0) and linear approximation error factor; Vidyasagar Secs.~3.3.2--3.3.3]\label{ex:ch03-num}
+In tabular Q-learning with $\gamma = 0.9$, $\alpha_0 = 0.2$, $Q_0 \equiv 0$, observing $X_0 = x_1, U_0 = u_1, R(x_1, u_1) = 4, X_1 = x_2$ gives $V_0(x_2) = 0$ and $Q_1(x_1, u_1) = 0 + 0.2[4 + 0.9(0) - 0] = 0.8$. Under linear $\mathrm{TD}(\lambda)$ (Theorem~\ref{thm:ch03-td-fa}) with $\gamma = 0.9$: $\mathrm{TD}(0)$ ($\lambda = 0$) inflates projection error at most by factor $(1 - 0)/(1 - 0.9) = 10$, whereas $\lambda = 0.5$ tightens that bound to $(1 - 0.45)/0.1 = 5.5$.
+\end{example}
+
+\begin{example}[Failure modes: rank deficiency and missing exploration]\label{ex:ch03-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Rank-deficient features}: If $\Psi \in \R^{n\times d}$ has linearly dependent columns, $\Psi^\top M \Psi$ is singular, $\theta^*$ is non-unique, and the projection $\Pi$ in Theorem~\ref{thm:ch03-td-fa} is undefined.
+  \item \emph{Insufficient exploration in Q-learning}: If a purely greedy policy stops choosing an action $u_k$ at state $x_i$ after finite time, then $\sum_{t=0}^\infty \alpha_t I_{\{(X_t, U_t)=(x_i, u_k)\}} < \infty$. Theorem~\ref{thm:ch03-q-conv} fails and $Q_t(x_i, u_k)$ remains frozen at its arbitrary initial guess forever.
+\end{enumerate}
+\end{example}

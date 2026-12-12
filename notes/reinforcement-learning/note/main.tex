@@ -1,0 +1,56 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.7in, columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\usepackage{../../../tex/macros}
+
+\emergencystretch=1.5em
+\numberwithin{theorem}{section}
+
+\title{Reinforcement Learning Theory Notes\\
+\large A Simple Guide to Vidyasagar's Tutorial Introduction}
+\author{Yusei Shuto}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{center}
+    \small
+    \textit{A simple, intuition-first summary of Mathukumalli Vidyasagar,
+    \href{https://arxiv.org/abs/2304.00803}{\emph{A Tutorial Introduction to Reinforcement Learning}}
+    (arXiv:2304.00803, 2023, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}).
+    Formal proofs and exercises are left out so you can focus on core definitions,
+    exact hypotheses, contraction operators, stochastic approximation, and concrete examples.}
+
+    \end{center}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Motivation}
+\input{section/motivation}
+
+\input{section/ch01-markov-reward-processes}
+
+\input{section/ch02-mdps-bellman-dp}
+
+\input{section/ch03-td-q-learning}
+
+\input{section/ch04-stochastic-approximation}
+
+\input{section/ch05-rl-convergence-theorems}
+
+\end{document}

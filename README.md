@@ -32,7 +32,6 @@ Rewriting what confused you is itself the study method.
 - [Optimization](notes/optimization/README.md) — Changho Suh, _Convex Optimization for Machine Learning_ (`CC-BY-NC-4.0`)
 - [Classical Mechanics](notes/classical-mechanics/README.md) — Douglas Cline, _Variational Principles in Classical Mechanics_ (`CC-BY-NC-SA-4.0`)
 - [Stochastic Estimation](notes/stochastic-estimation/README.md) — Roger R. Labbe Jr., _Kalman and Bayesian Filters in Python_ (`CC-BY-4.0`)
-- [Reinforcement Learning Theory](notes/reinforcement-learning/README.md) — Mathukumalli Vidyasagar, _A Tutorial Introduction to Reinforcement Learning_ (`CC-BY-4.0`)
 - [Generative Modeling (Diffusion & Flow Matching)](notes/diffusion-flow-matching/README.md) — Preetum Nakkiran, Arwen Bradley, Hattie Zhou, and Madhu Advani, _Step-by-Step Diffusion: An Elementary Tutorial_ (`CC-BY-NC-SA-4.0`)
 - [Information Theory](notes/information-theory/README.md) — James V. Stone, _Information Theory: A Tutorial Introduction_ (`CC-BY-NC-SA-4.0`)
 

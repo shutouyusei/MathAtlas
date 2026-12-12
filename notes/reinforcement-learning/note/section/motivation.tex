@@ -1,0 +1,35 @@
+\section*{Motivation}
+
+Reinforcement learning (RL) studies sequential decision-making when the environment's dynamics are unknown and current actions alter future states and rewards.
+Because an action today changes the distribution of states encountered tomorrow, learning optimal behavior requires coupling dynamic programming with online statistical estimation.
+These notes condense all sections of Mathukumalli Vidyasagar, \emph{A Tutorial Introduction to Reinforcement Learning} (arXiv:2304.00803, 2023), showing how Stochastic Approximation (SA) unifies Temporal Difference learning and Q-learning.
+
+\begin{motivation}[Four Quadrants of Decision-Making; Vidyasagar Sec.~1]
+Decision problems under uncertainty split along two axes: whether the model is known or poorly known, and whether actions alter future environment dynamics.
+\begin{itemize}
+  \item \textbf{Good model, no alteration}: Classical optimal control (e.g., aircraft flight control from accurate aerodynamic models).
+  \item \textbf{Poor model, no alteration}: Robust control around a nominal model or passive system identification (e.g., chemical reactors).
+  \item \textbf{Good model, actions alter environment}: Known Markov Decision Processes (MDPs) and deterministic board games solvable in principle by planning.
+  \item \textbf{Poor model, actions alter environment}: \textbf{Reinforcement Learning}—learning to evaluate and optimize policies solely from observed sample paths $\{(X_t, U_t, R_t)\}$.
+\end{itemize}
+\end{motivation}
+
+Throughout these notes, we assume the state $X_t \in X$ is directly observable (unlike partially observable MDPs) and future rewards are discounted by $\gamma \in (0, 1)$.
+When transition probabilities are known, value and policy computation reduce to solving fixed-point equations of contraction maps; when they are unknown, SA solves those same fixed-point equations using noisy sample transitions.
+
+\medskip
+\noindent\textbf{Roadmap of these notes.}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+Section & Core Question & Vidyasagar \\
+\midrule
+1.\ MRP & Evaluate a fixed Markov reward process & Sec.~2 \\
+2.\ MDPs & Find $V^*$ and $\pi^*$ via $B$, $Q^*$, and $F$ & Secs.~3.1--3.2 \\
+3.\ TD \& Q & Sample-based TD($\lambda$) and Q-learning & Sec.~3.3 \\
+4.\ SA Theory & Synchronous and batch asynchronous SA & Sec.~4 \\
+5.\ Convergence & Algebraic guarantees via irreducibility & Secs.~5--6 \\
+\bottomrule
+\end{tabularx}
+\end{center}
