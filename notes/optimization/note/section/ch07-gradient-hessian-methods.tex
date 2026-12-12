@@ -1,0 +1,103 @@
+\section{Gradient- and Hessian-Based Algorithms}
+
+\subsection{First-Order Methods: Steepest Descent, Barzilai--Borwein, and Momentum}
+
+\begin{motivation}
+When gradients $\nabla f(x)$ are available, stepping along $-\nabla f(x)$
+guarantees local decrease for differentiable objectives. Adaptive two-point
+step sizes and momentum overcome slow zig-zagging in narrow valleys.
+\end{motivation}
+
+\begin{theorem}[Properties of steepest descent with exact line search; Hammad--Yahia Sec.~8.1.1, Thms.~8.1--8.2]\label{thm:ch07-sd}
+\leavevmode
+Let $f : \R^n \to \R$ be continuously differentiable and define Cauchy's steepest
+descent sequence $x_{k+1} = x_k - \alpha_k \nabla f(x_k)$ with exact line search
+$\alpha_k = \arg\min_{\alpha \ge 0} f(x_k - \alpha \nabla f(x_k))$. Whenever
+$\nabla f(x_k) \neq 0$ and the minimum along the ray is attained:
+\begin{enumerate}
+  \item \emph{Orthogonal consecutive steps}: $(x_{k+1} - x_k)^\top (x_{k+2} - x_{k+1}) = 0$
+        (equivalently $\nabla f(x_{k+1})^\top \nabla f(x_k) = 0$).
+  \item \emph{Strict descent}: $f(x_{k+1}) < f(x_k)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{definition}[Step-size rules, Barzilai--Borwein, and momentum; Hammad--Yahia Secs.~8.1.2--8.1.6]\label{def:ch07-firstorder}
+\leavevmode
+Let $g_k = \nabla f(x_k)$, $\delta_{k-1} = x_k - x_{k-1}$, and $\gamma_{k-1} = g_k - g_{k-1}$:
+\begin{enumerate}
+  \item \emph{Fixed/diminishing step size}: $x_{k+1} = x_k - \alpha_k g_k$ avoids
+        line searches.
+  \item \emph{Barzilai--Borwein (BB) two-point step size}: Approximates the secant
+        curvature by a scalar multiple of $I$, using
+        \[
+          \alpha_k^{\text{BB1}} = \frac{\delta_{k-1}^\top \delta_{k-1}}{\delta_{k-1}^\top \gamma_{k-1}}
+          \quad \text{or} \quad
+          \alpha_k^{\text{BB2}} = \frac{\delta_{k-1}^\top \gamma_{k-1}}{\gamma_{k-1}^\top \gamma_{k-1}}
+        \]
+        when $\delta_{k-1}^\top \gamma_{k-1} > 0$.
+  \item \emph{Classical momentum}: Updates velocity $v_{k+1} = \beta v_k - \alpha_k g_k$
+        and position $x_{k+1} = x_k + v_{k+1}$ ($\beta \in [0, 1)$).
+  \item \emph{Nesterov momentum}: Evaluates the gradient at the lookahead point
+        $x_k + \beta v_k$, setting $v_{k+1} = \beta v_k - \alpha_k \nabla f(x_k + \beta v_k)$
+        and $x_{k+1} = x_k + v_{k+1}$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Second-Order Methods: Newton, Marquardt, and Gauss--Newton}
+
+\begin{motivation}
+Gradient descent ignores curvature differences across coordinates. Using the
+Hessian $\nabla^2 f(x_k)$ (or its Jacobian square $J^\top J$ in nonlinear least
+squares) rescales steps by curvature and achieves quadratic convergence near a
+well-conditioned minimum.
+\end{motivation}
+
+\begin{definition}[Newton, Levenberg--Marquardt, and Gauss--Newton methods; Hammad--Yahia Sec.~8.2]\label{def:ch07-secondorder}
+\leavevmode
+Assume $f \in C^2(\R^n)$ with gradient $g_k = \nabla f(x_k)$ and Hessian $H_k = \nabla^2 f(x_k)$:
+\begin{enumerate}
+  \item \emph{Newton's method}: When $H_k$ is invertible, updates
+        \[
+          x_{k+1} = x_k - H_k^{-1} g_k.
+        \]
+        If $H_k \succ 0$ and $x_0$ is sufficiently close to a strict local minimizer
+        $x^*$ with $H(x^*) \succ 0$ and Lipschitz Hessian, Newton's method
+        converges locally quadratically.
+  \item \emph{Levenberg--Marquardt modification}: Replaces $H_k$ with $(H_k + \mu_k I)$
+        for $\mu_k > 0$ large enough that $H_k + \mu_k I \succ 0$, updating
+        $x_{k+1} = x_k - (H_k + \mu_k I)^{-1} g_k$ (interpolating between
+        gradient descent for large $\mu_k$ and Newton for small $\mu_k$).
+  \item \emph{Gauss--Newton for nonlinear least squares}: To minimize
+        $F(x) = \sum_{i=1}^m r_i(x)^2 = \|r(x)\|_2^2$ ($r : \R^n \to \R^m$, $C^1$)
+        with Jacobian $(J_k)_{ij} = \frac{\partial r_i}{\partial x_j}(x_k)$, drops
+        the second-order residual term $\sum_i r_i \nabla^2 r_i$ in $\nabla^2 F = 2(J^\top J + \sum_i r_i \nabla^2 r_i)$
+        and solves
+        \[
+          x_{k+1} = x_k - (J_k^\top J_k)^{-1} J_k^\top r(x_k)
+        \]
+        when $J_k$ has full column rank $n$ (or $(J_k^\top J_k + \mu_k I)^{-1} J_k^\top r(x_k)$
+        with Marquardt damping).
+\end{enumerate}
+\end{definition}
+
+\begin{example}[One-step Newton convergence and Gauss--Newton; Hammad--Yahia Sec.~8.2]\label{ex:ch07-newton}
+For any strictly convex quadratic $f(x) = a + b^\top x + \frac{1}{2}x^\top Q x$
+with $Q \succ 0$, $\nabla f(x_0) = b + Q x_0$ and $\nabla^2 f(x_0) = Q$, so
+$x_1 = x_0 - Q^{-1}(b + Q x_0) = -Q^{-1} b = x^*$ reaches the exact global
+minimizer in a single step from any $x_0 \in \R^n$.
+\end{example}
+
+\begin{example}[Failure modes: oversized fixed step and indefinite Newton Hessian]\label{ex:ch07-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Oversized fixed step}: Minimizing $f(x) = \frac{1}{2}\lambda x^2$
+        ($\lambda > 0$) by $x_{k+1} = (1 - \alpha \lambda)x_k$ diverges whenever
+        $\alpha > 2/\lambda$. On $\R^n$, fixed-step gradient descent on a quadratic
+        diverges if $\alpha > 2/\lambda_{\max}(Q)$.
+  \item \emph{Indefinite Hessian in pure Newton}: Minimizing $f(x) = -x^2$ (concave)
+        or starting near a local maximum $x_0$ of a nonconvex function gives
+        $H_k \prec 0$, so $-H_k^{-1} g_k$ points \emph{uphill} toward the maximum
+        or saddle! Adding Levenberg--Marquardt shift $\mu_k I$ restores a descent
+        direction.
+\end{enumerate}
+\end{example}

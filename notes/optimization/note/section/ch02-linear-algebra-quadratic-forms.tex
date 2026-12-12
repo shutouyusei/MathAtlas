@@ -1,0 +1,113 @@
+\section{Linear Algebra and Quadratic Forms}
+
+\subsection{Subspaces, Eigenvalues, and Spectral Theorem}
+
+\begin{motivation}
+Second-order Taylor approximations turn smooth optimization problems locally
+into quadratic forms $\frac{1}{2}d^\top H d + g^\top d$. Eigenvalues and
+singular values dictate whether a stationary point is a valley, peak, or saddle,
+and govern how fast gradient methods converge.
+\end{motivation}
+
+\begin{theorem}[Cauchy--Schwarz and Fundamental Theorem of Linear Algebra; Hammad--Yahia Secs.~3.2, 3.6, Thms.~3.22--3.24]\label{thm:ch02-subspaces}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Cauchy--Schwarz}: In any real inner product space $V$,
+        $|\langle x | y \rangle| \le \|x\|_2 \|y\|_2$ for all $x, y \in V$, with
+        equality if and only if $x$ and $y$ are linearly dependent.
+  \item \emph{Four fundamental subspaces}: For any $A \in \R^{m \times n}$ of rank $r$,
+        \[
+          \dim(\operatorname{Col} A) = \dim(\operatorname{Row} A) = r,
+        \]
+        $\dim(\operatorname{Null} A) = n - r$, $\dim(\operatorname{Null} A^\top) = m - r$,
+        and the orthogonal complements satisfy $(\operatorname{Row} A)^\perp = \operatorname{Null} A$
+        and $(\operatorname{Col} A)^\perp = \operatorname{Null} A^\top$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Real Spectral Theorem; Hammad--Yahia Sec.~3.7, Thms.~3.25--3.27]\label{thm:ch02-spectral}
+Let $A \in \R^{n \times n}$ be symmetric ($A = A^\top$). Then:
+\begin{enumerate}
+  \item All eigenvalues $\lambda_1, \dots, \lambda_n$ of $A$ are real.
+  \item Eigenvectors corresponding to distinct eigenvalues are orthogonal.
+  \item $A$ is orthogonally diagonalizable: there exists an orthogonal matrix
+        $P \in \R^{n \times n}$ ($P^\top P = I_n$) such that
+        $P^\top A P = D = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$.
+\end{enumerate}
+Conversely, any real matrix $A$ that is orthogonally diagonalizable with real
+eigenvalues must be symmetric.
+\end{theorem}
+
+\begin{theorem}[Singular Value Decomposition (SVD); Hammad--Yahia Sec.~3.8]\label{thm:ch02-svd}
+Any matrix $A \in \R^{m \times n}$ of rank $r$ factors as
+\[
+  A = U \Sigma V^\top,
+\]
+where $U \in \R^{m \times m}$ and $V \in \R^{n \times n}$ are orthogonal matrices
+and $\Sigma \in \R^{m \times n}$ is diagonal with nonnegative \emph{singular values}
+$\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$ ($\sigma_i = 0$ for $i > r$)
+equal to the square roots of the nonzero eigenvalues of $A^\top A$.
+\end{theorem}
+
+\subsection{Quadratic Forms and Definiteness}
+
+\begin{motivation}
+To classify critical points of multivariable functions and check whether an
+objective curves upward in all directions, we test whether a symmetric matrix is
+positive definite, semidefinite, or indefinite.
+\end{motivation}
+
+\begin{definition}[Quadratic form and definiteness; Hammad--Yahia Sec.~3.9]\label{def:ch02-definiteness}
+For any square matrix $A \in \R^{n \times n}$, the \emph{quadratic form}
+$q(x) = x^\top A x$ equals $x^\top A_{\text{sym}} x$, where
+$A_{\text{sym}} = \frac{1}{2}(A + A^\top)$ is symmetric (Hammad--Yahia Thm.~3.28).
+Assuming $A = A^\top$:
+\begin{enumerate}
+  \item $A$ is \emph{positive definite} ($A \succ 0$) if $x^\top A x > 0$ for all $x \neq 0$.
+  \item $A$ is \emph{positive semidefinite} ($A \succeq 0$) if $x^\top A x \ge 0$ for all $x \in \R^n$.
+  \item $A$ is \emph{negative definite} ($A \prec 0$) or \emph{negative semidefinite}
+        ($A \preceq 0$) if $-A \succ 0$ or $-A \succeq 0$, respectively.
+  \item $A$ is \emph{indefinite} if $x^\top A x$ takes both strictly positive and
+        strictly negative values.
+\end{enumerate}
+\end{definition}
+
+Under the orthogonal change of variables $x = P y$ from Theorem~\ref{thm:ch02-spectral},
+the cross-terms disappear: $x^\top A x = \sum_{i=1}^n \lambda_i y_i^2$ (Hammad--Yahia
+Thm.~3.29).
+
+\begin{theorem}[Sylvester and eigenvalue tests for definiteness; Hammad--Yahia Sec.~3.9, Thms.~3.30--3.33]\label{thm:ch02-sylvester}
+\leavevmode
+Let $A \in \R^{n \times n}$ be symmetric, and let $\Delta_k = \det(A_{1:k, 1:k})$
+denote its $k$-th leading principal minor ($k = 1, \dots, n$).
+\begin{enumerate}
+  \item The following are equivalent: (a) $A \succ 0$; (b) all eigenvalues
+        $\lambda_i(A) > 0$; (c) $\Delta_k > 0$ for all $k = 1, \dots, n$; (d)
+        all Gaussian pivots (without row swaps) are positive; (e) $A = W^\top W$
+        for a nonsingular matrix $W$.
+  \item $A \prec 0$ if and only if all $\lambda_i(A) < 0$, equivalently
+        $(-1)^k \Delta_k > 0$ for all $k = 1, \dots, n$.
+  \item $A \succeq 0$ if and only if all $\lambda_i(A) \ge 0$, equivalently
+        \emph{every} principal submatrix of $A$ (of every size $1 \le k \le n$,
+        not just leading ones) has a nonnegative determinant, equivalently $A = W^\top W$
+        for some (possibly singular) matrix $W$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Positive and negative definite matrices via leading minors; Hammad--Yahia Exs.~3.27--3.28]\label{ex:ch02-minors}
+For $G = \begin{pmatrix} 4 & 2 & 0 \\ 2 & 9 & 0 \\ 0 & 0 & 2 \end{pmatrix}$,
+the leading principal minors are $\Delta_1 = 4 > 0$, $\Delta_2 = 36 - 4 = 32 > 0$,
+and $\Delta_3 = 64 > 0$, so $G \succ 0$. For $E = \begin{pmatrix} -2 & 1 & 0 \\ 1 & -2 & 0 \\ 0 & 0 & -2 \end{pmatrix}$,
+$\Delta_1 = -2 < 0$, $\Delta_2 = 3 > 0$, and $\Delta_3 = -6 < 0$, so $E \prec 0$.
+\end{example}
+
+\begin{example}[Counterexample: leading minors alone fail for semidefiniteness]\label{ex:ch02-psd-fail}
+Consider $A = \begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix}$. Its leading
+principal minors are $\Delta_1 = 0 \ge 0$ and $\Delta_2 = 0 \ge 0$, yet
+$x^\top A x = -x_2^2 < 0$ whenever $x_2 \neq 0$, so $A$ is negative semidefinite,
+not positive semidefinite! Checking all principal minors catches the $1 \times 1$
+trailing minor $a_{22} = -1 < 0$ (Theorem~\ref{thm:ch02-sylvester}(3)).
+Similarly, the non-symmetric matrix $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$
+has real eigenvalues $\{0,0\}$ yet is not diagonalizable, showing symmetry is
+essential in Theorem~\ref{thm:ch02-spectral}.
+\end{example}

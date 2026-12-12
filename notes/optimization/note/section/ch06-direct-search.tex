@@ -1,0 +1,101 @@
+\section{Multivariable Direct-Search Algorithms}
+
+\subsection{Simplex and Pattern Direct-Search Methods}
+
+\begin{motivation}
+When objective evaluations come from black-box robotics simulators, physical
+hardware rollouts, or nondifferentiable objectives, gradients are unavailable
+or noisy. Direct-search methods move solely by comparing function values across
+structured trial points.
+\end{motivation}
+
+\begin{definition}[Direct-search and Nelder--Mead simplex operations; Hammad--Yahia Secs.~7.1--7.4]\label{def:ch06-direct}
+\leavevmode
+Direct-search methods require only point evaluations $f(x)$ without derivatives:
+\begin{enumerate}
+  \item \emph{Unidirectional search}: Fixes a base point $x_k$ and direction $d_k$,
+        reducing minimization to the 1D subproblem $\min_{\alpha} f(x_k + \alpha d_k)$
+        using the bracketing or elimination methods of Section~4.
+  \item \emph{Box evolutionary method}: Evaluates $f$ at the center and all $2^n$
+        corners of an axis-aligned hypercube, shifting the center to the best
+        point or halving edge lengths when the center wins.
+  \item \emph{Nelder--Mead simplex search}: Maintains $n+1$ vertices
+        $x_{(0)}, \dots, x_{(n)}$ sorted by $f(x_{(0)}) \le \dots \le f(x_{(n)})$
+        with centroid $\bar{x} = \frac{1}{n}\sum_{i=0}^{n-1} x_{(i)}$, replacing the
+        worst vertex $x_{(n)}$ via \emph{reflection}
+        $x_r = \bar{x} + \alpha(\bar{x} - x_{(n)})$ ($\alpha > 0$), \emph{expansion}
+        ($\gamma > 1$), \emph{contraction} ($\beta \in (0,1)$), or global
+        \emph{shrink} toward $x_{(0)}$.
+  \item \emph{Hooke--Jeeves pattern search}: Alternates \emph{exploratory moves}
+        (perturbing one coordinate at a time by step size $\Delta_i$) with a
+        \emph{pattern move} jumping along the net successful displacement
+        $x_{k} + (x_k - x_{k-1})$.
+  \item \emph{Cyclic coordinate search}: Minimizes sequentially along the $n$
+        standard basis vectors $e_1, \dots, e_n$ in turn, repeating cycles until
+        step lengths fall below tolerance.
+\end{enumerate}
+\end{definition}
+
+\subsection{Powell's Conjugate Direction Method}
+
+\begin{motivation}
+Axis-aligned coordinate search zig-zags along narrow diagonal valleys.
+Powell's method learns conjugate search directions purely from 1D line
+minimization, accelerating quadratic convergence without computing a single
+gradient.
+\end{motivation}
+
+\begin{definition}[$H$-conjugate directions; Hammad--Yahia Sec.~7.4.4]\label{def:ch06-conj}
+Given a real symmetric matrix $H \in \R^{n \times n}$, a finite set of nonzero
+vectors $\{a_0, a_1, \dots, a_k\} \subseteq \R^n$ is \emph{$H$-conjugate} if
+\[
+  a_i^\top H a_j = 0 \quad \text{for all } i \neq j.
+\]
+When $H = I_n$, $H$-conjugacy reduces to ordinary Euclidean orthogonality.
+\end{definition}
+
+\begin{theorem}[Linear independence and parallel subspace property; Hammad--Yahia Sec.~7.4.4, Thms.~7.1--7.2]\label{thm:ch06-powell}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Linear independence}: If nonzero vectors $\{a_0, \dots, a_k\} \subseteq \R^n$
+        are pairwise $H$-conjugate with respect to a positive definite matrix
+        $H \succ 0$, then $\{a_0, \dots, a_k\}$ is linearly independent (hence at
+        most $n$ such vectors exist).
+  \item \emph{Parallel subspace property}: Let $q(x) = a + b^\top x + \frac{1}{2}x^\top C x$
+        be a strictly convex quadratic ($C \succ 0$), let $x_1 \neq x_2 \in \R^n$,
+        and let $d \neq 0$. If $\bar{x}_1$ minimizes $q(x_1 + \lambda d)$ and
+        $\bar{x}_2$ minimizes $q(x_2 + \lambda d)$, then the difference vector
+        $(\bar{x}_2 - \bar{x}_1)$ is $C$-conjugate to $d$:
+        \[
+          (\bar{x}_2 - \bar{x}_1)^\top C d = 0.
+        \]
+\end{enumerate}
+\end{theorem}
+
+By iterating $n$ unidirectional searches plus one extra search along $s_1$ and
+replacing the oldest direction with the new normalized displacement $d/\|d\|_2$,
+Powell's method finds the exact minimum of a positive definite quadratic in $n^2$
+unidirectional searches provided search directions remain linearly independent.
+
+\begin{example}[Rosenbrock valley and conjugate acceleration; Hammad--Yahia Secs.~7.2, 7.4]\label{ex:ch06-rosenbrock}
+On the nonconvex Rosenbrock landscape
+$f(x_1, x_2) = 100(x_2 - x_1^2)^2 + (1 - x_1)^2$ (minimum $f(1,1)=0$), curved
+banana-shaped contours force cyclic coordinate search to take tiny steps, whereas
+pattern moves (Hooke--Jeeves) and learned conjugate directions (Powell) align
+with the valley floor.
+\end{example}
+
+\begin{example}[Failure modes: ridge stalling and rank collapse]\label{ex:ch06-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Coordinate search stalling on a diagonal kink}: On the convex
+        nonsmooth objective $f(x_1, x_2) = |x_1 - x_2| + 0.1(x_1 + x_2)^2$ at
+        $x = (1, 1)^\top$, holding $x_2 = 1$ fixed gives minimum along $e_1$ at
+        $x_1 = 1$, and holding $x_1 = 1$ fixed gives minimum along $e_2$ at
+        $x_2 = 1$; cyclic coordinate search halts permanently far from $(0,0)^\top$.
+  \item \emph{Loss of linear independence in Powell's method}: Replacing the
+        oldest direction when a line-search step $\alpha_k \approx 0$ collapses
+        the span of $\{s_1, \dots, s_n\}$ into a proper subspace, requiring
+        periodic resets to coordinate directions or non-degenerate simplex restarts.
+\end{enumerate}
+\end{example}

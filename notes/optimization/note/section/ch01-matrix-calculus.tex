@@ -1,0 +1,134 @@
+\section{Matrix Notations, Decompositions, and Calculus}
+
+\subsection{Bra-Ket, Index Notation, and Matrix Factorizations}
+
+\begin{motivation}
+Optimization formulas combine inner products, outer products, quadratic forms,
+and systems of linear equations. Fixing clean vector-matrix notations and
+stable matrix factorizations up front keeps multivariable derivatives and
+Newton-type solvers concise.
+\end{motivation}
+
+\begin{definition}[Dirac bra-ket and index notation; Hammad--Yahia Secs.~2.1--2.2]\label{def:ch01-dirac}
+\leavevmode
+For column vectors $x, y \in \R^n$ and a matrix $A \in \R^{m \times n}$:
+\begin{enumerate}
+  \item A column vector is written as a \emph{ket} $|x\rangle = x \in \R^{n \times 1}$,
+        and its transpose row vector as a \emph{bra} $\langle x| = x^\top \in \R^{1 \times n}$.
+  \item The Euclidean \emph{inner product} is $\langle x | y \rangle = x^\top y = \sum_{i=1}^n x_i y_i$,
+        and the rank-1 \emph{outer product} is $|x\rangle\langle y| = x y^\top \in \R^{n \times n}$.
+  \item For $m = n$, a quadratic form reads $\langle x | A | x \rangle = x^\top A x = \sum_{i,j=1}^n A_{ij} x_i x_j$.
+  \item Under Einstein summation convention, repeated indices in a product term
+        are summed over, e.g., $(Ax)_i = A_{ij} x_j$.
+\end{enumerate}
+\end{definition}
+
+We use standard column vectors $x \in \R^n$ and $x^\top y$ alongside Dirac
+brackets where inner/outer products appear frequently (as in quasi-Newton
+updates later).
+
+\begin{theorem}[LU, Cholesky, and QR factorizations; Hammad--Yahia Sec.~2.3, Thms.~2.3--2.4]\label{thm:ch01-decomp}
+\leavevmode
+\begin{enumerate}
+  \item \emph{LU factorization}: If $A \in \R^{n \times n}$ can be reduced to
+        row-echelon form $U$ without row swaps, then $A = LU$ where $L$ is unit
+        lower triangular and $U$ is upper triangular; in general, with a
+        permutation matrix $P$, $PA = LU$.
+  \item \emph{Cholesky factorization}: If $A \in \R^{n \times n}$ is symmetric
+        and positive definite ($x^\top A x > 0$ for all $x \neq 0$), there
+        exists a unique lower triangular matrix $L$ with positive diagonal
+        entries such that $A = L L^\top$.
+  \item \emph{QR factorization}: If $A \in \R^{m \times n}$ ($m \ge n$) has
+        linearly independent columns, then $A = Q R$ where $Q \in \R^{m \times n}$
+        has orthonormal columns ($Q^\top Q = I_n$) and $R \in \R^{n \times n}$ is
+        upper triangular with positive diagonal entries.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Denominator-Layout Matrix Calculus}
+
+\begin{motivation}
+To take gradients and Jacobians of vector losses and quadratic objectives without
+transpose bugs, we fix one layout convention: the \emph{denominator layout}.
+\end{motivation}
+
+\begin{definition}[Denominator-layout derivatives; Hammad--Yahia Sec.~2.4]\label{def:ch01-layout}
+\leavevmode
+Suppose all functions below are differentiable on an open domain $D$. Under
+\emph{denominator layout}:
+\begin{enumerate}
+  \item For scalar $y = f(x)$ with $x \in \R^n$, the gradient $\nabla f(x) = \frac{\partial f}{\partial x} \in \R^{n \times 1}$
+        is a column vector with $i$-th entry $\frac{\partial f}{\partial x_i}$,
+        and $\frac{\partial f}{\partial x^\top} = \nabla f(x)^\top \in \R^{1 \times n}$
+        is a row vector (denoted $Df(x)$).
+  \item For scalar $y = f(X)$ with $X \in \R^{m \times n}$, $\frac{\partial f}{\partial X} \in \R^{m \times n}$
+        has $(i,j)$ entry $\frac{\partial f}{\partial X_{ij}}$.
+  \item For vector $y : \R^p \to \R^n$, $\frac{\partial y}{\partial x} = (\nabla y_1(x), \dots, \nabla y_n(x)) \in \R^{p \times n}$,
+        so its $(i,j)$ entry is $\frac{\partial y_j}{\partial x_i}$ (the transpose of the standard $n \times p$ Jacobian $Dy(x)$).
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Core matrix derivative identities; Hammad--Yahia Sec.~2.4]\label{prop:ch01-deriv}
+\leavevmode
+For constant vectors $a, b, v \in \R^n$, constant matrix $A \in \R^{m \times n}$,
+square matrix $B \in \R^{n \times n}$, and variable $x \in \R^n$ (in denominator layout):
+\begin{align*}
+  \frac{\partial (a^\top x)}{\partial x} &= a, &
+  \frac{\partial (Ax)}{\partial x} &= A^\top, \\
+  \frac{\partial (x^\top B x)}{\partial x} &= (B + B^\top)x, &
+  \frac{\partial^2 (x^\top B x)}{\partial x\,\partial x^\top} &= B + B^\top.
+\end{align*}
+In particular, if $B$ is symmetric ($B = B^\top$), then
+$\nabla_x (x^\top B x) = 2Bx$ and $\nabla^2_x (\tfrac{1}{2}x^\top B x) = B$.
+For a variable matrix $X \in \R^{m \times n}$ and constants $u \in \R^m$, $v \in \R^n$:
+\begin{align*}
+  \frac{\partial (u^\top X v)}{\partial X} &= u v^\top, \\
+  \frac{\partial (Xv)}{\partial X} &= v^\top \text{ (row)}, \qquad
+  \frac{\partial (u^\top X)}{\partial X} = u.
+\end{align*}
+\end{proposition}
+
+\subsection{Finite-Difference Approximations}
+
+\begin{motivation}
+When analytic gradients or Hessians are unavailable or need bug verification,
+finite differences approximate derivatives using nearby function evaluations.
+\end{motivation}
+
+\begin{proposition}[Finite-difference formulas; Hammad--Yahia Sec.~2.5]\label{prop:ch01-fd}
+\leavevmode
+Let $f : \R \to \R$ be sufficiently smooth ($C^2$ for one-sided first
+differences; $C^3$ for central first differences; $C^4$ for second-order
+central differences) and let $h > 0$ be the grid spacing:
+\begin{itemize}
+  \item \emph{Forward}: $f'(x) = \dfrac{f(x + h) - f(x)}{h} + O(h)$.
+  \item \emph{Backward}: $f'(x) = \dfrac{f(x) - f(x - h)}{h} + O(h)$.
+  \item \emph{Central}: $f'(x) = \dfrac{f(x + h) - f(x - h)}{2h} + O(h^2)$.
+  \item \emph{Central second derivative}:
+        $f''(x) = \dfrac{f(x - h) - 2f(x) + f(x + h)}{h^2} + O(h^2)$.
+\end{itemize}
+\end{proposition}
+
+\begin{example}[Quadratic gradient and step-size trade-off; Hammad--Yahia Secs.~2.4--2.5]\label{ex:ch01-quad-fd}
+Let $f(x) = \frac{1}{2}x^\top A x - b^\top x$ with symmetric $A = \begin{pmatrix} 4 & 1 \\ 1 & 2 \end{pmatrix}$
+and $b = \begin{pmatrix} 1 \\ 0 \end{pmatrix}$. By Proposition~\ref{prop:ch01-deriv},
+$\nabla f(x) = Ax - b$. Since $A$ has positive leading principal minors
+($4 > 0$ and $\det A = 7 > 0$), Cholesky factorization $A = LL^\top$ exists with
+$L = \begin{pmatrix} 2 & 0 \\ 1/2 & \sqrt{7}/2 \end{pmatrix}$, solving $Ax^* = b$
+efficiently via forward and back substitution.
+\end{example}
+
+\begin{example}[Failure modes: indefinite Cholesky and floating-point cancellation]\label{ex:ch01-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Cholesky failure without positive definiteness}: For
+        $A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ ($\det A = -3 < 0$),
+        attempting $A = LL^\top$ yields $L_{11}=1$, $L_{21}=2$, and $L_{22}^2 = 1 - 4 = -3 < 0$,
+        breaking down in $\R$.
+  \item \emph{Finite-difference underflow/cancellation}: Choosing $h$ too small
+        (e.g., $h = 10^{-16}$ in IEEE-754 double precision) makes $f(x+h) - f(x)$
+        lose significant digits to roundoff error ($O(\epsilon_{\text{mach}}/h)$),
+        while $h$ too large increases truncation error ($O(h)$ or $O(h^2)$); in
+        practice, central differences are sharpest around $h \approx \epsilon_{\text{mach}}^{1/3} \approx 6 \times 10^{-6}$.
+\end{enumerate}
+\end{example}

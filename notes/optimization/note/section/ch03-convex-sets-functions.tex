@@ -1,0 +1,126 @@
+\section{Convex Sets and Convex Functions}
+
+\subsection{Norms, Hyperplanes, and Convex Sets}
+
+\begin{motivation}
+Convexity is the watershed property in optimization: for a convex function on a
+convex domain, every local minimum is automatically global. Recognizing convex
+sets and convexity-preserving operations lets us verify tractability before
+running a solver.
+\end{motivation}
+
+\begin{definition}[$p$-norms; Hammad--Yahia Sec.~4.1]\label{def:ch03-pnorm}
+For $x \in \R^n$ and $p \ge 1$, the \emph{$\ell_p$-norm} is
+$\|x\|_p = \bigl(\sum_{i=1}^n |x_i|^p\bigr)^{1/p}$, with limiting $\ell_\infty$-norm
+$\|x\|_\infty = \max_{1 \le i \le n} |x_i|$. On $\R^n$, all norms satisfy
+$\|x\|_\infty \le \|x\|_2 \le \|x\|_1$ (Hammad--Yahia Thm.~4.1).
+\end{definition}
+
+\begin{definition}[Convex set, hyperplane, half-space, ball, hull, and cone; Hammad--Yahia Secs.~4.2--4.5]\label{def:ch03-convexset}
+\leavevmode
+\begin{enumerate}
+  \item A set $\Omega \subseteq \R^n$ is \emph{convex} if for every $x, y \in \Omega$
+        and every $\theta \in [0, 1]$, the line segment $\theta x + (1 - \theta) y \in \Omega$.
+  \item A \emph{hyperplane} $\{x \in \R^n : a^\top x = b\}$ ($a \neq 0$) and closed
+        \emph{half-space} $\{x \in \R^n : a^\top x \le b\}$ are convex sets.
+  \item A \emph{Euclidean ball} $\{x : \|x - x_c\|_2 \le r\}$ ($r \ge 0$) and
+        \emph{ellipsoid} $\{x : (x - x_c)^\top P^{-1}(x - x_c) \le 1\}$ ($P \succ 0$)
+        are convex.
+  \item The \emph{convex hull} $\operatorname{co}(\Omega)$ is the set of all finite
+        convex combinations $\sum_{i=1}^m \lambda_i x_i$ ($x_i \in \Omega$,
+        $\lambda_i \ge 0$, $\sum_{i=1}^m \lambda_i = 1$) and equals the smallest
+        convex set containing $\Omega$ (Hammad--Yahia Thms.~4.13--4.14).
+  \item A set $K \subseteq \R^n$ is a \emph{convex cone} if for all $x, y \in K$
+        and $\alpha, \beta \ge 0$, $\alpha x + \beta y \in K$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Operations preserving convexity; Hammad--Yahia Sec.~4.3, Thms.~4.2--4.12]\label{thm:ch03-preserve}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Arbitrary intersections}: If $\{\Omega_\alpha\}_{\alpha \in I}$ are
+        convex sets in $\R^n$, then $\bigcap_{\alpha \in I} \Omega_\alpha$ is convex.
+        In particular, any \emph{polyhedron} $\{x \in \R^n : Ax \le b, Cx = d\}$
+        is convex.
+  \item \emph{Positive semidefinite cone}: The set of symmetric positive semidefinite
+        matrices $\mathbb{S}_+^n = \{X \in \R^{n \times n} : X = X^\top, X \succeq 0\}$
+        is a convex cone.
+  \item \emph{Affine maps, scaling, sums, products}: If $\Omega_1 \subseteq \R^n$
+        and $\Omega_2 \subseteq \R^p$ are convex, and $B(x) = Ax + b$ is affine,
+        then $B(\Omega_1)$, $B^{-1}(\Omega_2)$, $\lambda \Omega_1$, $\Omega_1 + \Omega_1'$
+        (for $\Omega_1' \subseteq \R^n$ convex), and $\Omega_1 \times \Omega_2$ are convex.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Convex Functions and Subgradients}
+
+\begin{definition}[Convex function and epigraph; Hammad--Yahia Sec.~4.6]\label{def:ch03-convfn}
+Let $f : \R^n \to \R \cup \{+\infty\}$ have convex effective domain
+$\operatorname{dom} f = \{x \in \R^n : f(x) < \infty\}$.
+\begin{enumerate}
+  \item $f$ is \emph{convex} if for all $x, y \in \operatorname{dom} f$ and
+        $\theta \in [0, 1]$,
+        \[
+          f\bigl(\theta x + (1 - \theta) y\bigr) \le \theta f(x) + (1 - \theta) f(y).
+        \]
+  \item $f$ is \emph{strictly convex} if the inequality is strict whenever $x \neq y$
+        and $\theta \in (0, 1)$.
+  \item The \emph{epigraph} $\operatorname{epi} f = \{(x, t) \in \R^n \times \R : x \in \operatorname{dom} f,\, t \ge f(x)\}$
+        is convex if and only if $f$ is convex (Hammad--Yahia Thm.~4.22).
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Jensen, first-order, second-order, and optimality conditions; Hammad--Yahia Secs.~4.6--4.7, Thms.~4.21, 4.30--4.34]\label{thm:ch03-char}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Jensen's inequality}: $f$ is convex if and only if for all $m \ge 1$,
+        $x_i \in \operatorname{dom} f$, and $\lambda_i \ge 0$ with $\sum_{i=1}^m \lambda_i = 1$,
+        $f(\sum_{i=1}^m \lambda_i x_i) \le \sum_{i=1}^m \lambda_i f(x_i)$.
+  \item \emph{First-order characterization}: If $f$ is differentiable on an open
+        convex set $D \subseteq \operatorname{dom} f$, then $f$ is convex on $D$
+        if and only if
+        \[
+          f(y) \ge f(x) + \nabla f(x)^\top (y - x) \quad \forall\, x, y \in D,
+        \]
+        i.e., its first-order Taylor approximation is a global under-estimator.
+  \item \emph{Second-order characterization}: If $f \in C^2(D)$ on an open convex
+        set $D$, then $f$ is convex on $D$ if and only if $\nabla^2 f(x) \succeq 0$
+        for all $x \in D$ (strictly convex if $\nabla^2 f(x) \succ 0$ on $D$, though
+        not conversely).
+  \item \emph{Local implies global}: If $f$ is convex and $\tilde{x} \in \operatorname{dom} f$
+        is a local minimizer, then $\tilde{x}$ is a global minimizer.
+\end{enumerate}
+\end{theorem}
+
+\begin{definition}[Subgradient and subdifferential; Hammad--Yahia Sec.~4.7, Thms.~4.28--4.29]\label{def:ch03-subgrad}
+For $f : \R^n \to \R \cup \{+\infty\}$ and $x \in \operatorname{dom} f$, a vector
+$g \in \R^n$ is a \emph{subgradient} of $f$ at $x$ if
+\[
+  f(y) \ge f(x) + g^\top (y - x) \quad \forall\, y \in \R^n.
+\]
+The set of all subgradients at $x$ is the \emph{subdifferential} $\partial f(x)$,
+which is always closed and convex. If $f$ is convex and differentiable at
+$x \in \operatorname{int}(\operatorname{dom} f)$, then $\partial f(x) = \{\nabla f(x)\}$
+(Thm.~4.31). For any convex $f$, $x^*$ is a global minimizer if and only if
+$0 \in \partial f(x^*)$ (Thm.~4.29).
+\end{definition}
+
+\begin{example}[Subdifferential of the Euclidean norm; Hammad--Yahia Ex.~4.13]\label{ex:ch03-normsub}
+Let $p(x) = \|x\|_2$ on $\R^n$. For $x \neq 0$, $p$ is differentiable with unique
+subgradient $\partial p(x) = \{x / \|x\|_2\}$. At $x = 0$, $g^\top y \le \|y\|_2$
+holds for all $y \in \R^n$ if and only if $\|g\|_2 \le 1$, so
+$\partial p(0) = \{g \in \R^n : \|g\|_2 \le 1\}$ (the closed unit ball).
+\end{example}
+
+\begin{example}[Counterexamples: union of convex sets and $\ell_p$ for $0 < p < 1$]\label{ex:ch03-counter}
+\leavevmode
+\begin{enumerate}
+  \item The union of two convex sets $\{ -1 \}$ and $\{ +1 \}$ in $\R$ is not
+        convex because $\frac{1}{2}(-1) + \frac{1}{2}(1) = 0 \notin \{-1, 1\}$.
+  \item For $0 < p < 1$ (e.g., $p = 1/2$), the unit ball
+        $B_{1/2} = \{x \in \R^2 : |x_1|^{1/2} + |x_2|^{1/2} \le 1\}$ contains
+        $(1,0)$ and $(0,1)$, yet their midpoint $(1/2, 1/2)$ satisfies
+        $|1/2|^{1/2} + |1/2|^{1/2} = \sqrt{2} > 1$, so $B_{1/2}$ is nonconvex and
+        $\|x\|_{1/2}$ is not a norm.
+\end{enumerate}
+\end{example}

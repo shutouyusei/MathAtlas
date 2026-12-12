@@ -1,0 +1,111 @@
+\section{Single-Variable Unconstrained Optimization}
+
+\subsection{Optimality Criteria and Unimodality}
+
+\begin{motivation}
+Multivariable algorithms repeatedly perform 1D \emph{line searches}
+$\min_{\alpha > 0} f(x_k + \alpha d_k)$. Understanding unimodality, derivative-free
+bracketing/elimination, and 1D root-finding gives the building blocks for exact
+and inexact line search.
+\end{motivation}
+
+\begin{definition}[Unimodal and strictly unimodal functions; Hammad--Yahia Secs.~5.1, 5.4]\label{def:ch04-unimodal}
+A function $f : [a, b] \to \R$ is \emph{unimodal} on $[a, b]$ if it has a single
+minimizer $x^* \in [a, b]$ such that $f$ is nonincreasing on $[a, x^*]$ and
+nondecreasing on $[x^*, b]$. It is \emph{strictly unimodal} if it has no flat
+subintervals of constant value ($x_1 < x_2 \le x^* \implies f(x_1) > f(x_2)$,
+and $x^* \le x_1 < x_2 \implies f(x_1) < f(x_2)$).
+\end{definition}
+
+\begin{theorem}[1D optimality conditions; Hammad--Yahia Sec.~5.1, Thms.~5.2, 5.3.1--5.3.2]\label{thm:ch04-1d-opt}
+\leavevmode
+Let $f$ be defined on $(a, b)$ and let $x^* \in (a, b)$.
+\begin{enumerate}
+  \item \emph{First-order necessary}: If $f$ has a local extremum at $x^*$ and
+        $f$ is differentiable at $x^*$, then $f'(x^*) = 0$.
+  \item \emph{Second-order sufficient}: If $f$ is twice differentiable near $x^*$
+        with $f'(x^*) = 0$ and $f''(x^*) > 0$ (resp.\ $f''(x^*) < 0$), then
+        $x^*$ is a strict local minimizer (resp.\ maximizer).
+  \item \emph{Higher-order test}: Suppose $f \in C^n$ near $x^*$ with
+        $f'(x^*) = \dots = f^{(n-1)}(x^*) = 0$ and $f^{(n)}(x^*) \neq 0$. If $n$
+        is odd, $x^*$ is a saddle/inflection point; if $n$ is even, $x^*$ is a
+        strict local minimum when $f^{(n)}(x^*) > 0$ and a strict local maximum
+        when $f^{(n)}(x^*) < 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Interval elimination property; Hammad--Yahia Sec.~5.4]\label{thm:ch04-elim}
+Suppose $f$ is strictly unimodal on $[a, b]$ with minimizer $x^*$, and
+$a < x_1 < x_2 < b$.
+\begin{enumerate}
+  \item If $f(x_1) < f(x_2)$, then $x^* \in [a, x_2]$ (discard $(x_2, b]$).
+  \item If $f(x_1) > f(x_2)$, then $x^* \in [x_1, b]$ (discard $[a, x_1)$).
+  \item If $f(x_1) = f(x_2)$, then $x^* \in [x_1, x_2]$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Derivative-Free and Gradient-Based 1D Algorithms}
+
+\begin{proposition}[Bracketing, region elimination, and quadratic estimation; Hammad--Yahia Secs.~5.3--5.5]\label{prop:ch04-1d-df}
+\leavevmode
+For a strictly unimodal function $f$ on $[a, b]$ of length $L_0 = b - a$:
+\begin{enumerate}
+  \item \emph{Bracketing}: Exhaustive search evaluates equally spaced points; the
+        \emph{bounding phase} expands steps exponentially ($x_{k+1} = x_k + 2^k \Delta$)
+        until $f$ begins rising to bracket $x^*$.
+  \item \emph{Interval halving}: Evaluates three interior quartiles and halves
+        the bracket per two evaluations ($L_k = (1/2)^{k/2} L_0$ after $k$ even
+        steps).
+  \item \emph{Fibonacci search}: For a fixed budget of $N$ function evaluations,
+        places interior points using Fibonacci numbers $F_k$, shrinking the
+        interval to $L_N = L_0 / F_{N+1}$.
+  \item \emph{Golden-section search}: Uses the constant ratio
+        $\tau = \frac{\sqrt{5}-1}{2} \approx 0.618034$ so each new step reuses one
+        previous interior point and achieves $L_k = \tau^{k-1} L_0$ without fixing
+        $N$ in advance.
+  \item \emph{Powell successive quadratic estimation}: Fits a quadratic interpolant
+        through three points $x_1 < x_2 < x_3$ and jumps to its vertex $\bar{x}$
+        whenever the denominator is positive.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Gradient- and root-finding 1D methods; Hammad--Yahia Secs.~5.6--5.7]\label{prop:ch04-1d-grad}
+\leavevmode
+To find a stationary point solving $f'(x) = 0$:
+\begin{enumerate}
+  \item \emph{Newton--Raphson}: Assuming $f \in C^2$ and $f''(x_k) \neq 0$,
+        iterates $x_{k+1} = x_k - \frac{f'(x_k)}{f''(x_k)}$. When started
+        sufficiently close to a simple root ($f'(x^*)=0, f''(x^*) \neq 0$) with
+        Lipschitz $f''$, convergence is locally quadratic.
+  \item \emph{Bisection (Bolzano search)}: Assuming $f \in C^1[a,b]$ with
+        $f'(a) < 0 < f'(b)$, halves the interval based on the sign of $f'((a+b)/2)$.
+  \item \emph{Secant method}: Replaces $f''(x_k)$ with the finite difference
+        $\frac{f'(x_k) - f'(x_{k-1})}{x_k - x_{k-1}}$, achieving superlinear order
+        $\approx 1.618$ without second derivatives.
+  \item \emph{Cubic search}: Uses $f$ and $f'$ at two bracket endpoints to fit a
+        cubic polynomial and evaluate its interior minimizer.
+\end{enumerate}
+\end{proposition}
+
+\begin{example}[Golden-section contraction step; Hammad--Yahia Sec.~5.4.3]\label{ex:ch04-golden}
+Minimize $f(x) = (x - 2)^2 + 1$ on $[a, b] = [0, 5]$ (strictly unimodal, $L_0 = 5$,
+$x^* = 2$). Using $\tau = \frac{\sqrt{5}-1}{2} \approx 0.618$, the first interior
+points are $x_1 = b - \tau L_0 \approx 1.910$ ($f(x_1) \approx 1.008$) and
+$x_2 = a + \tau L_0 \approx 3.090$ ($f(x_2) \approx 2.188$). Since $f(x_1) < f(x_2)$,
+Theorem~\ref{thm:ch04-elim} discards $(3.090, 5]$, leaving $[0, 3.090]$ and reusing
+$x_1$ as the right interior point of the next bracket.
+\end{example}
+
+\begin{example}[Failure modes: multimodality and Newton divergence]\label{ex:ch04-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Loss of unimodality}: For $f(x) = \sin(x) + 0.1 x$ on $[0, 10]$,
+        region-elimination methods may discard the interval containing the true
+        global minimum if the initial sample pair straddles two separate valleys.
+  \item \emph{Newton inflection divergence}: Applying Newton--Raphson to minimize
+        $f(x) = \sqrt{1 + x^2}$ (actually convex, yet with $f'(x) = x(1+x^2)^{-1/2}$
+        flattening for large $|x|$) or $f(x) = \int_0^x \arctan(t)\,dt$ from
+        $x_0 = 2$ yields $x_{k+1}$ oscillating with growing magnitude ($|x_{k+1}| > |x_k|$)
+        because $x_0$ lies outside the local quadratic basin!
+\end{enumerate}
+\end{example}
