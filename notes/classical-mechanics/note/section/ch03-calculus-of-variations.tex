@@ -1,0 +1,75 @@
+\section{Calculus of Variations}
+
+\subsection{Euler's Differential Equation and Beltrami Identity}
+
+\begin{motivation}
+Instead of integrating local forces forward in time, variational mechanics looks
+for the entire trajectory $y(x)$ that makes a scalar path integral stationary.
+Euler's differential equation turns that infinite-dimensional functional problem
+into ordinary differential equations.
+\end{motivation}
+
+\begin{theorem}[Euler's differential and integral equations; Cline Secs.~5.2--5.6]\label{thm:ch03-euler}
+\leavevmode
+Consider the functional
+\begin{align*}
+  J[y] = \int_{x_1}^{x_2} f\bigl(&y_1(x), \dots, y_n(x), \\
+  &y_1'(x), \dots, y_n'(x);\, x\bigr)\,dx,
+\end{align*}
+where $f \in C^2$, endpoints $y_i(x_1)$ and $y_i(x_2)$ are fixed, and trial
+paths $y_i \in C^2[x_1, x_2]$ are independent:
+\begin{enumerate}
+  \item \emph{Euler's differential equations (necessary condition)}: If $J[y]$
+        is stationary ($\delta J = 0$) at $y$, then for each $i = 1, \dots, n$,
+        \[
+          \frac{\partial f}{\partial y_i} - \frac{d}{dx}\left(\frac{\partial f}{\partial y_i'}\right) = 0.
+        \]
+  \item \emph{Beltrami identity (Euler's integral equation)}: For a single
+        dependent variable $y(x)$, if $f$ does \emph{not} depend explicitly on
+        $x$ ($\frac{\partial f}{\partial x} = 0$), then along any stationary path
+        with $y' \neq 0$,
+        \[
+          f - y'\frac{\partial f}{\partial y'} = \text{constant}.
+        \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Constrained Variational Systems}
+
+\begin{theorem}[Lagrange multipliers for holonomic constraints; Cline Secs.~5.7--5.9]\label{thm:ch03-lagmult}
+Suppose the functions $y_1(x), \dots, y_n(x)$ are coupled by $m$ smooth
+independent \emph{holonomic constraints} $g_k(y_1, \dots, y_n; x) = 0$
+($k = 1, \dots, m$). Then a stationary path of $J[y]$ satisfies the coupled
+Euler equations with Lagrange multipliers $\lambda_k(x)$:
+\[
+  \frac{\partial f}{\partial y_i} - \frac{d}{dx}\left(\frac{\partial f}{\partial y_i'}\right)
+  + \sum_{k=1}^m \lambda_k(x)\frac{\partial g_k}{\partial y_i} = 0, \quad i = 1, \dots, n,
+\]
+along with $g_k(y; x) = 0$, determining both the path $y(x)$ and the multipliers
+$\lambda_k(x)$. Alternatively, if constraints reduce $y$ to $s = n - m$ independent
+generalized coordinates $q_1, \dots, q_s$, Euler's equations hold directly in
+$q_1, \dots, q_s$ without multipliers.
+\end{theorem}
+
+\begin{example}[Brachistochrone via Beltrami's identity; Cline Sec.~5.3]\label{ex:ch03-brach}
+A bead slides from rest under gravity $g$ along $y(x)$ from $(0,0)$ to
+$(x_2, y_2)$ in time $J[y] = \int \sqrt{\frac{1 + (y')^2}{2gy}}\,dx$. Since
+the integrand $f(y, y')$ has no explicit $x$-dependence, Theorem~\ref{thm:ch03-euler}(2)
+gives $f - y'\frac{\partial f}{\partial y'} = \frac{1}{\sqrt{2gy(1 + (y')^2)}} = C$,
+whose solution is a cycloid.
+\end{example}
+
+\begin{example}[Counterexamples: stationary saddle and non-holonomic constraint]\label{ex:ch03-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Stationarity is not necessarily a minimum}: On a sphere, the
+        \emph{longer} great-circle arc between two non-antipodal points satisfies
+        Euler's geodesic equation ($\delta J = 0$) yet is not a global (or even
+        local, past conjugate points) length minimizer.
+  \item \emph{Non-integrable (nonholonomic) velocity constraints}: A rolling disk
+        constraint $\dot{x}\sin\theta - \dot{y}\cos\theta = 0$ involves derivatives
+        and cannot be integrated into algebraic $g(y; x) = 0$; substituting it
+        into $f$ before varying gives wrong equations because $\delta q_j$ are not
+        coupled by an algebraic equation.
+\end{enumerate}
+\end{example}

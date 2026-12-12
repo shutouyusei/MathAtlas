@@ -1,0 +1,78 @@
+\section{Linear Oscillators, Nonlinear Systems, and Chaos}
+
+\subsection{Damped and Driven Linear Oscillators}
+
+\begin{motivation}
+Near any stable equilibrium, mechanical and robotic systems behave like linear
+oscillators. Damping governs how fast oscillations decay, while periodic forcing
+near the natural frequency produces resonance.
+\end{motivation}
+
+\begin{proposition}[Free and sinusoidally driven linear oscillator; Cline Secs.~3.3--3.6]\label{prop:ch02-osc}
+\leavevmode
+Consider the linearly damped oscillator $\ddot{x} + \Gamma \dot{x} + \omega_0^2 x = \frac{F_0}{m}\cos(\omega t)$
+with $\omega_0 = \sqrt{k/m} > 0$ and damping rate $\Gamma \ge 0$.
+\begin{enumerate}
+  \item \emph{Free response ($F_0 = 0$)}: The solution is a linear superposition
+        of eigenmodes: \emph{underdamped} ($\Gamma < 2\omega_0$, decaying oscillation
+        with $\omega_1 = \sqrt{\omega_0^2 - (\Gamma/2)^2}$ and quality factor
+        $Q = \omega_1/\Gamma$), \emph{critically damped} ($\Gamma = 2\omega_0$,
+        fastest non-oscillatory decay $(A + Bt)e^{-\Gamma t/2}$), or
+        \emph{overdamped} ($\Gamma > 2\omega_0$, two real exponentials).
+  \item \emph{Steady-state driven response}: For $\Gamma > 0$, transients decay as
+        $e^{-\Gamma t/2}$ and steady state oscillates at $\omega$ with amplitude
+        \[
+          A(\omega) = \frac{F_0 / m}{\sqrt{(\omega_0^2 - \omega^2)^2 + (\Gamma \omega)^2}}.
+        \]
+        Amplitude resonance peaks at $\omega_R = \sqrt{\omega_0^2 - 2(\Gamma/2)^2}$
+        (when $\Gamma^2 < 2\omega_0^2$), while time-averaged absorbed power
+        peaks at $\omega = \omega_0$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Nonlinear Attractors, Limit Cycles, and Chaos}
+
+\begin{motivation}
+Beyond small amplitudes, restoring and damping forces turn nonlinear. Superposition
+breaks down, self-sustained limit cycles emerge, and deterministic equations
+can still produce unpredictable chaotic trajectories.
+\end{motivation}
+
+\begin{theorem}[Poincar\'e--Bendixson and indicators of chaos; Cline Secs.~4.3--4.6]\label{thm:ch02-chaos}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Poincar\'e--Bendixson dichotomy (2D autonomous flows)}: Any bounded
+        trajectory of a smooth autonomous planar system ($\dot{x} = f(x)$, $x \in \R^2$)
+        must either approach a fixed point, form a closed periodic orbit, or
+        spiral onto a \emph{limit-cycle attractor} (such as the van der Pol
+        oscillator $\ddot{x} + \mu(x^2 - 1)\dot{x} + \omega_0^2 x = 0$, $\mu > 0$).
+        True chaos requires a phase space of dimension at least $3$ (or $2$ plus
+        time-periodic forcing).
+  \item \emph{Lyapunov exponent and chaos}: Nearby trajectories separating as
+        $\|\delta x(t)\| \approx \|\delta x(0)\| e^{\lambda t}$ exhibit
+        \emph{sensitive dependence on initial conditions} (deterministic chaos)
+        whenever the maximal Lyapunov exponent $\lambda_{\max} > 0$, typically
+        reached via period-doubling bifurcations and detected on Poincar\'e sections.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Van der Pol limit cycle vs.\ driven damped pendulum; Cline Secs.~4.4--4.5]\label{ex:ch02-vdp}
+In the van der Pol oscillator ($\mu > 0$), damping is negative for $|x| < 1$
+(injecting energy) and positive for $|x| > 1$ (dissipating energy), pulling
+every non-zero initial state onto a unique closed limit cycle in $(x, \dot{x})$.
+In contrast, adding sinusoidal drive to a damped pendulum (3D extended phase space
+$(\theta, \dot{\theta}, \omega t)$) produces period-doubling cascades and chaos.
+\end{example}
+
+\begin{example}[Failure modes: breakdown of superposition and 2D chaos impossibility]\label{ex:ch02-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Failure of superposition}: For the Duffing oscillator
+        $\ddot{x} + \omega_0^2 x + \beta x^3 = 0$ ($\beta \neq 0$), if $x_1(t)$
+        and $x_2(t)$ are solutions, $x_1 + x_2$ is \emph{not} a solution because
+        $(x_1 + x_2)^3 \neq x_1^3 + x_2^3$; oscillation frequency depends on amplitude.
+  \item \emph{No chaos in 2D autonomous systems}: By Theorem~\ref{thm:ch02-chaos}(1),
+        planar trajectories cannot cross in $\R^2$, ruling out strange attractors
+        in unforced 1-DoF autonomous oscillators.
+\end{enumerate}
+\end{example}

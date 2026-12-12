@@ -1,0 +1,91 @@
+\section{Symmetries, Noether's Theorem, and Hamiltonian Mechanics}
+
+\subsection{Generalized Momentum, Noether's Theorem, and Generalized Energy}
+
+\begin{motivation}
+Continuous symmetries in a robot or physical system immediately produce
+conserved quantities without solving a single differential equation. Passing
+from velocities $(q, \dot{q})$ to canonical momenta $(q, p)$ makes those
+symmetries—and conservation laws—explicit.
+\end{motivation}
+
+\begin{definition}[Generalized momentum and cyclic coordinates; Cline Secs.~7.2, 7.5]\label{def:ch05-mom}
+For a Lagrangian $L(q, \dot{q}, t)$ on $q \in \R^n$, the \emph{generalized
+(canonical) momentum} conjugate to $q_j$ is $p_j := \frac{\partial L}{\partial \dot{q}_j}$.
+A coordinate $q_j$ is \emph{cyclic} (or ignorable) if $L$ does not depend
+explicitly on $q_j$, i.e., $\frac{\partial L}{\partial q_j} = 0$.
+\end{definition}
+
+\begin{theorem}[Noether's Theorem and Generalized Energy Theorem; Cline Secs.~7.3, 7.7--7.9]\label{thm:ch05-noether}
+\leavevmode
+Assume $q(t)$ evolves by the Euler--Lagrange equations (Theorem~\ref{thm:ch04-el}
+in Section~4) with $L(q, \dot{q}, t)$:
+\begin{enumerate}
+  \item \emph{Noether's Theorem}: Every continuous differentiable symmetry of the
+        Lagrangian yields a conserved quantity. In particular, if $q_j$ is cyclic
+        and has zero excluded/constraint forces along $q_j$, then $\dot{p}_j = 0$
+        ($p_j = \text{const}$): spatial translation invariance implies linear
+        momentum conservation, and rotational invariance implies angular momentum
+        conservation.
+  \item \emph{Jacobi generalized energy}: Define $h(q, \dot{q}, t) := \sum_{j=1}^n \dot{q}_j p_j - L(q, \dot{q}, t)$.
+        Along solutions,
+        \[
+          \frac{dh}{dt} = \sum_{j=1}^n \dot{q}_j \left[Q_j^{\text{EXC}} + \sum_{k=1}^m \lambda_k \frac{\partial g_k}{\partial q_j}\right] - \frac{\partial L}{\partial t}.
+        \]
+        Thus if excluded/constraint forces vanish (or do zero work) and $\frac{\partial L}{\partial t} = 0$,
+        then $h$ is conserved.
+  \item \emph{When $h = T + U$}: $h$ equals the total mechanical energy $E = T + U$
+        if and only if (a) coordinate transformations $\mathbf{r}_i(q)$ are
+        time-independent ($\partial \mathbf{r}_i / \partial t = 0$, so $T = T_2$ is
+        homogeneous quadratic in $\dot{q}$) and (b) $U(q)$ is velocity-independent.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Legendre Transformation and Hamilton's Equations}
+
+\begin{theorem}[Hamilton's canonical equations and Routhian reduction; Cline Secs.~8.2--8.6]\label{thm:ch05-ham}
+\leavevmode
+Assume the Legendre map $\dot{q} \mapsto p = \frac{\partial L}{\partial \dot{q}}$
+is locally invertible (i.e., the velocity Hessian $\det\!\bigl(\frac{\partial^2 L}{\partial \dot{q}_i \partial \dot{q}_j}\bigr) \neq 0$),
+and define the \emph{Hamiltonian} $H(q, p, t) := \sum_{j=1}^n p_j \dot{q}_j - L(q, \dot{q}, t)$
+with $\dot{q}$ expressed in terms of $(q, p, t)$:
+\begin{enumerate}
+  \item \emph{Hamilton's equations}: The $n$ second-order Euler--Lagrange
+        equations become $2n$ first-order canonical equations in independent
+        phase-space coordinates $(q, p)$:
+        \[
+          \dot{q}_j = \frac{\partial H}{\partial p_j}, \qquad
+          \dot{p}_j = -\frac{\partial H}{\partial q_j} + \sum_{k=1}^m \lambda_k \frac{\partial g_k}{\partial q_j} + Q_j^{\text{EXC}},
+        \]
+        together with $\frac{\partial H}{\partial t} = -\frac{\partial L}{\partial t}$.
+  \item \emph{Routhian reduction}: When $q_1, \dots, q_s$ are non-cyclic and
+        $q_{s+1}, \dots, q_n$ are cyclic (with constant $p_i = \alpha_i$ for
+        $i > s$), the cyclic Routhian
+        $R_{\text{cyclic}} := \sum_{i=s+1}^n p_i \dot{q}_i - L$ acts as a negative
+        Lagrangian on $(q_1, \dots, q_s)$ with reduced dimension $s = n - (n - s)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Central potential in polar coordinates; Cline Sec.~8.5]\label{ex:ch05-polar}
+For a particle of mass $m$ in $U(r)$ with $L = \frac{1}{2}m(\dot{r}^2 + r^2\dot{\theta}^2) - U(r)$,
+$\theta$ is cyclic so $p_\theta = m r^2 \dot{\theta} = \ell$ is conserved.
+The Legendre transform gives $H = \frac{p_r^2}{2m} + \frac{p_\theta^2}{2mr^2} + U(r) = T + U$,
+and Routhian reduction reduces radial motion to 1D with effective potential
+$U_{\text{eff}}(r) = U(r) + \frac{\ell^2}{2mr^2}$.
+\end{example}
+
+\begin{example}[Counterexamples: conserved $H \neq E$ and singular Lagrangians]\label{ex:ch05-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Conserved $H$ need not equal $T + U$}: A bead sliding on a wire
+        rotating at constant angular rate $\omega$ has $L = \frac{1}{2}m(\dot{r}^2 + r^2\omega^2) - U(r)$.
+        Because $\frac{\partial L}{\partial t} = 0$, $H = \frac{1}{2}m\dot{r}^2 - \frac{1}{2}mr^2\omega^2 + U(r)$
+        is conserved, yet $H \neq T + U = \frac{1}{2}m(\dot{r}^2 + r^2\omega^2) + U(r)$
+        because the constraint $\theta = \omega t$ is time-dependent!
+  \item \emph{Singular velocity Hessian blocks Legendre inversion}: For
+        $L = \frac{1}{2}\dot{q}_1^2 + q_1 \dot{q}_2$ (degenerate: no $\dot{q}_2^2$ term),
+        $\det(\partial^2 L / \partial \dot{q}_i \partial \dot{q}_j) = 0$ and
+        $p_2 = q_1$ yields a primary Dirac constraint rather than an invertible
+        $\dot{q}_2(q, p)$.
+\end{enumerate}
+\end{example}

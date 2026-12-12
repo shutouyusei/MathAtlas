@@ -1,0 +1,90 @@
+\section{Central Forces and Non-Inertial Frames}
+
+\subsection{Conservative Two-Body Central Forces}
+
+\begin{motivation}
+Two interacting bodies (e.g., a spacecraft and a planet, or two bound particles)
+collapse cleanly into a 1-body radial problem once we separate center-of-mass
+translation and exploit angular momentum conservation.
+\end{motivation}
+
+\begin{theorem}[Two-body reduction, Binet orbit equation, and Bertrand's Theorem; Cline Ch.~11]\label{thm:ch07-central}
+\leavevmode
+Consider two masses $m_1, m_2$ interacting solely through a spherically symmetric
+potential $U(r)$ ($r = \|\mathbf{r}_1 - \mathbf{r}_2\|_2$, central force
+$\mathbf{F}(r) = -U'(r)\hat{\mathbf{r}} = f(r)\hat{\mathbf{r}}$):
+\begin{enumerate}
+  \item \emph{Reduced mass and effective potential}: With total mass $M = m_1 + m_2$,
+        center of mass $\mathbf{R}$, and reduced mass $\mu = \frac{m_1 m_2}{m_1 + m_2}$,
+        the relative Lagrangian reduces in the plane perpendicular to conserved
+        angular momentum $\mathbf{L}$ ($|\mathbf{L}| = \mu r^2 \dot{\psi} = \ell$)
+        to 1D radial motion under $U_{\text{eff}}(r) = U(r) + \frac{\ell^2}{2\mu r^2}$.
+  \item \emph{Binet orbit equation}: Setting $u(\psi) := 1/r(\psi)$ (for $\ell \neq 0$)
+        gives
+        \[
+          \frac{d^2 u}{d\psi^2} + u = -\frac{\mu}{\ell^2 u^2} f(1/u).
+        \]
+        For attractive inverse-square gravity $f(r) = k/r^2$ ($k = -G m_1 m_2 < 0$),
+        orbits are conic sections $\frac{1}{r} = -\frac{\mu k}{\ell^2}[1 + \epsilon \cos(\psi - \psi_0)]$
+        with eccentricity $\epsilon = \sqrt{1 + \frac{2 E_{\text{cm}}\ell^2}{\mu k^2}}$
+        and conserved Runge--Lenz vector $\mathbf{A} = \mathbf{p} \times \mathbf{L} + \mu k \hat{\mathbf{r}}$.
+  \item \emph{Bertrand's Theorem}: Among all central force laws, \emph{only}
+        the inverse-square law ($U \propto -1/r$) and the isotropic harmonic
+        oscillator ($U \propto r^2$) yield closed, non-precessing orbits for all
+        bound initial conditions.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Rotating and Accelerating Non-Inertial Frames}
+
+\begin{motivation}
+Onboard IMUs and Earth-fixed manipulators live in rotating, accelerating
+reference frames. Transforming time derivatives from inertial space introduces
+centrifugal, Coriolis, and Euler inertial forces.
+\end{motivation}
+
+\begin{theorem}[Kinematics and inertial forces in non-inertial frames; Cline Ch.~12]\label{thm:ch07-noninertial}
+\leavevmode
+Let a non-inertial frame move with origin acceleration $\mathbf{A}$ relative to
+an inertial frame and rotate with angular velocity $\boldsymbol{\omega}(t)$:
+\begin{enumerate}
+  \item \emph{Vector derivative identity}: For any smooth vector $\mathbf{G}(t)$,
+        \[
+          \left(\frac{d\mathbf{G}}{dt}\right)_{\text{fixed}}
+          = \left(\frac{d\mathbf{G}}{dt}\right)_{\text{rot}} + \boldsymbol{\omega} \times \mathbf{G}.
+        \]
+  \item \emph{Equation of motion in a non-inertial frame}: A particle of mass $m$
+        at frame-relative position $\mathbf{r}'$, velocity $\mathbf{v}'$, and
+        acceleration $\mathbf{a}'$ experiencing true force $\mathbf{F}$ obeys
+        \begin{align*}
+          m\mathbf{a}' = \mathbf{F} &- m\mathbf{A} - 2m(\boldsymbol{\omega} \times \mathbf{v}') \\
+          &- m\boldsymbol{\omega} \times (\boldsymbol{\omega} \times \mathbf{r}') - m(\dot{\boldsymbol{\omega}} \times \mathbf{r}'),
+        \end{align*}
+        comprising translational ($-m\mathbf{A}$), \emph{Coriolis} ($-2m\boldsymbol{\omega}\times\mathbf{v}'$),
+        \emph{centrifugal} ($-m\boldsymbol{\omega}\times(\boldsymbol{\omega}\times\mathbf{r}')$),
+        and \emph{Euler} ($-m\dot{\boldsymbol{\omega}}\times\mathbf{r}'$) inertial forces.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Kepler ellipses and Foucault pendulum precession; Cline Secs.~11.8, 12.13]\label{ex:ch07-kepler}
+For $-G m_1 m_2 / r$ with $-E_{\text{cm}} > 0$ ($\epsilon < 1$), Theorem~\ref{thm:ch07-central}(2)
+gives closed elliptical orbits with $T^2 \propto a^3$. On Earth (angular rate
+$\boldsymbol{\omega}$ at latitude $\lambda$), the horizontal Coriolis term
+$-2m\boldsymbol{\omega}\times\mathbf{v}'$ precesses a Foucault pendulum's swing
+plane at rate $-\omega \sin\lambda$.
+\end{example}
+
+\begin{example}[Counterexamples: orbital precession and missing Coriolis term]\label{ex:ch07-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Failure of closed orbits under perturbation}: Adding a small
+        $-c/r^2$ correction to the gravitational potential $U(r) = -k/r - c/r^2$
+        violates Bertrand's theorem (Theorem~\ref{thm:ch07-central}(3)); the
+        perihelion advances every orbit instead of closing.
+  \item \emph{Omitting Coriolis force on a rotating turntable}: A ball rolled
+        radially outward ($\mathbf{v}' \neq 0$) on a spinning table deflects
+        sideways even when centrifugal force is purely radial, because the
+        $-2m\boldsymbol{\omega}\times\mathbf{v}'$ term in Theorem~\ref{thm:ch07-noninertial}(2)
+        acts perpendicular to $\mathbf{v}'$.
+\end{enumerate}
+\end{example}

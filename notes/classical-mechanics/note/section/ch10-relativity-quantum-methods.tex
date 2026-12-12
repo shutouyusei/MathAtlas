@@ -1,0 +1,68 @@
+\section{Relativity, Quantum Transition, and Mathematical Methods}
+
+\subsection{Special Relativity in Variational Form}
+
+\begin{motivation}
+While Newton's $\mathbf{F} = m\mathbf{a}$ breaks down as velocities approach
+the speed of light $c$, Hamilton's Principle of Stationary Action survives intact
+once the action is formulated with the Lorentz-invariant proper time interval.
+\end{motivation}
+
+\begin{proposition}[Lorentz transformation and relativistic $L$ and $H$; Cline Ch.~17]\label{prop:ch10-rel}
+\leavevmode
+Under a boost of speed $v$ along $x$ ($\beta = v/c$, $\gamma = (1 - \beta^2)^{-1/2}$),
+inertial coordinates transform by $x' = \gamma(x - vt)$ and $t' = \gamma(t - vx/c^2)$,
+leaving the Minkowski interval $c^2 dt^2 - \|d\mathbf{r}\|_2^2 = c^2 d\tau^2$ invariant.
+For a particle of rest mass $m$ in a static scalar potential $U(\mathbf{r})$:
+\begin{enumerate}
+  \item The relativistic action $S = -mc^2 \int d\tau - \int U\,dt$ defines the
+        Lagrangian $L = -mc^2\sqrt{1 - v^2/c^2} - U(\mathbf{r})$ (not $T - U$!),
+        yielding relativistic momentum $\mathbf{p} = \frac{\partial L}{\partial \mathbf{v}} = \gamma m \mathbf{v}$.
+  \item The Legendre transform (Section~5) gives total energy
+        $H = \mathbf{p}\cdot\mathbf{v} - L = \gamma m c^2 + U = \sqrt{\|\mathbf{p}\|_2^2 c^2 + m^2 c^4} + U(\mathbf{r})$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Transition to Quantum Mechanics and Mathematical Toolkit}
+
+\begin{theorem}[Canonical quantization, Ehrenfest's Theorem, and Path Integrals; Cline Chs.~18--19]\label{thm:ch10-qm}
+\leavevmode
+Variational classical mechanics underpins quantum mechanics in two complementary
+ways (reducing to classical mechanics in the correspondence limit $\hbar \to 0$):
+\begin{enumerate}
+  \item \emph{Heisenberg canonical quantization}: Classical canonical variables
+        and Poisson brackets (Section~9) map to linear operators and commutators
+        via Dirac's correspondence
+        \begin{align*}
+          \{F, G\} &\;\longrightarrow\; \frac{1}{i\hbar}[\hat{F}, \hat{G}] = \frac{1}{i\hbar}(\hat{F}\hat{G} - \hat{G}\hat{F}), \\
+          [\hat{q}_j, \hat{p}_k] &= i\hbar\delta_{jk},
+        \end{align*}
+        yielding Heisenberg's evolution $\frac{d\hat{G}}{dt} = \frac{\partial \hat{G}}{\partial t} + \frac{1}{i\hbar}[\hat{G}, \hat{H}]$
+        and \emph{Ehrenfest's Theorem}: $\frac{d\langle \hat{p}\rangle}{dt} = -\langle \nabla U(\hat{r})\rangle$.
+  \item \emph{Feynman path integral}: Transition amplitudes sum over all paths
+        weighted by the classical action $S[q]$ (Section~6):
+        $K(b, a) \sim \int \mathcal{D}q\, \exp\!\bigl(\frac{i}{\hbar}S[q]\bigr)$;
+        as $\hbar \to 0$, stationary-phase interference picks out $\delta S = 0$
+        (Hamilton's Principle).
+\end{enumerate}
+(Cline Ch.~19 collects the supporting coordinate, tensor, vector-calculus, and
+Fourier tools used throughout Sections~1--9.)
+\end{theorem}
+
+\begin{example}[Low-velocity limit of relativistic energy; Cline Sec.~17.4]\label{ex:ch10-rel}
+Expanding $H_{\text{free}} = \gamma m c^2 = mc^2(1 - v^2/c^2)^{-1/2} = mc^2 + \frac{1}{2}mv^2 + \frac{3}{8}m\frac{v^4}{c^2} + \dots$
+for $v \ll c$ recovers rest energy plus Newtonian kinetic energy $\frac{1}{2}mv^2$.
+\end{example}
+
+\begin{example}[Failure modes: relativistic $T - U$ pitfall and operator ordering]\label{ex:ch10-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Writing $L = T_{\text{rel}} - U$ fails}: Using $T_{\text{rel}} = (\gamma - 1)mc^2$
+        inside $L = T_{\text{rel}} - U$ yields $\frac{\partial L}{\partial \mathbf{v}} = \gamma^3 m\mathbf{v} \neq \gamma m\mathbf{v}$!
+        Only $L = -mc^2/\gamma - U$ reproduces $\mathbf{p} = \gamma m \mathbf{v}$.
+  \item \emph{Classical-to-quantum ordering ambiguity}: Classically $q p = p q$
+        ($\{q, p\}$ vanishes for no ambiguity), whereas $[\hat{q}, \hat{p}] = i\hbar \neq 0$,
+        so replacing classical products like $q^2 p^2$ naively by $\hat{q}^2\hat{p}^2$
+        violates Hermiticity unless symmetrized.
+\end{enumerate}
+\end{example}
