@@ -1,0 +1,72 @@
+\section{Continuous Entropy and Maximum Entropy Distributions}
+
+Many robotics signals—positions, velocities, and sensor voltages—live on continuous spaces rather than finite alphabets.
+Directly counting equiprobable outcomes yields infinite discrete entropy because a continuous value has probability zero ($1/\infty$), requiring infinite bits to specify to infinite precision.
+Discarding that infinite offset yields \emph{differential entropy}, which lets us compare continuous densities and identify maximum entropy distributions under physical constraints.
+
+\subsection{Differential Entropy and Scaling}
+
+For a continuous random variable $X$ with probability density function $p : \R \to \R_+$ ($\int_{-\infty}^\infty p(x)\,dx = 1$), Stone denotes continuous entropy by $H(X)$; to prevent confusion with discrete entropy (Section~1), we write $h(X)$ whenever emphasizing differential entropy.
+
+\begin{definition}[Differential entropy; Stone Secs.~5, 12, 15]\label{def:ch02-diff}
+For a continuous random variable $X$ with integrable density $p(x)$ such that $p(x)\log_2 p(x)$ is integrable on $\mathrm{supp}(p) = \{x \in \R : p(x) > 0\}$, its \emph{differential entropy} is
+\begin{align*}
+  h(X) &:= \int_{-\infty}^\infty p(x)\log_2 \frac{1}{p(x)}\,dx \\
+       &= -\int_{\mathrm{supp}(p)} p(x)\log_2 p(x)\,dx \quad \text{bits}.
+\end{align*}
+\end{definition}
+
+Unlike discrete entropy $H(X) \ge 0$, $h(X)$ shifts under coordinate scaling and can become negative: for $a \neq 0$ and $b \in \R$, change of variables gives
+\[
+  h(aX + b) = h(X) + \log_2 |a|.
+\]
+Crucially, quantities involving differences of two differential entropies (such as mutual information $h(Y) - h(Y \mid X)$) cancel coordinate-bin offsets cleanly.
+
+\subsection{Three Canonical Maximum Entropy Distributions}
+
+When transmitting signals or modeling unknown priors under limited information, one chooses a density $p$ maximizing $h(X)$ subject to known physical constraints (support bounds, mean, or variance/energy).
+
+\begin{theorem}[Maximum entropy distributions; Stone Secs.~6, 12]\label{thm:ch02-maxent}
+\leavevmode
+Among continuous probability densities satisfying the respective regularity and support constraints below, differential entropy $h(X)$ is uniquely maximized by:
+\begin{enumerate}
+  \item \textbf{Bounded support $[x_{\min}, x_{\max}]$} ($x_{\min} < x_{\max}$, no further constraints): the \emph{Uniform} distribution
+        \[
+          p(x) = \frac{1}{x_{\max} - x_{\min}} \quad (x \in [x_{\min}, x_{\max}]),
+        \]
+        with variance $\frac{(x_{\max}-x_{\min})^2}{12}$ and $h(X) = \log_2(x_{\max}-x_{\min})$ bits.
+  \item \textbf{Nonnegative support $[0, \infty)$ with fixed mean $\mu > 0$}: the \emph{Exponential} distribution
+        \[
+          p(x) = \frac{1}{\mu} e^{-x/\mu} \quad (x \ge 0),
+        \]
+        with variance $\mu^2$ and $h(X) = \log_2(e\mu)$ bits.
+  \item \textbf{Unrestricted support $\R$ with fixed mean $\mu_x$ and finite variance $v_x = \sigma_x^2 > 0$}: the \emph{Gaussian} distribution
+        \[
+          p(x) = \frac{1}{\sqrt{2\pi v_x}} \exp\!\left(-\frac{(x - \mu_x)^2}{2 v_x}\right),
+        \]
+        with differential entropy
+        \[
+          h(X) = \frac{1}{2}\log_2(2\pi e v_x) \text{ bits}.
+        \]
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:ch02-maxent}(3) makes Gaussian signaling optimal in energy-constrained channels: because zero-mean variance $v_x$ equals average signal power $S$, no distribution achieves higher entropy per unit energy than a Gaussian.
+
+\begin{example}[Differential entropy of uniform, exponential, and unit-variance Gaussian; Stone Secs.~6, 12]\label{ex:ch02-calc}
+Let $v_x = 1$ for three unit-variance densities:
+\begin{enumerate}
+  \item Gaussian $\mathcal{N}(0, 1)$: $h = \frac{1}{2}\log_2(2\pi e) \approx 2.047$ bits.
+  \item Exponential with $\mu = 1$ (so $\mathrm{Var} = \mu^2 = 1$): $h = \log_2(e) \approx 1.443$ bits ($< 2.047$, constrained to $x \ge 0$).
+  \item Uniform on $[-\sqrt{3}, \sqrt{3}]$ (so $\mathrm{Var} = (2\sqrt{3})^2/12 = 1$): $h = \log_2(2\sqrt{3}) \approx 1.792$ bits ($< 2.047$).
+\end{enumerate}
+Every non-Gaussian density with unit variance has strictly lower differential entropy than $\mathcal{N}(0, 1)$.
+\end{example}
+
+\begin{example}[Failure modes: negative differential entropy and unit dependence]\label{ex:ch02-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Negative differential entropy}: Let $X \sim \mathrm{Unif}[0, 0.25]$. Then $h(X) = \log_2(0.25) = -2$ bits $< 0$—unlike discrete $H(X) \ge 0$ (Proposition~\ref{prop:ch01-bounds}), $h(X)$ is not an absolute bit count.
+  \item \emph{Unit-change sensitivity}: Measuring a Gaussian sensor noise $\sigma = 1\text{ m}$ in millimeters ($1000\text{ mm}$) multiplies $X$ by $a = 1000$, adding $\log_2(1000) \approx 9.97$ bits to $h(X)$ even though the physical uncertainty is unchanged.
+\end{enumerate}
+\end{example}
