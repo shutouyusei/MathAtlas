@@ -11,6 +11,27 @@ The starting tool is Markov's Inequality, which is also one of the most useful
 tail bounds in probability and machine learning.
 \end{motivation}
 
+First, the calculus result, now with $f$ only Lebesgue integrable.
+
+\begin{theorem}[Fundamental Theorem of Calculus; Axler~4.17]\label{thm:ch04-ftc}
+Suppose $f \in \mathcal{L}^1(\R)$.\\
+Define $g : \R \to \R$ by $g(x) = \int_{-\infty}^{x} f$.\\
+Suppose $b \in \R$ and $f$ is continuous at $b$.\\
+Then $g$ is differentiable at $b$ and $g'(b) = f(b)$.
+\end{theorem}
+
+Why it works: for $t \ne 0$,
+\[
+  \frac{g(b+t) - g(b)}{t} = \frac{1}{t}\int_{b}^{b+t} f,
+\]
+which is the average of $f$ over the small interval between $b$ and $b+t$.
+Near $b$, continuity keeps $f$ close to $f(b)$, so this average tends to
+$f(b)$ as $t \to 0$. So $g'(b)$ is a limit of local averages of $f$.
+
+Continuity at $b$ is needed. Let $f = \chi_{[0,1]}$. Then $g(x) = 0$ for
+$x < 0$ and $g(x) = x$ for $0 \le x \le 1$. At $b = 0$ the slope is $0$ from
+the left and $1$ from the right, so $g'(0)$ does not exist.
+
 \begin{theorem}[Markov's Inequality]\label{thm:ch04-markov}
 Suppose $(X, \mathcal{S}, \mu)$ is a measure space and $h \in \mathcal{L}^1(\mu)$.
 Then for every $c > 0$,
@@ -19,31 +40,213 @@ Then for every $c > 0$,
 \]
 \end{theorem}
 
-The idea is simple: if the total integral of $|h|$ is finite, $|h|$ cannot
-stay above $c$ on a large set without forcing the integral above
-$c \cdot \mu(\{|h| \ge c\})$.
+The idea is simple (Figure~\ref{fig:ch04-markov}): if the total integral of
+$|h|$ is finite, $|h|$ cannot stay above $c$ on a large set without forcing
+the integral above $c \cdot \mu(\{|h| \ge c\})$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.4cm, y=1.1cm, font=\footnotesize]
+  % curve: |h(x)| = 1.85 * exp(-(x - 2.2)^2 / 1.2) on [0, 4.4]
+  % threshold c = 0.85 intersects at x = 2.2 +/- sqrt(1.2 * ln(1.85/0.85))
+  % = 2.2 +/- 0.9660 => x1 = 1.234, x2 = 3.166
+
+  % total area under |h| (integral ||h||_1)
+  \fill[blue!14] (0,0) -- plot[domain=0:4.4, samples=100, smooth]
+    (\x, {1.85*exp(-(\x-2.2)*(\x-2.2)/1.2)}) -- (4.4,0) -- cycle;
+
+  % inscribed rectangle of height c over {|h| >= c}
+  \fill[orange!24] (1.234,0) rectangle (3.166,0.85);
+  \draw[orange!75!black] (1.234,0) rectangle (3.166,0.85);
+
+  % threshold line y = c
+  \draw[dashed, gray!70] (0,0.85) -- (4.4,0.85);
+
+  % curve |h(x)|
+  \draw[very thick, domain=0:4.4, samples=100, smooth]
+    plot (\x, {1.85*exp(-(\x-2.2)*(\x-2.2)/1.2)});
+  \node[above] at (2.2,1.88) {$|h|$};
+
+  % intersection points where |h(x)| = c
+  \fill[orange!75!black] (1.234,0.85) circle (1.5pt);
+  \fill[orange!75!black] (3.166,0.85) circle (1.5pt);
+
+  % axes
+  \draw[->] (-0.15,0) -- (4.65,0) node[right] {$x$};
+  \draw[->] (0,-0.1) -- (0,2.15);
+
+  % threshold tick and label on y-axis
+  \draw[orange!75!black, thick] (-0.06,0.85) -- (0.06,0.85);
+  \node[left, orange!75!black] at (-0.04,0.85) {$c$};
+
+  % area label inside the orange rectangle
+  \node[orange!75!black] at (2.2,0.425) {\scriptsize $c \cdot \mu(\{|h| \ge c\})$};
+
+  % domain bar below x-axis for {|h| >= c}
+  \draw[orange!75!black, line width=2pt] (1.234,-0.20) -- (3.166,-0.20);
+  \node[below, orange!75!black] at (2.2,-0.23) {$\{x : |h(x)| \ge c\}$};
+\end{tikzpicture}
+\caption{The orange rectangle sits inside the region under $|h|$, so its area
+$c \cdot \mu(\{|h| \ge c\})$ cannot exceed $\int |h|\,d\mu$.}
+\label{fig:ch04-markov}
+\end{figure}
 
 To control local averages of $h$ over all window sizes $t > 0$ at once, we
-look at the largest centered average at each point $b \in \R$.
+look at the largest centered average at each point $b \in \R$
+(Figure~\ref{fig:ch04-hl-max}).
 
 \begin{definition}[Hardy--Littlewood maximal function]\label{def:ch04-hl-max}
-For a Lebesgue measurable function $h : \R \to \R$, its
-\emph{Hardy--Littlewood maximal function} $h^* : \R \to [0, \infty]$ is
+Let $h : \R \to \R$ be Lebesgue measurable.\\
+Its \emph{Hardy--Littlewood maximal function} $h^* : \R \to [0, \infty]$ is
 \[
   h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|.
 \]
 \end{definition}
 
-Even though taking the supremum over all $t > 0$ usually makes $h^*$ too big
-to be in $\mathcal{L}^1(\R)$, $h^*$ still satisfies a Markov-style bound with
-a factor of $3$ (coming from the Vitali Covering Lemma).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.95cm, y=0.48cm, font=\footnotesize]
+  % Smooth bump |h(x)| = 2.6 * exp(-(x - 2.6)^2 / 0.5) (total integral ~ 3.26)
+  % Fixed center point b = 1.7 in all three rows:
+  %   Row 1 (y0 = 0):    t = 0.25, window (1.45, 1.95),  avg = 0.56
+  %   Row 2 (y0 = -4.8): t = 1.27, window (0.43, 2.97),  avg = 0.99 = h*(b)
+  %   Row 3 (y0 = -9.6): t = 2.80, window (-1.10, 4.50), avg = 0.58
 
-\begin{theorem}[Hardy--Littlewood Maximal Inequality]\label{thm:ch04-hl-ineq}
+  % --- Row 1: Small t ---
+  \node[anchor=west] at (-1.3,3.25)
+    {\scriptsize \textbf{(1) Small $t$}: stays on lower slope $\to$ avg $\approx 0.6$};
+  \fill[orange!10] (1.45,0) rectangle (1.95,2.6);
+  \fill[blue!14] (-1.2,0) -- plot[domain=-1.2:4.6, samples=90, smooth]
+    (\x, {2.6*exp(-(\x-2.6)*(\x-2.6)/0.5)}) -- (4.6,0) -- cycle;
+  \draw[very thick, domain=-1.2:4.6, samples=90, smooth]
+    plot (\x, {2.6*exp(-(\x-2.6)*(\x-2.6)/0.5)});
+  \node[right] at (3.18,1.95) {$|h|$};
+  \fill[orange!30, fill opacity=0.7] (1.45,0) rectangle (1.95,0.56);
+  \draw[orange!75!black, thick] (1.45,0) rectangle (1.95,0.56);
+  \draw[dashed, orange!75!black!70] (1.45,0) -- (1.45,2.6);
+  \draw[dashed, orange!75!black!70] (1.95,0) -- (1.95,2.6);
+  \draw[->] (-1.3,0) -- (4.75,0) node[right] {$x$};
+  \fill (1.7,0) circle (1.5pt);
+  \node[below] at (1.7,-0.15) {$b$};
+
+  % --- Row 2: Best t ---
+  \node[anchor=west] at (-1.3,-1.55)
+    {\scriptsize \textbf{(2) Best $t$}: catches peak $\to$ \textcolor{orange!75!black}{\textbf{avg $\approx 1.0 = h^*(b)$}}};
+  \fill[orange!8] (0.43,-4.8) rectangle (2.97,-2.2);
+  \fill[blue!14] (-1.2,-4.8) -- plot[domain=-1.2:4.6, samples=90, smooth]
+    (\x, {-4.8 + 2.6*exp(-(\x-2.6)*(\x-2.6)/0.5)}) -- (4.6,-4.8) -- cycle;
+  \draw[very thick, domain=-1.2:4.6, samples=90, smooth]
+    plot (\x, {-4.8 + 2.6*exp(-(\x-2.6)*(\x-2.6)/0.5)});
+  \fill[orange!28, fill opacity=0.65] (0.43,-4.8) rectangle (2.97,-3.81);
+  \draw[orange!75!black, very thick] (0.43,-4.8) rectangle (2.97,-3.81);
+  \node[above, orange!75!black] at (1.10,-3.76) {\scriptsize avg $\approx 1.0$};
+  \draw[dashed, orange!75!black!70] (0.43,-4.8) -- (0.43,-2.2);
+  \draw[dashed, orange!75!black!70] (2.97,-4.8) -- (2.97,-2.2);
+  \draw[->] (-1.3,-4.8) -- (4.75,-4.8) node[right] {$x$};
+  \fill (1.7,-4.8) circle (1.5pt);
+  \node[below] at (1.7,-4.95) {$b$};
+
+  % --- Row 3: Large t ---
+  \node[anchor=west] at (-1.3,-6.35)
+    {\scriptsize \textbf{(3) Large $t$}: dilutes peak $\to$ avg $\approx 0.6$};
+  \fill[gray!8] (-1.10,-9.6) rectangle (4.50,-7.0);
+  \fill[blue!14] (-1.2,-9.6) -- plot[domain=-1.2:4.6, samples=90, smooth]
+    (\x, {-9.6 + 2.6*exp(-(\x-2.6)*(\x-2.6)/0.5)}) -- (4.6,-9.6) -- cycle;
+  \draw[very thick, domain=-1.2:4.6, samples=90, smooth]
+    plot (\x, {-9.6 + 2.6*exp(-(\x-2.6)*(\x-2.6)/0.5)});
+  \fill[orange!24, fill opacity=0.65] (-1.10,-9.6) rectangle (4.50,-9.02);
+  \draw[orange!75!black, thick] (-1.10,-9.6) rectangle (4.50,-9.02);
+  \node[above, orange!75!black] at (0.25,-8.97) {\scriptsize avg $\approx 0.6$};
+  \draw[dashed, gray!65!black] (-1.10,-9.6) -- (-1.10,-7.0);
+  \draw[dashed, gray!65!black] (4.50,-9.6) -- (4.50,-7.0);
+  \draw[->] (-1.3,-9.6) -- (4.75,-9.6) node[right] {$x$};
+  \fill (1.7,-9.6) circle (1.5pt);
+  \node[below] at (1.7,-9.75) {$b$};
+\end{tikzpicture}
+\caption{Computing $h^*(b)$ at one fixed point $b$ (Definition~\ref{def:ch04-hl-max})
+for a smooth curve $|h|$. Try centered windows $(b-t, b+t)$ around $b$ and take
+the average height of $|h|$ inside each window (orange box); $h^*(b)$ is the
+largest average.}
+\label{fig:ch04-hl-max}
+\end{figure}
+
+Even though taking the supremum over all $t > 0$ usually makes $h^*$ too big
+to be in $\mathcal{L}^1(\R)$, $h^*$ still satisfies a Markov-style bound
+(Figure~\ref{fig:ch04-hl-ineq}).
+
+\begin{theorem}[Hardy--Littlewood Maximal Inequality; Axler~4.8]\label{thm:ch04-hl-ineq}
 For every $h \in \mathcal{L}^1(\R)$ and every $c > 0$,
 \[
   \lambda(\{b \in \R : h^*(b) > c\}) \le \frac{3}{c} \|h\|_1.
 \]
 \end{theorem}
+
+In short, when $\|h\|_1$ is tiny, the set $\{b \in \R : h^*(b) > c\}$ also has
+tiny measure. For the proof (which uses the Vitali Covering Lemma to obtain the
+factor of $3$), see Axler~4.4 and~4.8.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.35cm, y=1.05cm, font=\footnotesize]
+  % Smooth bump |h(x)| = 1.65 * exp(-(x - 2.4)^2 / 0.245) (sigma = 0.35, ||h||_1 = 1.448)
+  % Exact h*(b) sampled at step 0.1; threshold c = 0.40 crosses at b = 1.219 and 3.581
+
+  % shaded area under h*
+  \fill[orange!14] (0,0) -- plot coordinates {
+    (0.0,0.231) (0.1,0.239) (0.2,0.248) (0.3,0.257) (0.4,0.267) (0.5,0.279) (0.6,0.291)
+    (0.7,0.304) (0.8,0.318) (0.9,0.334) (1.0,0.352) (1.1,0.373) (1.2,0.395) (1.3,0.421)
+    (1.4,0.452) (1.5,0.487) (1.6,0.530) (1.7,0.582) (1.8,0.649) (1.9,0.741) (2.0,0.885)
+    (2.1,1.143) (2.2,1.401) (2.3,1.584) (2.4,1.650) (2.5,1.584) (2.6,1.401) (2.7,1.143)
+    (2.8,0.885) (2.9,0.741) (3.0,0.649) (3.1,0.582) (3.2,0.530) (3.3,0.487) (3.4,0.452)
+    (3.5,0.421) (3.6,0.395) (3.7,0.373) (3.8,0.352) (3.9,0.334) (4.0,0.318) (4.1,0.304)
+    (4.2,0.291) (4.3,0.279) (4.4,0.267) (4.5,0.257) (4.6,0.248) (4.7,0.239) (4.8,0.231)
+  } -- (4.8,0) -- cycle;
+
+  % smooth curve |h|
+  \fill[blue!16] (0,0) -- plot[domain=0:4.8, samples=100, smooth]
+    (\x, {1.65*exp(-(\x-2.4)*(\x-2.4)/0.245)}) -- (4.8,0) -- cycle;
+  \draw[very thick, domain=0:4.8, samples=100, smooth]
+    plot (\x, {1.65*exp(-(\x-2.4)*(\x-2.4)/0.245)});
+  \node at (2.4,0.85) {$|h|$};
+
+  % threshold line y = c and drop lines
+  \draw[dashed, gray!70] (0,0.4) -- (4.8,0.4);
+  \draw[dashed, orange!75!black!65] (1.219,0.4) -- (1.219,0);
+  \draw[dashed, orange!75!black!65] (3.581,0.4) -- (3.581,0);
+
+  % exact maximal function curve h*
+  \draw[orange!75!black, very thick] plot coordinates {
+    (0.0,0.231) (0.1,0.239) (0.2,0.248) (0.3,0.257) (0.4,0.267) (0.5,0.279) (0.6,0.291)
+    (0.7,0.304) (0.8,0.318) (0.9,0.334) (1.0,0.352) (1.1,0.373) (1.2,0.395) (1.3,0.421)
+    (1.4,0.452) (1.5,0.487) (1.6,0.530) (1.7,0.582) (1.8,0.649) (1.9,0.741) (2.0,0.885)
+    (2.1,1.143) (2.2,1.401) (2.3,1.584) (2.4,1.650) (2.5,1.584) (2.6,1.401) (2.7,1.143)
+    (2.8,0.885) (2.9,0.741) (3.0,0.649) (3.1,0.582) (3.2,0.530) (3.3,0.487) (3.4,0.452)
+    (3.5,0.421) (3.6,0.395) (3.7,0.373) (3.8,0.352) (3.9,0.334) (4.0,0.318) (4.1,0.304)
+    (4.2,0.291) (4.3,0.279) (4.4,0.267) (4.5,0.257) (4.6,0.248) (4.7,0.239) (4.8,0.231)
+  };
+  \node[above right, orange!75!black] at (3.15,0.56) {$h^*$};
+
+  % threshold crossing points
+  \fill[orange!75!black] (1.219,0.4) circle (1.4pt);
+  \fill[orange!75!black] (3.581,0.4) circle (1.4pt);
+
+  % axes
+  \draw[->] (-0.15,0) -- (5.0,0) node[right] {$b$};
+  \draw[->] (0,-0.1) -- (0,1.95);
+
+  % threshold tick and label on y-axis
+  \draw[orange!75!black, thick] (-0.06,0.4) -- (0.06,0.4);
+  \node[left, orange!75!black] at (-0.04,0.4) {$c$};
+
+  % domain bar below x-axis for {h* > c}
+  \draw[orange!75!black, line width=2pt] (1.219,-0.18) -- (3.581,-0.18);
+  \node[below, orange!75!black] at (2.4,-0.21) {$\{b : h^*(b) > c\}$};
+\end{tikzpicture}
+\caption{The maximal function $h^*$ (orange) of a smooth bump $|h|$ (blue)
+decays like $1/|b|$ and is not in $\mathcal{L}^1(\R)$, yet the set
+$\{b : h^*(b) > c\}$ still has measure at most $(3/c)\|h\|_1$.}
+\label{fig:ch04-hl-ineq}
+\end{figure}
 
 \subsection{Derivatives of Integrals}
 
@@ -68,12 +271,20 @@ Let $f \in \mathcal{L}^1(\R)$.
         \]
   \item \emph{Derivative of an integral}: if $g(x) = \int_{-\infty}^x f$, then
         $g'(b) = f(b)$ for almost every $b \in \R$ (and at every $b$ where $f$
-        is continuous, giving the usual Fundamental Theorem of Calculus).
+        is continuous, by Theorem~\ref{thm:ch04-ftc}).
 \end{enumerate}
 \end{theorem}
 
+How the earlier results connect here: approximate $f$ by a continuous function
+$g$ with tiny error $h = f - g$ in $\mathcal{L}^1(\R)$. The continuous part $g$
+already works (as in Theorem~\ref{thm:ch04-ftc}), while
+Theorem~\ref{thm:ch04-markov} controls $|h(b)|$ and
+Theorem~\ref{thm:ch04-hl-ineq} controls its local averages via $h^*(b)$,
+forcing the set where the limit fails to have measure~$0$.
+
 Applying Theorem~\ref{thm:ch04-ldt} to $f = \chi_E$ gives a clean picture of
-how a measurable set $E \subset \R$ looks when you zoom in on a point $b$.
+how a measurable set $E \subset \R$ looks when you zoom in on a point $b$
+(Figure~\ref{fig:ch04-density}(a)).
 
 \begin{definition}[density of a set]\label{def:ch04-density}
 The \emph{density} of $E \subset \R$ at $b \in \R$ is
@@ -83,15 +294,102 @@ The \emph{density} of $E \subset \R$ at $b \in \R$ is
 when this limit exists.
 \end{definition}
 
-For example, $[0,1]$ has density $1$ inside $(0,1)$, density $1/2$ at the
-endpoints $0$ and $1$, and density $0$ outside $[0,1]$.
-
 \begin{theorem}[Lebesgue Density Theorem]\label{thm:ch04-density-thm}
 For any Lebesgue measurable set $E \subset \R$, the density of $E$ is $1$ at
 almost every point in $E$, and $0$ at almost every point outside $E$.
 \end{theorem}
 
-In plain terms, when you zoom in closely enough, almost every point is either
-completely surrounded by $E$ or completely outside $E$. No measurable set
-$E \subset [0,1]$ can contain half of every interval $[0,b]$ (i.e.,
-$|E \cap [0,b]| = b/2$ for all $b \in [0,1]$ is impossible).
+Zooming in, almost every point is either completely inside $E$ or completely
+outside $E$ (Figure~\ref{fig:ch04-density}(b)). In particular, no measurable
+$E \subset [0,1]$ can satisfy $|E \cap [0,b]| = b/2$ for all $b \in [0,1]$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.35cm, y=1.0cm, font=\footnotesize]
+  % Panel (a): Definition 4.6 on E = [0, 1] shown as tall shaded bar chi_E on [0.25, 2.55]
+  % Three centered windows of half-width t = 0.35 (height 0.72):
+  %   inside (0,1):  center 1.15 -> [0.80, 1.50] (100% blue -> density 1)
+  %   at endpoint 1: center 2.55 -> [2.20, 2.90] (50% blue  -> density 1/2)
+  %   outside [0,1]: center 4.05 -> [3.70, 4.40] (0% blue   -> density 0)
+
+  % shaded indicator bar chi_E for E = [0, 1]
+  \fill[blue!20] (0.25,0) rectangle (2.55,0.72);
+  \draw[blue!65!black, thick] (0.25,0) rectangle (2.55,0.72);
+  \node[blue!65!black] at (0.52,0.36) {\scriptsize $\chi_E$};
+
+  % orange sampling windows (b-t, b+t)
+  \foreach \c in {1.15, 2.55, 4.05} {
+    \draw[orange!75!black, very thick] (\c-0.35,0) rectangle (\c+0.35,0.72);
+  }
+
+  % x-axis and endpoint tick 0
+  \draw[->] (-0.1,0) -- (4.9,0);
+  \draw[blue!65!black, thick] (0.25,-0.07) -- (0.25,0.07);
+  \node[below, blue!65!black] at (0.25,-0.07) {\scriptsize $0$};
+
+  % window center dots
+  \foreach \c in {1.15, 2.55, 4.05} {
+    \fill (\c,0) circle (1.5pt);
+  }
+
+  % density labels above and position labels below
+  \node[above, blue!65!black] at (1.15,0.76) {\scriptsize \textbf{density $= 1$}};
+  \node[below] at (1.15,-0.08) {\scriptsize inside $(0,1)$};
+
+  \node[above, orange!75!black] at (2.55,0.76) {\scriptsize \textbf{density $= 1/2$}};
+  \node[below] at (2.55,-0.08) {\scriptsize at $1$};
+
+  \node[above, gray!60!black] at (4.05,0.76) {\scriptsize \textbf{density $= 0$}};
+  \node[below] at (4.05,-0.08) {\scriptsize outside $[0,1]$};
+
+  \node at (2.4,-0.58) {(a) Def.~\ref{def:ch04-density} on \textcolor{blue!65!black}{$E = [0,1]$}: shaded fraction in $(b-t, b+t)$};
+\end{tikzpicture}
+
+\vspace{0.5em}
+\begin{tikzpicture}[x=1.35cm, y=0.95cm, font=\footnotesize]
+  % Panel (b): Theorem 4.7 zoom-in on fragmented measurable set E (bars chi_E)
+  \node[above] at (2.4,2.08) {\scriptsize measurable set \textcolor{blue!65!black}{$E$} (shaded bars $\chi_E$)};
+  \foreach \l/\r in {0.15/0.45, 0.65/1.45, 1.60/2.15, 2.35/2.65, 3.95/4.55} {
+    \fill[blue!20] (\l,1.50) rectangle (\r,2.02);
+    \draw[blue!65!black, thick] (\l,1.50) rectangle (\r,2.02);
+  }
+  \draw[->] (-0.1,1.50) -- (4.9,1.50);
+
+  % small orange windows on top strip: b1 = 1.05 in E, b2 = 3.30 not in E
+  \draw[orange!75!black, very thick] (0.92,1.50) rectangle (1.18,2.02);
+  \fill (1.05,1.50) circle (1.3pt);
+  \draw[orange!75!black, very thick] (3.17,1.50) rectangle (3.43,2.02);
+  \fill (3.30,1.50) circle (1.3pt);
+
+  % zoom funnel dashed lines
+  \draw[dashed, orange!75!black!70] (0.92,1.50) -- (0.15,0.80);
+  \draw[dashed, orange!75!black!70] (1.18,1.50) -- (2.15,0.80);
+  \draw[dashed, orange!75!black!70] (3.17,1.50) -- (2.65,0.80);
+  \draw[dashed, orange!75!black!70] (3.43,1.50) -- (4.65,0.80);
+  \node[orange!75!black] at (2.40,1.15) {\scriptsize $t \downarrow 0$};
+
+  % left zoom box: a.e. b in E -> almost completely shaded blue (density -> 1)
+  \foreach \l/\r in {0.15/0.56, 0.60/1.70, 1.74/2.15} {
+    \fill[blue!22] (\l,0.16) rectangle (\r,0.80);
+    \draw[blue!65!black] (\l,0.16) rectangle (\r,0.80);
+  }
+  \draw[orange!75!black, very thick] (0.15,0.16) rectangle (2.15,0.80);
+  \fill (1.15,0.16) circle (1.5pt);
+  \node[below, blue!65!black] at (1.15,0.09) {\scriptsize a.e.\ $b \in E$: density $\to 1$};
+
+  % right zoom box: a.e. b not in E -> almost completely empty (density -> 0)
+  \foreach \l/\r in {3.02/3.07, 4.22/4.27} {
+    \fill[blue!22] (\l,0.16) rectangle (\r,0.80);
+    \draw[blue!65!black] (\l,0.16) rectangle (\r,0.80);
+  }
+  \draw[orange!75!black, very thick] (2.65,0.16) rectangle (4.65,0.80);
+  \fill (3.65,0.16) circle (1.5pt);
+  \node[below, gray!60!black] at (3.65,0.09) {\scriptsize a.e.\ $b \notin E$: density $\to 0$};
+
+  \node at (2.4,-0.44) {(b) Thm.~\ref{thm:ch04-density-thm}: zooming in fills or empties the window};
+\end{tikzpicture}
+\caption{(a) Density is the limit of the fraction of $(b-t, b+t)$ in $E$.
+(b) As $t \downarrow 0$, almost every $b \in E$ fills the window (density $1$)
+and almost every $b \notin E$ leaves it empty (density $0$).}
+\label{fig:ch04-density}
+\end{figure}
