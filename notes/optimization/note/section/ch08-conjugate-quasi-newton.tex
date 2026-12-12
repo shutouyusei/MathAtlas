@@ -1,0 +1,123 @@
+\section{Conjugate-Direction and Quasi-Newton Algorithms}
+
+\subsection{Conjugate Gradient and Nonlinear CG}
+
+\begin{motivation}
+Forming and inverting an $n \times n$ Hessian costs $O(n^3)$ per step.
+Conjugate gradient solves $n$-dimensional positive definite quadratics in at
+most $n$ iterations using only gradient evaluations, and nonlinear extensions
+generalize it to arbitrary smooth objectives.
+\end{motivation}
+
+\begin{theorem}[Conjugate Direction and Conjugate Gradient (CG); Hammad--Yahia Secs.~9.1--9.2, Thms.~9.1--9.4]\label{thm:ch08-cg}
+\leavevmode
+Consider minimizing $f(x) = a + b^\top x + \frac{1}{2}x^\top H x$ with $H \in \R^{n \times n}$
+symmetric and positive definite ($H \succ 0$), starting from any $x_0 \in \R^n$:
+\begin{enumerate}
+  \item \emph{Finite termination of conjugate directions}: If $\{d_0, \dots, d_{n-1}\}$
+        are $H$-conjugate (Section~6) and $x_{k+1} = x_k + \alpha_k d_k$ uses the
+        exact line search $\alpha_k = -\frac{g_k^\top d_k}{d_k^\top H d_k}$
+        ($g_k = b + H x_k$), then $g_{k+1}^\top d_i = 0$ for all $0 \le i \le k$,
+        and $x_m = x^*$ for some $m \le n$.
+  \item \emph{Conjugate Gradient (Hestenes--Stiefel) recursion}: Setting
+        $d_0 = -g_0$, $\alpha_k = \frac{g_k^\top g_k}{d_k^\top H d_k}$,
+        $x_{k+1} = x_k + \alpha_k d_k$, $g_{k+1} = g_k + \alpha_k H d_k$,
+        $\beta_k = \frac{g_{k+1}^\top g_{k+1}}{g_k^\top g_k}$, and
+        $d_{k+1} = -g_{k+1} + \beta_k d_k$ generates $H$-conjugate directions and
+        converges in at most $n$ steps in exact arithmetic.
+  \item \emph{Condition-number bound}: With $\kappa = \lambda_{\max}(H)/\lambda_{\min}(H)$,
+        the $H$-norm error $\|x_k - x^*\|_H = \sqrt{(x_k - x^*)^\top H (x_k - x^*)}$
+        satisfies
+        \[
+          \|x_k - x^*\|_H \le 2\left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^k \|x_0 - x^*\|_H.
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{definition}[Nonlinear CG $\beta_k$ formulas; Hammad--Yahia Sec.~9.3]\label{def:ch08-nlcg}
+\leavevmode
+For general smooth $f : \R^n \to \R$ with $\gamma_k = g_{k+1} - g_k$ and exact
+or Wolfe line search along $d_k$, the update $d_{k+1} = -g_{k+1} + \beta_k d_k$
+uses:
+\begin{align*}
+  \beta_k^{\text{HS}} &= \frac{g_{k+1}^\top \gamma_k}{d_k^\top \gamma_k} && \text{(Hestenes--Stiefel)}, \\
+  \beta_k^{\text{PR}} &= \frac{g_{k+1}^\top \gamma_k}{g_k^\top g_k} && \text{(Polak--Ribi\`ere)}, \\
+  \beta_k^{\text{FR}} &= \frac{g_{k+1}^\top g_{k+1}}{g_k^\top g_k} && \text{(Fletcher--Reeves)}.
+\end{align*}
+\end{definition}
+
+\subsection{Quasi-Newton Methods: SR1, DFP, and BFGS}
+
+\begin{motivation}
+Quasi-Newton methods retain the $O(n^2)$ cost per iteration of first-order
+steps while building a symmetric positive definite approximation $S_k \approx (\nabla^2 f(x_k))^{-1}$
+from consecutive gradient differences, achieving superlinear convergence.
+\end{motivation}
+
+\begin{definition}[Quasi-Newton secant condition, SR1, DFP, and BFGS; Hammad--Yahia Secs.~9.4--9.7]\label{def:ch08-qn}
+\leavevmode
+Let $g_k = \nabla f(x_k)$, $d_k = -S_k g_k$, $x_{k+1} = x_k + \alpha_k d_k$,
+$\delta_k = x_{k+1} - x_k$, and $\gamma_k = g_{k+1} - g_k$. Every quasi-Newton
+inverse-Hessian update enforces symmetry $S_{k+1} = S_{k+1}^\top$ and the
+\emph{secant (quasi-Newton) condition} $S_{k+1}\gamma_k = \delta_k$:
+\begin{enumerate}
+  \item \emph{Symmetric Rank-1 (SR1)}: Provided $(\delta_k - S_k \gamma_k)^\top \gamma_k \neq 0$,
+        \[
+          S_{k+1}^{\text{SR1}} = S_k + \frac{(\delta_k - S_k \gamma_k)(\delta_k - S_k \gamma_k)^\top}{(\delta_k - S_k \gamma_k)^\top \gamma_k}.
+        \]
+  \item \emph{Rank-2 DFP (Davidon--Fletcher--Powell)}: When $\delta_k^\top \gamma_k > 0$
+        and $\gamma_k^\top S_k \gamma_k > 0$,
+        \[
+          S_{k+1}^{\text{DFP}} = S_k + \frac{\delta_k \delta_k^\top}{\delta_k^\top \gamma_k}
+          - \frac{(S_k \gamma_k)(S_k \gamma_k)^\top}{\gamma_k^\top S_k \gamma_k}.
+        \]
+  \item \emph{Rank-2 BFGS (Broyden--Fletcher--Goldfarb--Shanno)}: Updating the
+        Hessian approximation $E_k \approx H_k$ by DFP and inverting via Sherman--Morrison
+        gives, when $\delta_k^\top \gamma_k > 0$,
+        \begin{align*}
+          S_{k+1}^{\text{BFGS}} = S_k
+          &+ \left(1 + \frac{\gamma_k^\top S_k \gamma_k}{\delta_k^\top \gamma_k}\right)\frac{\delta_k \delta_k^\top}{\delta_k^\top \gamma_k} \\
+          &- \frac{(S_k \gamma_k)\delta_k^\top + \delta_k (S_k \gamma_k)^\top}{\delta_k^\top \gamma_k}.
+        \end{align*}
+        (The Huang, Hoshino, and Broyden families interpolate linearly between DFP
+        and BFGS.)
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Positive definiteness and quadratic convergence of DFP/BFGS; Hammad--Yahia Secs.~9.4--9.6, Thms.~9.5, 9.7--9.8]\label{thm:ch08-qn}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Hereditary positive definiteness}: If $S_k \succ 0$, $g_k \neq 0$,
+        and the curvature condition $\delta_k^\top \gamma_k > 0$ holds (guaranteed
+        by exact line search or Wolfe conditions), then both $S_{k+1}^{\text{DFP}} \succ 0$
+        and $S_{k+1}^{\text{BFGS}} \succ 0$, so $d_{k+1} = -S_{k+1}g_{k+1}$ remains a
+        descent direction.
+  \item \emph{Finite termination on quadratics}: Applied to a quadratic with
+        $H \succ 0$ and exact line search ($\alpha_i \neq 0$), SR1 (when defined),
+        DFP, and BFGS generate $H$-conjugate directions and satisfy $S_n = H^{-1}$
+        after at most $n$ steps.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[BFGS recovering the exact inverse Hessian in two steps; Hammad--Yahia Ex.~9.10]\label{ex:ch08-bfgs}
+Minimize $f(x) = -1 - x_2 + \frac{1}{2}x^\top \begin{pmatrix} 5 & -1 \\ -1 & 4 \end{pmatrix} x$
+from $x_0 = (0,0)^\top$ with $S_0 = I_2$. At $k=0$, $g_0 = (0,-1)^\top$,
+$d_0 = (0,1)^\top$, $\alpha_0 = 1/4$, giving $x_1 = (0, 1/4)^\top$ and
+$S_1^{\text{BFGS}} = \begin{pmatrix} 1 & 0.25 \\ 0.25 & 0.3125 \end{pmatrix}$.
+At $k=1$, exact line search reaches the exact minimizer $x_2 = H^{-1}(0,1)^\top = \frac{1}{19}(1,5)^\top$
+and $S_2^{\text{BFGS}} = \frac{1}{19}\begin{pmatrix} 4 & 1 \\ 1 & 5 \end{pmatrix} = H^{-1}$.
+\end{example}
+
+\begin{example}[Failure modes: SR1 denominator breakdown and BFGS curvature loss]\label{ex:ch08-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{SR1 singularity / loss of definiteness}: Even on a strictly convex
+        objective, $(\delta_k - S_k \gamma_k)^\top \gamma_k$ can vanish (division
+        by zero) or become negative, making $S_{k+1}^{\text{SR1}}$ indefinite so
+        $-S_{k+1}g_{k+1}$ is no longer a descent direction.
+  \item \emph{BFGS with non-Wolfe step sizes}: On nonconvex problems without
+        Wolfe line search, we can encounter $\delta_k^\top \gamma_k \le 0$, breaking
+        Theorem~\ref{thm:ch08-qn}(1); practical solvers skip the update or apply
+        Powell damping when $\delta_k^\top \gamma_k \le 0$.
+\end{enumerate}
+\end{example}

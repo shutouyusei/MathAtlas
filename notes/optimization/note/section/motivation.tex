@@ -1,0 +1,49 @@
+\section*{Motivation}
+
+\begin{motivation}
+Nearly every modern robotics and machine learning algorithm solves an
+optimization problem under the hood: fitting sensor calibration models,
+computing inverse kinematics or trajectory plans, training neural networks, or
+finding maximum-margin classifiers. Because closed-form solutions rarely exist
+for nonlinear or constrained objectives, optimization algorithms turn geometry
+and calculus into reliable iterative updates.
+\end{motivation}
+
+These notes condense Chapters~2--10 of Mohamed M.\ Hammad and Mohamed M.\
+Yahia, \emph{Mathematics for Machine Learning and Data Science: Optimization with
+Mathematica Applications} (2023). Chapter~1 (an introduction to Mathematica
+notebooks) and the built-in Mathematica code sections are omitted so we can
+focus purely on the mathematical foundations and optimization algorithms,
+indexed here as Sections~1--9:
+
+\begin{enumerate}
+  \item \textbf{Matrix Notations, Decompositions, and Calculus (Book Ch.~2):}
+        Bra-ket and index notation, LU/Cholesky/QR factorizations, denominator-layout
+        matrix derivatives, and finite-difference approximations.
+  \item \textbf{Linear Algebra and Quadratic Forms (Book Ch.~3):} Vector spaces,
+        four fundamental subspaces, spectral theorem, SVD, and definiteness of
+        symmetric matrices via eigenvalues and principal minors.
+  \item \textbf{Convex Sets and Convex Functions (Book Ch.~4):} Norms, hyperplanes,
+        polyhedra, cones, Jensen's inequality, first- and second-order convexity
+        criteria, and subgradients of nondifferentiable functions.
+  \item \textbf{Single-Variable Unconstrained Optimization (Book Ch.~5):}
+        Unimodality, bracketing, region-elimination (Fibonacci and golden-section
+        search), Powell's quadratic interpolation, Newton--Raphson, bisection, and
+        secant root-finding.
+  \item \textbf{Multivariable Unconstrained Optimization (Book Ch.~6):} Level sets,
+        directional derivatives, gradients orthogonal to level surfaces, and first-
+        and second-order optimality conditions.
+  \item \textbf{Multivariable Direct-Search Algorithms (Book Ch.~7):}
+        Derivative-free optimization via Nelder--Mead simplex, Hooke--Jeeves
+        pattern search, Powell conjugate directions, and cyclic coordinate search.
+  \item \textbf{Gradient- and Hessian-Based Algorithms (Book Ch.~8):} Cauchy
+        steepest descent, Barzilai--Borwein step sizes, momentum and Nesterov
+        acceleration, Newton's method, Levenberg--Marquardt, and Gauss--Newton.
+  \item \textbf{Conjugate-Direction and Quasi-Newton Algorithms (Book Ch.~9):}
+        $H$-conjugate directions, conjugate gradient (CG) and nonlinear CG
+        updates, Rank-1 (SR1), Rank-2 (DFP and BFGS), and Broyden/Huang families.
+  \item \textbf{Multivariable Constrained Optimization (Book Ch.~10):} Equality
+        and inequality constraints, regular points, tangent/normal spaces, Lagrange
+        multipliers, Karush--Kuhn--Tucker (KKT) conditions, and second-order
+        constrained criteria.
+\end{enumerate}

@@ -1,0 +1,100 @@
+\section{Multivariable Unconstrained Optimization}
+
+\subsection{Directional Derivatives and Geometry of the Gradient}
+
+\begin{motivation}
+In $\R^n$ there are infinitely many directions to step from a point $x$. The
+gradient vector summarizes the rate of change along every direction simultaneously
+and points orthogonally out of the current level surface.
+\end{motivation}
+
+\begin{definition}[Level set, directional derivative, and tangent hyperplane; Hammad--Yahia Secs.~6.1--6.3]\label{def:ch05-dir}
+\leavevmode
+Let $f : \R^n \to \R$ be differentiable at $x \in \R^n$, and let $u \in \R^n$ be
+a unit vector ($\|u\|_2 = 1$).
+\begin{enumerate}
+  \item A \emph{level set} at level $c \in \R$ is $\{x \in \R^n : f(x) = c\}$.
+  \item The \emph{directional derivative} of $f$ at $x$ along $u$ is
+        \[
+          D_u f(x) = \lim_{h \to 0} \frac{f(x + hu) - f(x)}{h}.
+        \]
+  \item Near $\hat{x}$, the first-order \emph{tangent hyperplane} approximation is
+        $L(x) = f(\hat{x}) + \nabla f(\hat{x})^\top (x - \hat{x})$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Steepest ascent/descent and orthogonality to level sets; Hammad--Yahia Secs.~6.2--6.3, Thms.~6.1--6.5]\label{thm:ch05-gradgeom}
+Let $f : \R^n \to \R$ be differentiable at $\hat{x}$ with $\nabla f(\hat{x}) \neq 0$.
+\begin{enumerate}
+  \item For every unit vector $u \in \R^n$, $D_u f(\hat{x}) = \nabla f(\hat{x})^\top u = \|\nabla f(\hat{x})\|_2 \cos\theta$,
+        where $\theta$ is the angle between $\nabla f(\hat{x})$ and $u$.
+  \item $D_u f(\hat{x})$ is maximized (steepest ascent) by $u = \nabla f(\hat{x})/\|\nabla f(\hat{x})\|_2$
+        and minimized (steepest descent) by $u = -\nabla f(\hat{x})/\|\nabla f(\hat{x})\|_2$.
+  \item $\nabla f(\hat{x})$ is orthogonal to every smooth curve lying inside the
+        level set $\{x : f(x) = f(\hat{x})\}$ passing through $\hat{x}$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Optimality Criteria in \texorpdfstring{$\R^n$}{R\textasciicircum n}}
+
+\begin{motivation}
+For general (possibly nonconvex) multivariable functions on a domain $\Omega \subseteq \R^n$,
+we characterize candidates for local minima using derivatives along feasible
+directions and the definiteness tests from Section~2.
+\end{motivation}
+
+\begin{definition}[Minimizers, feasible directions, and saddle points; Hammad--Yahia Secs.~6.3--6.4]\label{def:ch05-minmax}
+\leavevmode
+Let $f : \Omega \to \R$ on $\Omega \subseteq \R^n$.
+\begin{enumerate}
+  \item $\hat{x} \in \Omega$ is a \emph{local minimizer} if there exists
+        $\epsilon > 0$ such that $f(x) \ge f(\hat{x})$ for all $x \in \Omega$
+        with $\|x - \hat{x}\|_2 < \epsilon$ (strict if $f(x) > f(\hat{x})$ for
+        $x \neq \hat{x}$).
+  \item A nonzero vector $d \in \R^n$ is a \emph{feasible direction} at
+        $x \in \Omega$ if there exists $\alpha_0 > 0$ such that $x + \alpha d \in \Omega$
+        for all $\alpha \in [0, \alpha_0]$.
+  \item A stationary point ($\nabla f(\hat{x}) = 0$) is a \emph{saddle point} if
+        every $\epsilon$-neighborhood contains points with $f(x) > f(\hat{x})$ and
+        points with $f(x) < f(\hat{x})$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Multivariable optimality conditions; Hammad--Yahia Sec.~6.4, Thms.~6.6--6.8]\label{thm:ch05-opt}
+\leavevmode
+Let $\Omega \subseteq \R^n$ and let $x^* \in \operatorname{int}(\Omega)$ (an
+interior point, so every $d \in \R^n$ is feasible).
+\begin{enumerate}
+  \item \emph{First-Order Necessary Condition (FONC)}: If $f \in C^1$ and $x^*$ is
+        a local minimizer, then $\nabla f(x^*) = 0$. (On general $\Omega$,
+        $\nabla f(x^*)^\top d \ge 0$ for every feasible direction $d$.)
+  \item \emph{Second-Order Necessary Condition (SONC)}: If $f \in C^2$ and $x^*$
+        is a local minimizer, then $\nabla f(x^*) = 0$ and the Hessian
+        $\nabla^2 f(x^*) \succeq 0$ (positive semidefinite).
+  \item \emph{Second-Order Sufficient Condition (SOSC)}: If $f \in C^2$ satisfies
+        $\nabla f(x^*) = 0$ and $\nabla^2 f(x^*) \succ 0$ (positive definite),
+        then $x^*$ is a strict local minimizer.
+  \item \emph{Saddle point}: If $f \in C^2$, $\nabla f(x^*) = 0$, and
+        $\nabla^2 f(x^*)$ is indefinite, then $x^*$ is a saddle point.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Classifying stationary points via Hessian eigenvalues]\label{ex:ch05-classify}
+Let $f(x_1, x_2) = x_1^2 + x_1 x_2 + x_2^2 - 3x_1$. Setting
+$\nabla f(x) = \begin{pmatrix} 2x_1 + x_2 - 3 \\ x_1 + 2x_2 \end{pmatrix} = 0$
+gives $x^* = (2, -1)^\top$. Its Hessian is $\nabla^2 f(x^*) = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$,
+with leading principal minors $2 > 0$ and $3 > 0$, so $\nabla^2 f(x^*) \succ 0$
+and $x^*$ is a strict local (and, by convexity from Section~3, global) minimizer.
+\end{example}
+
+\begin{example}[Counterexamples: saddle points and SOSC is not necessary]\label{ex:ch05-counter}
+\leavevmode
+\begin{enumerate}
+  \item \emph{FONC does not imply minimum}: For $f(x_1, x_2) = x_1^2 - x_2^2$,
+        $\nabla f(0,0) = 0$ satisfies FONC, but $\nabla^2 f(0,0) = \operatorname{diag}(2, -2)$
+        is indefinite, so $(0,0)$ is a saddle point.
+  \item \emph{SOSC is sufficient but not necessary}: For $f(x_1, x_2) = x_1^4 + x_2^4$,
+        $(0,0)$ is clearly the unique global minimizer, yet $\nabla^2 f(0,0) = 0$
+        is only positive semidefinite (not positive definite).
+\end{enumerate}
+\end{example}

@@ -1,0 +1,129 @@
+\section{Multivariable Constrained Optimization}
+
+\subsection{Equality Constraints, Regular Points, and Lagrange Multipliers}
+
+\begin{motivation}
+Robotics and ML problems rarely live in all of $\R^n$: joint limits, obstacle
+avoidance, energy conservation, and probability simplex constraints restrict
+feasible decisions. Constrained optimality aligns the objective gradient with
+the normal space of active constraints.
+\end{motivation}
+
+\begin{definition}[Regular point, tangent space, and normal space; Hammad--Yahia Secs.~10.1, 10.4--10.5]\label{def:ch09-reg}
+\leavevmode
+Consider minimizing $f : \R^n \to \R$ on the equality surface
+$S = \{x \in \R^n : h(x) = 0\}$, where $h : \R^n \to \R^m$ ($m \le n$) and
+$f, h \in C^1$:
+\begin{enumerate}
+  \item A feasible point $x^* \in S$ is \emph{regular} (satisfies Linear
+        Independence Constraint Qualification, LICQ) if the constraint gradients
+        $\nabla h_1(x^*), \dots, \nabla h_m(x^*)$ are linearly independent, i.e.,
+        the $m \times n$ Jacobian $Dh(x^*)$ (with rows $\nabla h_i(x^*)^\top$) has
+        full rank $m$.
+  \item At a regular point $x^*$, the \emph{tangent space} and \emph{normal space}
+        are
+        \begin{align*}
+          T(x^*) &= \{y \in \R^n : Dh(x^*) y = 0\}, \\
+          N(x^*) &= \{Dh(x^*)^\top \lambda : \lambda \in \R^m\} = T(x^*)^\perp
+        \end{align*}
+        (Hammad--Yahia Thms.~10.2--10.3).
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Equality-constrained first- and second-order conditions; Hammad--Yahia Secs.~10.6--10.7, Thms.~10.4--10.6]\label{thm:ch09-eq}
+\leavevmode
+Define the \emph{Lagrangian} $\mathcal{L}(x, \lambda) = f(x) + \lambda^\top h(x)$
+for $(x, \lambda) \in \R^n \times \R^m$, and let $H_{\mathcal{L}}(x, \lambda) = \nabla^2 f(x) + \sum_{i=1}^m \lambda_i \nabla^2 h_i(x)$.
+\begin{enumerate}
+  \item \emph{Lagrange Multiplier Theorem (FONC)}: If $f, h \in C^1$ and $x^*$ is a
+        local extremum on $S$ that is \emph{regular}, then there exists a unique
+        $\lambda^* \in \R^m$ such that $\nabla_x \mathcal{L}(x^*, \lambda^*) = \nabla f(x^*) + Dh(x^*)^\top \lambda^* = 0$
+        (i.e., $\nabla f(x^*) \in N(x^*)$).
+  \item \emph{SONC}: If also $f, h \in C^2$ and $x^*$ is a regular local minimizer,
+        then $y^\top H_{\mathcal{L}}(x^*, \lambda^*) y \ge 0$ for all $y \in T(x^*)$.
+  \item \emph{SOSC}: Suppose $f, h \in C^2$, $x^* \in S$, $\lambda^* \in \R^m$
+        satisfy $\nabla_x \mathcal{L}(x^*, \lambda^*) = 0$, and
+        $y^\top H_{\mathcal{L}}(x^*, \lambda^*) y > 0$ for all nonzero $y \in T(x^*)$.
+        Then $x^*$ is a strict local minimizer on $S$. (Note: SOSC does not even
+        require $x^*$ to be regular.)
+\end{enumerate}
+\end{theorem}
+
+\subsection{Inequality Constraints and KKT Conditions}
+
+\begin{motivation}
+Inequality constraints $\phi_j(x) \le 0$ act like one-way walls: inactive walls
+exert zero force ($\mu_j^* = 0$), while active walls push only inward ($\mu_j^* \ge 0$).
+\end{motivation}
+
+\begin{definition}[Active set and regular point for mixed constraints; Hammad--Yahia Sec.~10.10]\label{def:ch09-active}
+\leavevmode
+For the general problem $\min_x f(x)$ subject to $h(x) = 0$ ($h : \R^n \to \R^m$)
+and $\phi(x) \le 0$ ($\phi : \R^n \to \R^p$):
+\begin{enumerate}
+  \item Constraint $\phi_j(x) \le 0$ is \emph{active} at $x^*$ if $\phi_j(x^*) = 0$
+        and \emph{inactive} if $\phi_j(x^*) < 0$. Write $J(x^*) = \{j : \phi_j(x^*) = 0\}$.
+  \item Feasible point $x^*$ is \emph{regular} (LICQ) if the active gradients
+        $\{\nabla h_i(x^*)\}_{i=1}^m \cup \{\nabla \phi_j(x^*)\}_{j \in J(x^*)}$
+        are linearly independent.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Karush--Kuhn--Tucker (KKT) Theorem; Hammad--Yahia Sec.~10.10, Thm.~10.9]\label{thm:ch09-kkt}
+Let $f, h, \phi \in C^1$. If $x^*$ is a \emph{regular} local minimizer of
+$\min f(x)$ subject to $h(x) = 0$ and $\phi(x) \le 0$, then there exist
+multipliers $\lambda^* \in \R^m$ and $\mu^* \in \R^p$ satisfying the five KKT
+conditions:
+\begin{enumerate}
+  \item \emph{Primal feasibility}: $h(x^*) = 0$ and $\phi(x^*) \le 0$.
+  \item \emph{Dual feasibility}: $\mu^* \ge 0$.
+  \item \emph{Stationarity}: $\nabla f(x^*) + \sum_{i=1}^m \lambda_i^* \nabla h_i(x^*) + \sum_{j=1}^p \mu_j^* \nabla \phi_j(x^*) = 0$.
+  \item \emph{Complementary slackness}: $\mu_j^* \phi_j(x^*) = 0$ for all $j = 1, \dots, p$
+        (equivalently ${\mu^*}^\top \phi(x^*) = 0$).
+\end{enumerate}
+(For a \emph{convex} problem—convex $f$, convex $\phi_j$, affine $h_i$—any
+feasible $(x^*, \lambda^*, \mu^*)$ satisfying conditions 1--4 is automatically
+a global minimizer, without needing regularity or second derivatives.)
+\end{theorem}
+
+\begin{theorem}[Second-order KKT conditions; Hammad--Yahia Sec.~10.11, Thms.~10.10--10.11]\label{thm:ch09-kkt2}
+\leavevmode
+Define $H_{\mathcal{L}}(x, \lambda, \mu) = \nabla^2 f(x) + \sum_{i=1}^m \lambda_i \nabla^2 h_i(x) + \sum_{j=1}^p \mu_j \nabla^2 \phi_j(x)$
+for $f, h, \phi \in C^2$:
+\begin{enumerate}
+  \item \emph{SONC}: If $x^*$ is a regular local minimizer with KKT multipliers
+        $(\lambda^*, \mu^*)$, then $y^\top H_{\mathcal{L}}(x^*, \lambda^*, \mu^*) y \ge 0$
+        for all $y$ in the active tangent space
+        $T(x^*) = \{y : Dh(x^*)y = 0,\, \nabla \phi_j(x^*)^\top y = 0 \;\forall j \in J(x^*)\}$.
+  \item \emph{SOSC}: Let $\bar{J}(x^*, \mu^*) = \{j : \phi_j(x^*) = 0,\, \mu_j^* > 0\}$
+        (strongly active constraints) and
+        $\widehat{T}(x^*, \mu^*) = \{y : Dh(x^*)y = 0,\, \nabla \phi_j(x^*)^\top y = 0 \;\forall j \in \bar{J}(x^*, \mu^*)\}$.
+        If feasible $x^*$ and $(\lambda^*, \mu^*)$ satisfy KKT (Theorem~\ref{thm:ch09-kkt})
+        and $y^\top H_{\mathcal{L}}(x^*, \lambda^*, \mu^*) y > 0$ for all nonzero
+        $y \in \widehat{T}(x^*, \mu^*)$, then $x^*$ is a strict local minimizer.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Worked KKT solution and second-order check; Hammad--Yahia Exs.~10.12--10.13]\label{ex:ch09-kkt}
+Minimize $f(x) = (x_1 - 1)^2 + x_2^2$ subject to $\phi(x) = x_1 - x_2^2 \le 0$
+(so $-\phi(x) = -x_1 + x_2^2 \ge 0$). At $x^* = (0,0)^\top$, $\nabla\phi(0,0) = (1,0)^\top \neq 0$
+(regular), $\nabla f(0,0) = (-2,0)^\top$, so stationarity
+$(-2,0)^\top + \mu_1^*(1,0)^\top = 0$ gives $\mu_1^* = 2 \ge 0$ and
+complementary slackness holds. Checking Theorem~\ref{thm:ch09-kkt2}:
+$H_{\mathcal{L}}(0,0,2) = \begin{pmatrix} 2 & 0 \\ 0 & 2 - 4 \end{pmatrix} = \begin{pmatrix} 2 & 0 \\ 0 & -2 \end{pmatrix}$,
+while $\widehat{T}(0,0,2) = \{y : y_1 = 0\}$. Along $y = (0, 1)^\top \in \widehat{T}$,
+$y^\top H_{\mathcal{L}} y = -2 < 0$, violating SONC! Indeed $(0,0)^\top$ is a
+saddle on the parabola $x_1 = x_2^2$, not a minimizer (e.g., $x = (\epsilon^2, \epsilon)^\top$
+is feasible with $f < 1$).
+\end{example}
+
+\begin{example}[Counterexample: failure of regularity (LICQ) at a cusp]\label{ex:ch09-fail}
+Minimize $f(x_1, x_2) = x_1$ subject to $\phi_1(x) = x_2 - x_1^3 \le 0$ and
+$\phi_2(x) = -x_2 \le 0$ (feasible set requires $0 \le x_2 \le x_1^3$, hence
+$x_1 \ge 0$). The unique global minimizer is $x^* = (0, 0)^\top$, where both
+constraints are active with gradients $\nabla \phi_1(0,0) = (0, 1)^\top$ and
+$\nabla \phi_2(0,0) = (0, -1)^\top$, which are linearly dependent (regularity
+fails!). Stationarity would require $(1,0)^\top + \mu_1(0,1)^\top + \mu_2(0,-1)^\top = (0,0)^\top$,
+which has no solution $(\mu_1, \mu_2)$ because the first coordinate is $1 \neq 0$.
+Thus regularity (or another constraint qualification) is indispensable for Theorem~\ref{thm:ch09-kkt}.
+\end{example}

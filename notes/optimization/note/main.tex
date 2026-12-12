@@ -1,0 +1,64 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.7in, columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\usepackage{../../../tex/macros}
+
+\emergencystretch=1.5em
+\numberwithin{theorem}{section}
+
+\title{Optimization Notes\\
+\large A Simple Guide to Hammad \& Yahia's Optimization}
+\author{Yusei Shuto}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{center}
+    \small
+    \textit{A simple, intuition-first summary of Chapters~2--10 of Mohamed M.\ Hammad and Mohamed M.\ Yahia,
+    \href{https://arxiv.org/abs/2302.05964}{\emph{Mathematics for Machine Learning and Data Science: Optimization with Mathematica Applications}}
+    (\texttt{arXiv:2302.05964}, 2023, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}).
+    Mathematica tutorials/code, formal proofs, and exercises are left out so you can focus on core ideas, definitions,
+    main theorems, and concrete examples.}
+
+    \end{center}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Motivation}
+\input{section/motivation}
+
+\input{section/ch01-matrix-calculus}
+
+\input{section/ch02-linear-algebra-quadratic-forms}
+
+\input{section/ch03-convex-sets-functions}
+
+\input{section/ch04-single-variable-optimization}
+
+\input{section/ch05-multivariable-unconstrained}
+
+\input{section/ch06-direct-search}
+
+\input{section/ch07-gradient-hessian-methods}
+
+\input{section/ch08-conjugate-quasi-newton}
+
+\input{section/ch09-constrained-optimization}
+
+\end{document}
