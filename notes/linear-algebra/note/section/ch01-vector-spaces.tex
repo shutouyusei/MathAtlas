@@ -1,0 +1,163 @@
+\section{Vector Spaces}
+
+\subsection{Lists, Fields, and Vector Space Axioms}
+
+\begin{motivation}
+Before working with abstract vectors such as functions, signals, or matrices,
+we ground our intuition in lists of real or complex numbers. To treat real
+vectors (for 3D geometry and mechanics) and complex vectors (for eigenvalues
+and Fourier modes) uniformly, we write $\F$ for either $\R$ or $\C$.
+\end{motivation}
+
+\begin{definition}[complex numbers and scalar field; Axler~1.1, 1.6]\label{def:ch01-field}
+The set of \emph{complex numbers} is
+\[
+  \C = \{a + bi : a, b \in \R\}, \quad i^2 = -1,
+\]
+with componentwise addition and multiplication $(a + bi)(c + di) = (ac - bd)
++ (ad + bc)i$. Throughout these notes, $\F$ denotes either $\R$ or $\C$.
+Elements of $\F$ are called \emph{scalars}.
+\end{definition}
+
+For a positive integer $n$, $\F^n$ is the set of all ordered $n$-tuples
+$(x_1, \dots, x_n)$ with $x_k \in \F$ (Axler~1.11). Unlike sets, lists care
+about order and repetition: $(3,5) \ne (5,3)$ and $(4,4) \ne (4,4,4)$
+(Axler~1.9). Addition and scalar multiplication in $\F^n$ act coordinatewise:
+\begin{align*}
+  (x_1, \dots, x_n) + (y_1, \dots, y_n) &= (x_1 + y_1, \dots, x_n + y_n), \\
+  \lambda (x_1, \dots, x_n) &= (\lambda x_1, \dots, \lambda x_n).
+\end{align*}
+What makes $\F^n$ behave nicely is not the coordinates themselves, but the
+algebraic rules satisfied by addition and scalar multiplication. Extracting
+those rules defines a general vector space.
+
+\begin{definition}[vector space; Axler~1.20, 1.22]\label{def:ch01-vspace}
+\leavevmode
+A \emph{vector space} over $\F$ is a set $V$ equipped with an addition
+$(u, v) \mapsto u + v \in V$ and a scalar multiplication $(\lambda, v) \mapsto
+\lambda v \in V$ ($\lambda \in \F$) satisfying:
+\begin{enumerate}
+  \item \emph{Commutativity}: $u + v = v + u$ for all $u, v \in V$.
+  \item \emph{Associativity}: $(u + v) + w = u + (v + w)$ and $(ab)v = a(bv)$
+        for all $u, v, w \in V$ and $a, b \in \F$.
+  \item \emph{Additive identity}: there exists $0 \in V$ such that $v + 0 = v$
+        for all $v \in V$.
+  \item \emph{Additive inverse}: for every $v \in V$, there exists $w \in V$
+        such that $v + w = 0$.
+  \item \emph{Multiplicative identity}: $1v = v$ for all $v \in V$.
+  \item \emph{Distributive properties}: $a(u + v) = au + av$ and
+        $(a + b)v = av + bv$ for all $a, b \in \F$ and $u, v \in V$.
+\end{enumerate}
+A vector space over $\R$ is a \emph{real vector space}; over $\C$ it is a
+\emph{complex vector space}. Throughout these notes, $V$ denotes a vector space
+over $\F$ (Axler~1.29).
+\end{definition}
+
+\begin{example}[function spaces and sequence spaces; Axler~1.23--1.25]\label{ex:ch01-vspaces}
+\leavevmode
+\begin{itemize}
+  \item $\F^\infty = \{(x_1, x_2, \dots) : x_k \in \F\}$ with coordinatewise
+        operations is a vector space over $\F$.
+  \item For any nonempty set $S$, the set $\F^S$ of all functions $f : S \to \F$
+        with pointwise operations $(f + g)(x) = f(x) + g(x)$ and
+        $(\lambda f)(x) = \lambda f(x)$ is a vector space over $\F$.
+\end{itemize}
+\end{example}
+
+From the axioms alone, the additive identity is unique (Axler~1.26), every
+$v \in V$ has a unique additive inverse $-v$ (Axler~1.27), $0v = 0$ for every
+$v \in V$ (Axler~1.30), $a 0 = 0$ for every $a \in \F$ (Axler~1.31), and
+$(-1)v = -v$ for every $v \in V$ (Axler~1.32).
+
+\begin{example}[a set that fails the axioms]\label{ex:ch01-nonvspace}
+The empty set $\emptyset$ is not a vector space because it has no additive
+identity $0$. Likewise, the extended real line $\R \cup \{\infty, -\infty\}$
+with $\infty + (-\infty) = 0$ fails associativity and distributivity, so it is
+not a vector space over $\R$.
+\end{example}
+
+\subsection{Subspaces, Sums, and Direct Sums}
+
+\begin{motivation}
+In robotics and control, constrained states—such as velocities tangent to a
+surface or zero-mean signals—live inside smaller subsets of a larger space $V$.
+When a subset inherits the linear structure of $V$, we call it a subspace.
+\end{motivation}
+
+\begin{definition}[subspace; Axler~1.33]\label{def:ch01-subspace}
+A subset $U \subseteq V$ is a \emph{subspace} of $V$ if $U$ is a vector space
+with the same additive identity, addition, and scalar multiplication as $V$.
+\end{definition}
+
+Checking all vector space axioms for $U$ is unnecessary because associativity,
+commutativity, and distributivity are inherited from $V$.
+
+\begin{theorem}[subspace test; Axler~1.34]\label{thm:ch01-subspace-test}
+\leavevmode
+A subset $U \subseteq V$ is a subspace of $V$ if and only if:
+\begin{enumerate}
+  \item $0 \in U$;
+  \item $u, w \in U \implies u + w \in U$ (closed under addition);
+  \item $a \in \F$ and $u \in U \implies au \in U$ (closed under scalar
+        multiplication).
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[subspaces and affine shifts; Axler~1.35]\label{ex:ch01-subspaces}
+\leavevmode
+\begin{itemize}
+  \item For $b \in \F$, $\{(x_1, x_2, x_3, x_4) \in \F^4 : x_3 = 5x_4 + b\}$
+        is a subspace of $\F^4$ if and only if $b = 0$. When $b \ne 0$, it
+        misses $0$ and is an affine plane, not a subspace.
+  \item The continuous functions on $[0,1]$ form a subspace of $\R^{[0,1]}$,
+        and the sequences in $\C^\infty$ converging to $0$ form a subspace of
+        $\C^\infty$.
+\end{itemize}
+\end{example}
+
+The union of two subspaces is rarely a subspace (for example, the $x$-axis and
+$y$-axis in $\R^2$ contain $(1,0)$ and $(0,1)$, but their union misses
+$(1,1)$). The right way to combine subspaces is their sum.
+
+\begin{definition}[sum of subspaces; Axler~1.36]\label{def:ch01-sum}
+Suppose $V_1, \dots, V_m$ are subspaces of $V$. Their \emph{sum} is
+\[
+  V_1 + \dots + V_m = \{v_1 + \dots + v_m : v_k \in V_k,\ 1 \le k \le m\}.
+\]
+\end{definition}
+
+The sum $V_1 + \dots + V_m$ is the smallest subspace of $V$ containing every
+$V_k$ (Axler~1.40). When each vector in the sum decomposes in only one way,
+the sum acts like a clean coordinate splitting of the space.
+
+\begin{definition}[direct sum; Axler~1.41]\label{def:ch01-direct-sum}
+Suppose $V_1, \dots, V_m$ are subspaces of $V$. The sum $V_1 + \dots + V_m$
+is a \emph{direct sum}, written $V_1 \oplus \dots \oplus V_m$, if every element
+of $V_1 + \dots + V_m$ can be written in \emph{only one way} as $v_1 + \dots
++ v_m$ with $v_k \in V_k$.
+\end{definition}
+
+\begin{theorem}[testing for a direct sum; Axler~1.45, 1.46]\label{thm:ch01-direct-sum}
+\leavevmode
+Let $V_1, \dots, V_m$ be subspaces of $V$.
+\begin{enumerate}
+  \item $V_1 + \dots + V_m$ is a direct sum if and only if the only way to
+        write $0 = v_1 + \dots + v_m$ with each $v_k \in V_k$ is
+        $v_1 = \dots = v_m = 0$.
+  \item For two subspaces $U$ and $W$ of $V$, $U + W$ is a direct sum if and
+        only if $U \cap W = \{0\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[pairwise trivial intersection is not enough for 3 subspaces; Axler~1.44]\label{ex:ch01-not-direct}
+In $\F^3$, let $V_1 = \{(x, y, 0)\}$, $V_2 = \{(0, 0, z)\}$, and
+$V_3 = \{(0, y, y)\}$ (with $x, y, z \in \F$). Any two of these subspaces
+intersect only at $\{0\}$: $V_1 \cap V_2 = V_1 \cap V_3 = V_2 \cap V_3 = \{0\}$.
+Yet $V_1 + V_2 + V_3$ is \emph{not} a direct sum, because
+\[
+  (0, 0, 0) = (0, 1, 0) + (0, 0, 1) + (0, -1, -1)
+\]
+is a nontrivial representation of $0$. Part~(2) of
+Theorem~\ref{thm:ch01-direct-sum} holds for two subspaces only; for three or
+more, you must test the zero-representation condition in Part~(1).
+\end{example}

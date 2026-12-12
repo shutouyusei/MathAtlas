@@ -1,0 +1,149 @@
+\section{Finite-Dimensional Vector Spaces}
+
+\subsection{Span and Linear Independence}
+
+\begin{motivation}
+A subspace contains infinitely many vectors (unless it is $\{0\}$), so we
+cannot store it as a raw set. Instead, we generate it as all linear
+combinations of a small finite list of vectors, and we avoid redundant vectors
+via linear independence.
+\end{motivation}
+
+\begin{definition}[linear combination and span; Axler~2.2, 2.4, 2.7]\label{def:ch02-span}
+Let $v_1, \dots, v_m$ be a list of vectors in $V$. A \emph{linear combination}
+of $v_1, \dots, v_m$ is any vector of the form
+\[
+  a_1 v_1 + \dots + a_m v_m, \quad a_1, \dots, a_m \in \F.
+\]
+The \emph{span} of this list, denoted $\operatorname{span}(v_1, \dots, v_m)$,
+is the set of all linear combinations of $v_1, \dots, v_m$ (with
+$\operatorname{span}() = \{0\}$). If $\operatorname{span}(v_1, \dots, v_m) = V$,
+we say the list \emph{spans} $V$.
+\end{definition}
+
+For any list $v_1, \dots, v_m$ in $V$, $\operatorname{span}(v_1, \dots, v_m)$
+is the smallest subspace of $V$ containing all $v_1, \dots, v_m$ (Axler~2.6).
+
+\begin{definition}[finite- and infinite-dimensional; Axler~2.9, 2.13]\label{def:ch02-fin-dim}
+A vector space $V$ is \emph{finite-dimensional} if some finite list of
+vectors in $V$ spans $V$. Otherwise, $V$ is \emph{infinite-dimensional}.
+\end{definition}
+
+\begin{example}[polynomials $\mathcal{P}(\F)$ and $\mathcal{P}_m(\F)$; Axler~2.10--2.14]\label{ex:ch02-poly}
+Let $\mathcal{P}(\F)$ be the space of all polynomials $p : \F \to \F$ of the
+form $p(z) = a_0 + a_1 z + \dots + a_m z^m$, and let $\mathcal{P}_m(\F)$
+denote polynomials of degree at most $m$. Each $\mathcal{P}_m(\F)$ is
+finite-dimensional (spanned by $1, z, \dots, z^m$), whereas $\mathcal{P}(\F)$
+is infinite-dimensional: any finite list of polynomials has a maximum degree
+$d$, so $z^{d+1}$ cannot lie in its span.
+\end{example}
+
+\begin{definition}[linearly independent and dependent; Axler~2.15, 2.17]\label{def:ch02-lin-indep}
+A list $v_1, \dots, v_m$ of vectors in $V$ is \emph{linearly independent} if
+the only scalars $a_1, \dots, a_m \in \F$ satisfying
+\[
+  a_1 v_1 + \dots + a_m v_m = 0
+\]
+are $a_1 = \dots = a_m = 0$ (the empty list is linearly independent).
+Otherwise, the list is \emph{linearly dependent}.
+\end{definition}
+
+\begin{lemma}[Linear Dependence Lemma; Axler~2.19]\label{lem:ch02-ldl}
+Suppose $v_1, \dots, v_m$ is a linearly dependent list in $V$. Then there
+exists an index $k \in \{1, \dots, m\}$ such that
+\[
+  v_k \in \operatorname{span}(v_1, \dots, v_{k-1}).
+\]
+Furthermore, removing $v_k$ from the list does not change its span:
+$\operatorname{span}(v_1, \dots, v_{k-1}, v_{k+1}, \dots, v_m) =
+\operatorname{span}(v_1, \dots, v_m)$.
+\end{lemma}
+
+If $k = 1$, then $v_1 \in \operatorname{span}() = \{0\}$, meaning $v_1 = 0$.
+The Linear Dependence Lemma immediately bounds the size of any independent set.
+
+\begin{theorem}[independence vs.\ spanning length; Axler~2.22, 2.25]\label{thm:ch02-len-ineq}
+\leavevmode
+\begin{enumerate}
+  \item In a finite-dimensional vector space $V$, the length of every
+        linearly independent list is less than or equal to the length of every
+        spanning list.
+  \item Every subspace of a finite-dimensional vector space is
+        finite-dimensional.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[dimension counting without solving systems; Axler~2.23, 2.24]\label{ex:ch02-len}
+Because the standard list $(1,0,0), (0,1,0), (0,0,1)$ spans $\R^3$, no list of
+$4$ or more vectors in $\R^3$ can be linearly independent. Conversely, because
+the $4$ standard basis vectors in $\R^4$ are linearly independent, no list of
+$3$ vectors can span $\R^4$.
+\end{example}
+
+\subsection{Bases and Dimension}
+
+\begin{motivation}
+A basis is the sweet spot between spanning and independence: just enough
+vectors to reach every point in $V$, with zero redundancy. Because there is no
+redundancy, coordinates in a basis are unique.
+\end{motivation}
+
+\begin{definition}[basis; Axler~2.26]\label{def:ch02-basis}
+A \emph{basis} of $V$ is a list of vectors in $V$ that is linearly independent
+and spans $V$.
+\end{definition}
+
+\begin{theorem}[unique coordinates and existence of bases; Axler~2.28, 2.30--2.33]\label{thm:ch02-bases}
+\leavevmode
+\begin{enumerate}
+  \item A list $v_1, \dots, v_n$ in $V$ is a basis of $V$ if and only if every
+        $v \in V$ can be written uniquely as $v = a_1 v_1 + \dots + a_n v_n$
+        with $a_1, \dots, a_n \in \F$.
+  \item Every spanning list in $V$ can be reduced to a basis of $V$. In
+        particular, every finite-dimensional vector space has a basis.
+  \item Every linearly independent list in a finite-dimensional vector space
+        $V$ can be extended to a basis of $V$.
+  \item If $V$ is finite-dimensional and $U$ is a subspace of $V$, then there
+        exists a subspace $W$ of $V$ such that $V = U \oplus W$.
+\end{enumerate}
+\end{theorem}
+
+By Theorem~\ref{thm:ch02-len-ineq}, any two bases of a finite-dimensional
+vector space have the same length (Axler~2.34). That invariant length is the
+dimension.
+
+\begin{definition}[dimension; Axler~2.35]\label{def:ch02-dim}
+The \emph{dimension} of a finite-dimensional vector space $V$, denoted
+$\dim V$, is the length of any basis of $V$.
+\end{definition}
+
+\begin{example}[dimensions depend on the scalar field $\F$; Axler~2.36, 2.38]\label{ex:ch02-field-dim}
+We have $\dim \F^n = n$ and $\dim \mathcal{P}_m(\F) = m + 1$. However,
+$\C$ as a \emph{complex} vector space has $\dim_\C \C = 1$ (basis $1$),
+whereas $\C$ viewed as a \emph{real} vector space (identified with $\R^2$)
+has $\dim_\R \C = 2$ (basis $1, i$). Always keep track of the scalar field $\F$.
+\end{example}
+
+\begin{theorem}[dimension properties; Axler~2.37, 2.38, 2.39, 2.42, 2.43]\label{thm:ch02-dim-props}
+\leavevmode
+Suppose $V$ is finite-dimensional.
+\begin{enumerate}
+  \item If $U$ is a subspace of $V$, then $\dim U \le \dim V$; moreover,
+        $\dim U = \dim V \iff U = V$.
+  \item Every linearly independent list of length $\dim V$ is a basis of $V$,
+        and every spanning list of length $\dim V$ is a basis of $V$.
+  \item If $V_1$ and $V_2$ are subspaces of $V$, then
+        \[
+          \dim(V_1 + V_2) = \dim V_1 + \dim V_2 - \dim(V_1 \cap V_2).
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[failure when $V$ is infinite-dimensional]\label{ex:ch02-inf-dim-fail}
+In Theorem~\ref{thm:ch02-dim-props}(1), finite-dimensionality is essential for
+identifying $U$ with $V$ from size alone. In $V = \mathcal{P}(\R)$ (or
+$\R^\infty$), the subspace $U = \{z p(z) : p \in \mathcal{P}(\R)\}$ of
+polynomials with zero constant term is a proper subspace ($1 \notin U$), yet
+$U$ is also infinite-dimensional and contains an infinite linearly
+independent list $z, z^2, z^3, \dots$.
+\end{example}

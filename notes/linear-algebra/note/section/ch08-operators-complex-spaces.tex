@@ -1,0 +1,161 @@
+\section{Operators on Complex Vector Spaces}
+
+Throughout this chapter, $V$ denotes a nonzero finite-dimensional vector
+space over $\F \in \{\R, \C\}$ (most structure theorems assume $\F = \C$).
+
+\subsection{Generalized Eigenvectors and Nilpotent Operators}
+
+\begin{motivation}
+Non-diagonalizable operators (such as shear matrices) lack enough ordinary
+eigenvectors to span $V$. Replacing $Tv = \lambda v$ with $(T - \lambda I)^k v = 0$
+for some $k \ge 1$ restores a full basis of \emph{generalized eigenvectors}
+whenever $\F = \C$.
+\end{motivation}
+
+For any $T \in \mathcal{L}(V)$ with $n = \dim V$, the nested null spaces
+$\{0\} = \operatorname{null} T^0 \subseteq \operatorname{null} T \subseteq \dots$
+stabilize by step $n$: $\operatorname{null} T^n = \operatorname{null} T^{n+1}
+= \dots$ (Axler~8.1--8.3), yielding the Fitting decomposition
+\[
+  V = \operatorname{null} T^{\dim V} \oplus \operatorname{range} T^{\dim V}
+  \quad (\text{Axler~8.4}).
+\]
+
+\begin{definition}[generalized eigenvector and nilpotent operator; Axler~8.8, 8.14]\label{def:ch08-geneig}
+\leavevmode
+Let $T \in \mathcal{L}(V)$.
+\begin{enumerate}
+  \item For an eigenvalue $\lambda \in \F$ of $T$, a nonzero vector $v \in V$
+        is a \emph{generalized eigenvector} of $T$ corresponding to $\lambda$
+        if $(T - \lambda I)^k v = 0$ for some positive integer $k$.
+  \item $T$ is \emph{nilpotent} if $T^m = 0$ for some positive integer $m$
+        (equivalently, $0$ is the only eigenvalue when $\F = \C$, or
+        $T^{\dim V} = 0$, or $T$ has an upper-triangular matrix with $0$'s on
+        the diagonal; Axler~8.17, 8.18).
+\end{enumerate}
+\end{definition}
+
+Each generalized eigenvector corresponds to a unique eigenvalue (Axler~8.11),
+and generalized eigenvectors for distinct eigenvalues are linearly
+independent (Axler~8.12).
+
+\begin{theorem}[basis of generalized eigenvectors; Axler~8.9]\label{thm:ch08-genbasis}
+If $\F = \C$ and $V$ is finite-dimensional, then for every $T \in \mathcal{L}(V)$
+there exists a basis of $V$ consisting of generalized eigenvectors of $T$.
+\end{theorem}
+
+\subsection{Generalized Eigenspaces, Characteristic Polynomial, and Jordan Form}
+
+\begin{motivation}
+Grouping generalized eigenvectors by eigenvalue splits a complex vector
+space into $T$-invariant blocks. Inside each block, $T$ acts as $\lambda I$
+plus a nilpotent shift, producing both the Cayley--Hamilton Theorem and the
+Jordan canonical form.
+\end{motivation}
+
+\begin{definition}[generalized eigenspace and multiplicity; Axler~8.19, 8.23]\label{def:ch08-gspace}
+For $T \in \mathcal{L}(V)$ and $\lambda \in \F$, the \emph{generalized
+eigenspace} is $G(\lambda, T) = \{v \in V : (T - \lambda I)^k v = 0
+\text{ for some } k \ge 1\} = \operatorname{null}(T - \lambda I)^{\dim V}$
+(Axler~8.20). The (algebraic) \emph{multiplicity} of an eigenvalue $\lambda$
+is $\dim G(\lambda, T)$.
+\end{definition}
+
+\begin{theorem}[Generalized Eigenspace Decomposition and Block Diagonal Form; Axler~8.22, 8.25, 8.37]\label{thm:ch08-ged}
+\leavevmode
+Suppose $\F = \C$, $V$ is finite-dimensional, $T \in \mathcal{L}(V)$, and
+$\lambda_1, \dots, \lambda_m$ are the distinct eigenvalues of $T$.
+\begin{enumerate}
+  \item $V = G(\lambda_1, T) \oplus \dots \oplus G(\lambda_m, T)$, each
+        $G(\lambda_k, T)$ is invariant under $T$, and $(T - \lambda_k I)|_{G(\lambda_k, T)}$
+        is nilpotent.
+  \item The multiplicities sum to $\dim V$, and there exists a basis of $V$
+        (built from bases of each $G(\lambda_k, T)$) with respect to which
+        $\mathcal{M}(T)$ is block diagonal with upper-triangular blocks $A_k$
+        whose diagonal entries are all $\lambda_k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{definition}[characteristic polynomial; Axler~8.26]\label{def:ch08-charpoly}
+Suppose $\F = \C$, $T \in \mathcal{L}(V)$, and $\lambda_1, \dots, \lambda_m$
+are the distinct eigenvalues of $T$ with multiplicities $d_1, \dots, d_m$.
+The \emph{characteristic polynomial} of $T$ is
+\[
+  q(z) = (z - \lambda_1)^{d_1} \cdots (z - \lambda_m)^{d_m},
+\]
+which has degree $\dim V$ (Axler~8.28).
+\end{definition}
+
+\begin{theorem}[Cayley--Hamilton Theorem and square roots; Axler~8.29, 8.30, 8.39, 8.41]\label{thm:ch08-cayley}
+\leavevmode
+Suppose $\F = \C$ and $V$ is finite-dimensional.
+\begin{enumerate}
+  \item \emph{Cayley--Hamilton}: if $q$ is the characteristic polynomial of
+        $T \in \mathcal{L}(V)$, then $q(T) = 0$; hence $q$ is a polynomial
+        multiple of the minimal polynomial of $T$.
+  \item Every \emph{invertible} operator $T \in \mathcal{L}(V)$ has a square
+        root $R \in \mathcal{L}(V)$ ($R^2 = T$).
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[algebraic vs.\ geometric multiplicity, and missing square roots]\label{ex:ch08-mult-sqrt}
+For $T(z_1, z_2, z_3) = (6z_1 + 3z_2 + 4z_3, 6z_2 + 2z_3, 7z_3)$ on $\C^3$
+(Axler~8.24, 8.38), $\lambda = 6$ has geometric multiplicity
+$\dim E(6, T) = 1$ (only $(1,0,0)$ is an eigenvector) but algebraic
+multiplicity $\dim G(6, T) = 2$ (basis $(1,0,0), (0,1,0)$). Also, in
+Theorem~\ref{thm:ch08-cayley}(2), invertibility is essential: the nilpotent
+operator $S(z_1, z_2, z_3) = (z_2, z_3, 0)$ on $\C^3$ satisfies $S^2 \ne 0$
+and $S^3 = 0$, and has no square root $R$ (if $R^2 = S$, then
+$\dim\operatorname{null} R^2 = \dim\operatorname{null} S = 1$, so
+$\dim\operatorname{null} R \in \{0, 1\}$; $0$ would make $R$ and $S$
+invertible, while $1$ forces $\operatorname{null} R = \operatorname{null} R^2$
+and hence $\dim\operatorname{null} R^k = 1$ for all $k \ge 1$ by Axler~8.2,
+contradicting $R^6 = S^3 = 0$).
+\end{example}
+
+\begin{theorem}[Jordan Form; Axler~8.44--8.46]\label{thm:ch08-jordan}
+Suppose $\F = \C$, $V$ is finite-dimensional, and $T \in \mathcal{L}(V)$.
+There exists a \emph{Jordan basis} of $V$ with respect to which
+$\mathcal{M}(T)$ is block diagonal with \emph{Jordan blocks} $A_k$ of the
+form
+\[
+  A_k = \begin{bmatrix}
+    \lambda_k & 1 & & 0 \\
+    & \lambda_k & \ddots & \\
+    & & \ddots & 1 \\
+    0 & & & \lambda_k
+  \end{bmatrix}
+\]
+($1$'s on the superdiagonal, $\lambda_k$ on the diagonal, $0$'s elsewhere).
+\end{theorem}
+
+\subsection{Trace}
+
+\begin{motivation}
+While individual matrix entries change under a change of basis, the sum of
+the diagonal entries—the trace—remains completely invariant.
+\end{motivation}
+
+\begin{definition}[trace; Axler~8.47, 8.50, 8.51]\label{def:ch08-trace}
+The \emph{trace} of a square matrix $A \in \F^{n,n}$ is $\operatorname{tr} A =
+\sum_{j=1}^n A_{j,j}$. Because $\operatorname{tr}(AB) = \operatorname{tr}(BA)$
+for all $A \in \F^{m,n}$, $B \in \F^{n,m}$ (Axler~8.49), $\operatorname{tr}\mathcal{M}(T)$
+is independent of the choice of basis of $V$, defining the operator trace
+$\operatorname{tr} T \in \F$.
+\end{definition}
+
+\begin{theorem}[properties of trace; Axler~8.52, 8.54, 8.56, 8.57]\label{thm:ch08-trace}
+\leavevmode
+Suppose $V$ is finite-dimensional and $S, T \in \mathcal{L}(V)$.
+\begin{enumerate}
+  \item $\operatorname{tr} : \mathcal{L}(V) \to \F$ is a linear functional
+        with $\operatorname{tr}(ST) = \operatorname{tr}(TS)$.
+  \item If $\F = \C$, $\operatorname{tr} T$ equals the sum of all
+        eigenvalues of $T$ counted with multiplicity, and equals the negative
+        of the coefficient of $z^{\dim V - 1}$ in the characteristic
+        polynomial of $T$.
+  \item Over $\F \in \{\R, \C\}$ (when $V \ne \{0\}$), there do \emph{not}
+        exist $S, T \in \mathcal{L}(V)$ such that $ST - TS = I$, because
+        $\operatorname{tr}(ST - TS) = 0 \ne \dim V = \operatorname{tr} I$.
+\end{enumerate}
+\end{theorem}

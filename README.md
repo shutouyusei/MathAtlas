@@ -23,10 +23,10 @@ Rewriting what confused you is itself the study method.
 ## Notes
 
 - [Analysis](notes/analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, Chapters 1–12)
+- [Linear Algebra](notes/linear-algebra/README.md) — Summary of Sheldon Axler, _Linear Algebra Done Right (4th Edition)_ (`CC-BY-NC-4.0`, Chapters 1–9)
 
 ### Scaffolded (Robotics AI Track)
 
-- [Linear Algebra](notes/linear-algebra/README.md) — Sheldon Axler, _Linear Algebra Done Right (4th Edition)_ (`CC-BY-NC-4.0`)
 - [Multivariable Calculus](notes/multivariable-calculus/README.md) — Joel Feldman, Andrew Rechnitzer, and Elyse Yeager, _CLP-3 Multivariable Calculus_ (`CC-BY-NC-SA-4.0`)
 - [Probability & Statistics](notes/probability-statistics/README.md) — Jeremy Orloff and Jonathan Bloom, _18.05 Introduction to Probability and Statistics (Reading Notes)_ (`CC-BY-NC-SA-4.0`)
 - [Optimization](notes/optimization/README.md) — Changho Suh, _Convex Optimization for Machine Learning_ (`CC-BY-NC-4.0`)

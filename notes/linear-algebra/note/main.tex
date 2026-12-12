@@ -1,0 +1,64 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.7in, columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\usepackage{../../../tex/macros}
+
+\emergencystretch=1.5em
+\numberwithin{theorem}{section}
+
+\title{Linear Algebra Notes\\
+\large A Simple Guide to Linear Algebra Done Right}
+\author{Yusei Shuto}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{center}
+    \small
+    \textit{A simple, intuition-first summary of Sheldon Axler,
+    \href{https://doi.org/10.1007/978-3-031-41026-0}{\emph{Linear Algebra Done Right}}
+    (4th ed., Springer, 2024, \href{https://creativecommons.org/licenses/by-nc/4.0/}{CC BY-NC 4.0}).
+    Proofs and exercises are left out so you can focus on core ideas, definitions,
+    main theorems, and concrete examples.}
+
+    \end{center}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Motivation}
+\input{section/motivation}
+
+\input{section/ch01-vector-spaces}
+
+\input{section/ch02-finite-dimensional-spaces}
+
+\input{section/ch03-linear-maps}
+
+\input{section/ch04-polynomials}
+
+\input{section/ch05-eigenvalues-eigenvectors}
+
+\input{section/ch06-inner-product-spaces}
+
+\input{section/ch07-operators-inner-product}
+
+\input{section/ch08-operators-complex-spaces}
+
+\input{section/ch09-multilinear-algebra-determinants}
+
+\end{document}
