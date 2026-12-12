@@ -1,0 +1,88 @@
+\section{History and Review of Newtonian Mechanics}
+
+\subsection{Newtonian Laws, Inertial Frames, and First-Order Integrals}
+
+\begin{motivation}
+Classical mechanics begins with Newton's differential force law $\mathbf{F} = \dot{\mathbf{p}}$
+and its three first-order conservation integrals—linear momentum, angular
+momentum, and mechanical energy—before transitioning to the coordinate-free
+variational principles pioneered by Euler, Lagrange, and Hamilton (Cline Ch.~1).
+\end{motivation}
+
+\begin{definition}[Inertial frame and Newton's laws; Cline Secs.~2.2--2.3]\label{def:ch01-newton}
+\leavevmode
+\begin{enumerate}
+  \item An \emph{inertial reference frame} is a frame in which a force-free
+        particle moves with constant velocity ($\ddot{\mathbf{r}} = 0$). Any frame
+        moving at constant velocity relative to an inertial frame is also
+        inertial (Galilean relativity).
+  \item For a particle of mass $m$, position $\mathbf{r} \in \R^3$, and linear
+        momentum $\mathbf{p} = m\dot{\mathbf{r}}$ observed from an inertial frame,
+        Newton's second law reads $\mathbf{F} = \frac{d\mathbf{p}}{dt}$, and
+        interacting bodies obey action-reaction ($\mathbf{F}_{ij} = -\mathbf{F}_{ji}$).
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[First-order integrals and conservation laws; Cline Secs.~2.4--2.5]\label{thm:ch01-integrals}
+\leavevmode
+Assume motion is measured in an inertial frame and forces are integrable along
+the trajectory from state $1$ to state $2$:
+\begin{enumerate}
+  \item \emph{Linear impulse-momentum}: $\int_{t_1}^{t_2} \mathbf{F}\,dt = \mathbf{p}_2 - \mathbf{p}_1$.
+        If $\mathbf{F} = 0$, $\mathbf{p}$ is conserved.
+  \item \emph{Angular impulse-momentum}: With angular momentum $\mathbf{L} = \mathbf{r} \times \mathbf{p}$
+        and torque $\mathbf{N} = \mathbf{r} \times \mathbf{F}$,
+        $\frac{d\mathbf{L}}{dt} = \mathbf{N}$ and $\int_{t_1}^{t_2} \mathbf{N}\,dt = \mathbf{L}_2 - \mathbf{L}_1$.
+        If $\mathbf{N} = 0$, $\mathbf{L}$ is conserved.
+  \item \emph{Work-energy and conservative forces}: With kinetic energy
+        $T = \frac{1}{2}m\|\dot{\mathbf{r}}\|_2^2$, $\int_1^2 \mathbf{F}\cdot d\mathbf{r} = T_2 - T_1$.
+        If $\mathbf{F}(\mathbf{r})$ depends only on position and $\nabla \times \mathbf{F} = 0$
+        on a simply connected domain, then $\mathbf{F} = -\nabla U(\mathbf{r})$
+        is \emph{conservative} and total mechanical energy $E = T + U$ is conserved.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Many-Body Separation and the Virial Theorem}
+
+\begin{theorem}[Many-body center of mass and Virial Theorem; Cline Secs.~2.6--2.11]\label{thm:ch01-manybody}
+\leavevmode
+Consider $N$ particles with masses $m_i$, total mass $M = \sum_{i=1}^N m_i$,
+center of mass $\mathbf{R} = \frac{1}{M}\sum_{i=1}^N m_i \mathbf{r}_i$, and
+relative positions $\mathbf{r}_i' = \mathbf{r}_i - \mathbf{R}$:
+\begin{enumerate}
+  \item \emph{Center-of-mass decoupling}: If internal forces are pairwise equal,
+        opposite, and central (along $\mathbf{r}_i - \mathbf{r}_j$), then external
+        force governs only $\mathbf{R}$ ($M\ddot{\mathbf{R}} = \mathbf{F}_{\text{ext}}$),
+        while total angular momentum $\mathbf{L} = \mathbf{R} \times M\dot{\mathbf{R}} + \sum_i \mathbf{r}_i' \times \mathbf{p}_i'$
+        and kinetic energy $T = \frac{1}{2}M\|\dot{\mathbf{R}}\|_2^2 + \sum_i \frac{1}{2}m_i\|\dot{\mathbf{r}}_i'\|_2^2$
+        separate cleanly into center-of-mass and internal parts.
+  \item \emph{Virial Theorem}: If particle positions and velocities remain
+        bounded for all $t \ge 0$ (or are periodic), the long-time averages satisfy
+        \[
+          \langle T \rangle = -\frac{1}{2}\left\langle \sum_{i=1}^N \mathbf{F}_i \cdot \mathbf{r}_i \right\rangle.
+        \]
+        For central power-law potentials $U(r) \propto r^{n+1}$, $2\langle T \rangle = (n+1)\langle U \rangle$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Virial relation for harmonic vs.\ gravitational systems; Cline Sec.~2.11]\label{ex:ch01-virial}
+For a bounded harmonic oscillator ($n = 1$, $U(r) = \frac{1}{2}kr^2$),
+Theorem~\ref{thm:ch01-manybody}(2) gives $\langle T \rangle = \langle U \rangle$.
+For a bound gravitational two-body orbit ($n = -2$, $U(r) = -k/r$), it gives
+$\langle T \rangle = -\frac{1}{2}\langle U \rangle$, so average total energy is
+$\langle E \rangle = -\langle T \rangle < 0$.
+\end{example}
+
+\begin{example}[Failure modes: non-inertial frame and non-conservative work]\label{ex:ch01-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Non-inertial acceleration}: Inside an accelerating elevator
+        ($\ddot{z}_{\text{frame}} = a_0 \neq 0$), a stationary ball experiences
+        nonzero relative acceleration without any physical force—violating
+        $\mathbf{F} = m\mathbf{a}$ unless inertial fictitious forces are added.
+  \item \emph{Unbounded systems violate the Virial Theorem}: A scattering particle
+        escaping to $r \to \infty$ violates the boundedness hypothesis on
+        $\sum \mathbf{p}_i \cdot \mathbf{r}_i$, so $\langle T \rangle = -\frac{1}{2}\langle \sum \mathbf{F}_i \cdot \mathbf{r}_i \rangle$
+        fails.
+\end{enumerate}
+\end{example}

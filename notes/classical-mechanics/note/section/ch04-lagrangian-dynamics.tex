@@ -1,0 +1,72 @@
+\section{Lagrangian Dynamics}
+
+\subsection{d'Alembert's Principle and the Euler--Lagrange Equations}
+
+\begin{motivation}
+Rigid robots and constrained mechanisms carry internal reaction forces (joint
+torques, track normals) that do zero virtual work along permitted motions.
+d'Alembert's principle and Hamilton's principle eliminate those unknown constraint
+forces automatically, turning dynamics into scalar differentiation of $L = T - U$.
+\end{motivation}
+
+\begin{definition}[Generalized coordinates, holonomic constraints, and Lagrangian; Cline Secs.~6.1--6.5]\label{def:ch04-lag}
+\leavevmode
+Consider $N$ particles at positions $\mathbf{r}_i(q_1, \dots, q_n, t)$ parametrized
+by $n$ generalized coordinates $q = (q_1, \dots, q_n)^\top$.
+\begin{enumerate}
+  \item A constraint is \emph{holonomic} if it can be written as algebraic
+        equations $g_k(q, t) = 0$ ($k = 1, \dots, m$); otherwise it is
+        \emph{nonholonomic} (e.g., rolling without slipping or inequality bounds).
+        Holonomic systems with $m$ independent constraints have $s = n - m$
+        degrees of freedom.
+  \item For kinetic energy $T(q, \dot{q}, t)$ and scalar potential $U(q, t)$
+        (representing conservative forces $\mathbf{F}_i^c = -\nabla_i U$, or a
+        velocity-dependent potential such as electromagnetic Lorentz force), the
+        standard \emph{Lagrangian} is $L(q, \dot{q}, t) := T - U$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Euler--Lagrange equations from d'Alembert's and Hamilton's principles; Cline Secs.~6.3--6.6]\label{thm:ch04-el}
+\leavevmode
+Assume smooth generalized coordinates $q(t)$ and virtual displacements $\delta q_j$
+respecting instantaneous constraints, where constraint forces do zero total
+virtual work ($\sum_i \mathbf{F}_i^{\text{con}} \cdot \delta\mathbf{r}_i = 0$):
+\begin{enumerate}
+  \item \emph{d'Alembert's Principle}: $\sum_{i=1}^N (\mathbf{F}_i^{\text{act}} - \dot{\mathbf{p}}_i) \cdot \delta\mathbf{r}_i = 0$.
+  \item \emph{Independent minimal coordinates ($s = n - m$)}: If all $s$
+        coordinates $q_j$ are independent and all non-constraint forces derive
+        from $U(q,t)$, Hamilton's principle $\delta \int_{t_1}^{t_2} L\,dt = 0$
+        from Section~3 yields
+        \[
+          \frac{d}{dt}\left(\frac{\partial L}{\partial \dot{q}_j}\right) - \frac{\partial L}{\partial q_j} = 0, \quad j = 1, \dots, s.
+        \]
+  \item \emph{General form with holonomic multipliers and excluded forces}: For $n$
+        coordinates with $m$ holonomic constraints $g_k(q, t) = 0$ and remaining
+        nonconservative or nonholonomic generalized forces
+        $Q_j^{\text{EXC}} = \sum_{i=1}^N \mathbf{F}_i^{\text{EXC}} \cdot \frac{\partial \mathbf{r}_i}{\partial q_j}$,
+        \begin{align*}
+          \frac{d}{dt}\left(\frac{\partial L}{\partial \dot{q}_j}\right) - \frac{\partial L}{\partial q_j}
+          &= \sum_{k=1}^m \lambda_k(t)\frac{\partial g_k}{\partial q_j} + Q_j^{\text{EXC}}
+        \end{align*}
+        for $j = 1, \dots, n$,
+        where $Q_j^{\text{HC}} = \sum_{k=1}^m \lambda_k \frac{\partial g_k}{\partial q_j}$
+        recovers the generalized holonomic constraint forces.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Planar manipulator / spherical pendulum dynamics; Cline Secs.~6.7--6.8]\label{ex:ch04-manip}
+For an unconstrained multi-link robot arm with generalized coordinates $q \in \R^s$,
+kinetic energy $T = \frac{1}{2}\dot{q}^\top M(q)\dot{q}$ (positive definite inertia
+matrix $M(q) \succ 0$), potential $U(q)$, and joint torques $\tau = Q^{\text{EXC}}$,
+Theorem~\ref{thm:ch04-el} expands directly into the robotics manipulator equation
+$M(q)\ddot{q} + C(q, \dot{q})\dot{q} + \nabla U(q) = \tau$.
+\end{example}
+
+\begin{example}[Counterexample: nonholonomic constraint plugged into $L$; Cline Sec.~6.9]\label{ex:ch04-fail}
+A vertical disk of radius $R$ rolling without slipping on a plane obeys
+nonholonomic constraints $\dot{x} - R\dot{\phi}\cos\psi = 0$ and $\dot{y} - R\dot{\phi}\sin\psi = 0$.
+Because these differential constraints are non-integrable, we \emph{cannot}
+eliminate $(x, y)$ from $L$ before varying, nor solve them via algebraic $g_k(q) = 0$;
+instead, the differential constraint $a_{kj}(q)\delta q_j = 0$ enters on the
+right-hand side of Theorem~\ref{thm:ch04-el}(3) as $\sum_k \lambda_k a_{kj}(q)$.
+\end{example}
