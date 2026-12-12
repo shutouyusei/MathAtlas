@@ -1,0 +1,75 @@
+\section{Deterministic Sampling: DDIM and Probability Flow}
+
+DDPM (Section~2) samples stochastically at every reverse step to track the posterior conditional $p(x_{t-\Delta t} \mid x_t)$.
+However, a deterministic map $F_t$ satisfies Definition~\ref{def:ch01-rev} (Section~1) whenever its pushforward $F_{t\sharp} p_t$ equals the target marginal $p_{t-\Delta t}$.
+Here we derive the deterministic DDIM sampler—from a single Dirac mass, through density-weighted velocity fields for two-point mixtures, to the continuous Probability Flow ODE—and contrast DDPM, DDIM, and empirical risk memorization.
+
+\subsection{The Deterministic DDIM Sampler}
+
+\begin{definition}[DDIM reverse sampler; Nakkiran et al.\ Sec.~3, Alg.~2]\label{def:ch03-ddim}
+Using the Gaussian forward process (Definition~\ref{def:ch01-fwd}, Section~1) with $\sigma_t = \sigma_q \sqrt{t}$ and learned MMSE predictor $f_\theta(x_t, t) \approx \mu_{t-\Delta t}(x_t) = \E[x_{t-\Delta t} \mid x_t]$ (Section~2), initialize $x_1 \sim \mathcal{N}(0, \sigma_q^2 I_d)$ and iterate deterministically for $t = 1, 1-\Delta t, \dots, \Delta t$:
+\begin{align*}
+  \hat{x}_{t-\Delta t} &:= F_t(\hat{x}_t) = \hat{x}_t + \lambda_t\bigl(f_\theta(\hat{x}_t, t) - \hat{x}_t\bigr), \\
+  \lambda_t &:= \frac{\sigma_t}{\sigma_{t-\Delta t} + \sigma_t}.
+\end{align*}
+Equivalently, defining the instantaneous velocity field $v_t(z) := \frac{\lambda_t}{\Delta t}(\E[x_{t-\Delta t} \mid x_t = z] - z)$ gives the Euler transport step $\hat{x}_{t-\Delta t} = \hat{x}_t + v_t(\hat{x}_t)\,\Delta t$.
+\end{definition}
+
+Note that $\lim_{\Delta t \to 0} \lambda_t = \frac{1}{2}$, whereas the DDPM mean step corresponds to step multiplier $1$ plus injected Gaussian noise.
+
+\subsection{From Single Point Masses to Gas Velocity Fields}
+
+Why does the deterministic step $F_t$ satisfy $F_{t\sharp} p_t \approx p_{t-\Delta t}$? Nakkiran et al.\ build correctness from single Dirac targets up to mixtures using particle/gas transport.
+
+\begin{theorem}[Single-point DDIM exactness; Nakkiran et al.\ Sec.~3.1 \& App.~B.3, Claims~3 \& 5]\label{thm:ch03-point}
+Let $p_0 = \delta_{x_0}$ be a single point mass at $x_0 \in \R^d$, so $x_t \sim \mathcal{N}(x_0, \sigma_t^2 I_d)$ and $x_{t-\Delta t} \sim \mathcal{N}(x_0, \sigma_{t-\Delta t}^2 I_d)$ under Definition~\ref{def:ch01-fwd}. Then for every step size $\Delta t > 0$:
+\begin{enumerate}
+  \item Because $(x_{t-\Delta t}, x_t)$ are jointly Gaussian, $\E[x_{t-\Delta t} \mid x_t] = x_0 + \frac{\sigma_{t-\Delta t}^2}{\sigma_t^2}(x_t - x_0)$.
+  \item The exact DDIM update $F_t(x_t) = x_t + \lambda_t(\E[x_{t-\Delta t} \mid x_t] - x_t)$ equals the exact variance-rescaling map
+        \[
+          G_t[x_0](x_t) := x_0 + \frac{\sigma_{t-\Delta t}}{\sigma_t}(x_t - x_0),
+        \]
+        so $F_{t\sharp} p_t = G_t[x_0]_\sharp p_t = p_{t-\Delta t}$ identically.
+\end{enumerate}
+\end{theorem}
+
+When $p_0 = \frac{1}{2}\delta_a + \frac{1}{2}\delta_b$ is a two-point mixture ($p_t = \frac{1}{2}\mathcal{N}(a, \sigma_t^2 I_d) + \frac{1}{2}\mathcal{N}(b, \sigma_t^2 I_d)$), each component has its own valid velocity field $v_t^{[a]}$ and $v_t^{[b]}$. Viewing components as two overlapping gases of particles, the combined gas transports $p_t \to p_{t-\Delta t}$ (for infinitesimal $\Delta t$) under the \emph{density-weighted} velocity:
+\begin{align*}
+  v_t^*(x_t) &:= v_t^{[a]}(x_t)\,\P(x_0 = a \mid x_t) + v_t^{[b]}(x_t)\,\P(x_0 = b \mid x_t) \\
+             &= \lambda_t\,\E_{x_0 \sim p_0}\!\left[\frac{x_{t-\Delta t} - x_t}{\Delta t} \,\middle|\, x_t\right] = v_t(x_t),
+\end{align*}
+showing that the DDIM update matches the marginal mixture transport velocity automatically.
+
+\subsection{Probability Flow ODE and DDPM Contrast}
+
+For any diffusion SDE $dx = f(x, t)\,dt + g(t)\,dw$ (Section~2), Song et al.\ (2020) establish an ordinary differential equation sharing the exact same marginal densities $\{p_t\}_{t \in [0,1]}$ at every time $t$.
+
+\begin{proposition}[Probability Flow ODE; Nakkiran et al.\ Sec.~3.5 \& App.~B.2]\label{prop:ch03-pfode}
+Assuming $p_t(x) > 0$ is smooth and satisfies the Fokker--Planck equation for $dx = f(x,t)\,dt + g(t)\,dw$, trajectories of the deterministic \emph{Probability Flow ODE} (PF-ODE)
+\[
+  \frac{dx}{dt} = \tilde{f}(x, t) := f(x, t) - \frac{1}{2}g(t)^2 \nabla_x \log p_t(x)
+\]
+have marginal distribution $p_t$ for all $t \in [0, 1]$. For the simple diffusion $f \equiv 0$, $g \equiv \sigma_q$, Tweedie's identity (Section~2) turns this into
+\[
+  \frac{dx}{dt} = -\frac{1}{2}\sigma_q^2 \nabla_x \log p_t(x) = -\frac{1}{2t}\,\E[x_0 - x_t \mid x_t],
+\]
+whose backward Euler discretization with $\lambda_t \to 1/2$ recovers Definition~\ref{def:ch03-ddim}.
+\end{proposition}
+
+\textbf{DDPM vs.\ DDIM:} Both algorithms use the \emph{same trained denoiser} $f_\theta(x_t, t)$ and move in the same mean direction, yet behave very differently across noise initializations. Under large $\sigma_q$, ideal DDPM mixes across $x_1$ so $p(x_0 \mid x_1) \approx p_0$ independently of $x_1$, whereas DDIM defines a \emph{unique, deterministic} smooth map from $x_1 \sim \mathcal{N}(0, \sigma_q^2 I_d)$ to $\hat{x}_0$.
+
+\subsection{Generalization and Memorization}
+
+Training $f_\theta$ by unconstrained Empirical Risk Minimization (ERM) on a finite training set $\{x_0^{(1)}, \dots, x_0^{(N)}\}$ makes the empirical optimal denoiser point exclusively toward training samples, collapsing generated trajectories onto memorized training points rather than the underlying data manifold (e.g., for small $N = 10$ on a 2D spiral in Nakkiran et al.\ Sec.~3.7). Implicit or explicit regularization (finite capacity, SGD noise, and larger $N$) is essential for smooth manifold generalization.
+
+\begin{example}[Closed-form 1D DDIM transport for a point mass and two-point mixture; Nakkiran et al.\ Secs.~3.1, 3.3]\label{ex:ch03-mix}
+For $p_0 = \delta_{x_0}$ with $x_0 = 2$ and $\sigma_t = \sqrt{t}$, Theorem~\ref{thm:ch03-point} maps $x_t$ at $t = 1$ ($\sigma_1 = 1$) to $t - \Delta t = 0.25$ ($\sigma_{0.25} = 0.5$) via $G_t(x_1) = 2 + 0.5(x_1 - 2) = 1 + 0.5x_1$, halving the offset around $x_0 = 2$ cleanly without injected noise. For $p_0 = \frac{1}{2}\delta_{-2} + \frac{1}{2}\delta_{+2}$ at $x_t = +2$, $\P(x_0 = 2 \mid x_t = 2) > \P(x_0 = -2 \mid x_t = 2)$, so $v_t^*(2)$ pulls particles much more strongly toward $+2$ than $-2$.
+\end{example}
+
+\begin{example}[Failure modes: unweighted gas averaging and ERM memorization]\label{ex:ch03-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Naively averaging component velocities}: Setting $v_{\mathrm{bad}} = \frac{1}{2}v_t^{[a]} + \frac{1}{2}v_t^{[b]}$ (ignoring posterior responsibilities $\P(x_0 = a \mid x_t)$) pulls points near mode $a$ halfway toward $b$, destroying bimodal mass separation.
+  \item \emph{Zero-regularization ERM collapse}: Exactly minimizing the empirical denoising loss on $N$ training points sets $p_0$ to the empirical measure $\frac{1}{N}\sum_{k=1}^N \delta_{x_0^{(k)}}$; ideal PF-ODE integration then reproduces training examples verbatim instead of novel samples.
+\end{enumerate}
+\end{example}

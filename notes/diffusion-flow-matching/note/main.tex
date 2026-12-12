@@ -1,0 +1,56 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.7in, columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\usepackage{../../../tex/macros}
+
+\emergencystretch=1.5em
+\numberwithin{theorem}{section}
+
+\title{Generative Modeling Notes\\
+\large A Simple Guide to Step-by-Step Diffusion and Flow Matching}
+\author{Yusei Shuto}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{center}
+    \small
+    \textit{A simple, intuition-first summary of Preetum Nakkiran, Arwen Bradley, Hattie Zhou, and Madhu Advani,
+    \href{https://arxiv.org/abs/2406.08929}{\emph{Step-by-Step Diffusion: An Elementary Tutorial}}
+    (arXiv:2406.08929v2, 2024, \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}).
+    Formal proofs and exercises are left out so you can focus on core definitions,
+    exact hypotheses, reverse samplers, flow matching, and concrete examples.}
+
+    \end{center}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Motivation}
+\input{section/motivation}
+
+\input{section/ch01-fundamentals-of-diffusion}
+
+\input{section/ch02-stochastic-sampling-ddpm}
+
+\input{section/ch03-deterministic-sampling-ddim}
+
+\input{section/ch04-flow-matching}
+
+\input{section/ch05-diffusion-in-practice}
+
+\end{document}
