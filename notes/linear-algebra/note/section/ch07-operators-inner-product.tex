@@ -1,0 +1,196 @@
+\section{Operators on Inner Product Spaces}
+
+Throughout this chapter, $V$ and $W$ denote nonzero finite-dimensional inner
+product spaces over $\F \in \{\R, \C\}$.
+
+\subsection{Adjoints, Self-Adjoint and Normal Operators, and Spectral Theorems}
+
+\begin{motivation}
+In an inner product space, every linear map $T : V \to W$ has a natural
+partner $T^* : W \to V$ called its adjoint. Operators that equal their
+adjoint (self-adjoint) or commute with it (normal) generalize symmetric and
+normal matrices, and the Spectral Theorem guarantees an orthonormal basis
+of eigenvectors for them.
+\end{motivation}
+
+\begin{definition}[adjoint; Axler~7.1]\label{def:ch07-adjoint}
+Suppose $T \in \mathcal{L}(V, W)$. The \emph{adjoint} of $T$ is the linear
+map $T^* \in \mathcal{L}(W, V)$ uniquely defined by
+\[
+  \langle Tv, w \rangle = \langle v, T^* w \rangle \quad
+  \text{for all } v \in V,\ w \in W.
+\]
+\end{definition}
+
+With respect to orthonormal bases of $V$ and $W$, $\mathcal{M}(T^*) =
+(\mathcal{M}(T))^*$, the conjugate transpose of $\mathcal{M}(T)$ (Axler~7.7,
+7.9). Moreover, $(S + T)^* = S^* + T^*$, $(\lambda T)^* =
+\overline{\lambda}\,T^*$, $(T^*)^* = T$, $(ST)^* = T^* S^*$,
+$\operatorname{null} T^* = (\operatorname{range} T)^\perp$, and
+$\operatorname{range} T^* = (\operatorname{null} T)^\perp$ (Axler~7.5, 7.6).
+
+\begin{definition}[self-adjoint and normal operators; Axler~7.10, 7.18]\label{def:ch07-sa-normal}
+\leavevmode
+Let $T \in \mathcal{L}(V)$.
+\begin{enumerate}
+  \item $T$ is \emph{self-adjoint} (Hermitian) if $T = T^*$.
+  \item $T$ is \emph{normal} if $T$ commutes with its adjoint: $TT^* = T^* T$.
+\end{enumerate}
+\end{definition}
+
+Every self-adjoint operator is normal, and every eigenvalue of a
+self-adjoint operator is real (Axler~7.12). Furthermore:
+\begin{itemize}
+  \item On a complex inner product space $V$, $\langle Tv, v \rangle = 0$
+        for all $v \in V$ implies $T = 0$ (Axler~7.13). On a real inner
+        product space this fails (e.g., $90^\circ$ rotation on $\R^2$ satisfies
+        $\langle Tv, v \rangle = 0$ for all $v$); adding that $T$ is
+        self-adjoint restores $T = 0$ over both $\R$ and $\C$ (Axler~7.16).
+  \item $T \in \mathcal{L}(V)$ is normal if and only if $\|Tv\| = \|T^* v\|$
+        for all $v \in V$; eigenvectors of a normal operator for distinct
+        eigenvalues are orthogonal (Axler~7.20, 7.22).
+\end{itemize}
+
+\begin{theorem}[Real and Complex Spectral Theorems; Axler~7.29, 7.31]\label{thm:ch07-spectral}
+\leavevmode
+Let $T \in \mathcal{L}(V)$ where $V$ is a nonzero finite-dimensional inner
+product space over $\F$.
+\begin{enumerate}
+  \item \emph{Real Spectral Theorem ($\F = \R$)}: $T$ is self-adjoint if and
+        only if $V$ has an orthonormal basis consisting of eigenvectors of $T$
+        (equivalently, $\mathcal{M}(T)$ is diagonal in some orthonormal basis).
+  \item \emph{Complex Spectral Theorem ($\F = \C$)}: $T$ is normal if and
+        only if $V$ has an orthonormal basis consisting of eigenvectors of $T$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Real Spectral Theorem fails for non-self-adjoint normal operators]\label{ex:ch07-rot-fail}
+On $\R^2$, the $90^\circ$ rotation $T(x, y) = (-y, x)$ has $T^* = -T$, so
+$TT^* = I = T^* T$: $T$ is normal. Yet $T$ has no real eigenvalues
+(Example~\ref{ex:ch05-rotation}), so it has no diagonal matrix in any real
+basis. Symmetry ($T = T^*$) is essential in the Real Spectral Theorem.
+\end{example}
+
+\subsection{Positive Operators, Isometries, QR, and Cholesky}
+
+\begin{motivation}
+Positive operators generalize nonnegative real numbers and covariance
+matrices; unitary operators generalize rotations and reflections. Together
+they yield two workhorse matrix factorizations in numerical robotics: QR and
+Cholesky.
+\end{motivation}
+
+\begin{definition}[positive operator and square root; Axler~7.34, 7.36, 7.39, 7.40]\label{def:ch07-pos}
+An operator $T \in \mathcal{L}(V)$ is \emph{positive} (positive
+semidefinite) if $T$ is self-adjoint and $\langle Tv, v \rangle \ge 0$ for
+all $v \in V$. (Note: over $\C$, $\langle Tv, v \rangle \ge 0$ for all $v$
+automatically implies $T = T^*$.) Every positive operator $T$ has a unique
+positive square root $\sqrt{T}$ satisfying $(\sqrt{T})^2 = T$.
+\end{definition}
+
+A self-adjoint operator $T \in \mathcal{L}(V)$ is positive and
+invertible (positive definite) if and only if $\langle Tv, v \rangle > 0$
+for all $v \ne 0$ (Axler~7.61). For positive $T$, $\langle Tv, v \rangle = 0$
+implies $Tv = 0$ (Axler~7.43).
+
+\begin{definition}[isometry and unitary operator; Axler~7.44, 7.51, 7.56]\label{def:ch07-unitary}
+\leavevmode
+\begin{enumerate}
+  \item A linear map $S \in \mathcal{L}(V, W)$ is an \emph{isometry} if
+        $\|Sv\| = \|v\|$ for all $v \in V$ (equivalently, $\langle Su, Sv \rangle
+        = \langle u, v \rangle$, or $S^* S = I_V$; Axler~7.49).
+  \item An operator $S \in \mathcal{L}(V)$ is \emph{unitary} if it is an
+        invertible isometry (equivalently, $S^* S = SS^* = I$, or $S$ maps
+        an orthonormal basis to an orthonormal basis). Every eigenvalue
+        $\lambda$ of a unitary operator satisfies $|\lambda| = 1$ (Axler~7.54).
+  \item A square matrix $Q \in \F^{n,n}$ is \emph{unitary} (orthogonal when
+        $\F = \R$) if $Q^* Q = I$ (Axler~7.57).
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[QR and Cholesky factorizations; Axler~7.58, 7.62, 7.63]\label{thm:ch07-qr-chol}
+\leavevmode
+\begin{enumerate}
+  \item \emph{QR factorization}: if $A \in \F^{n,n}$ has linearly independent
+        columns, there exist a unitary matrix $Q \in \F^{n,n}$ and an
+        upper-triangular matrix $R \in \F^{n,n}$ with positive diagonal
+        entries such that $A = QR$ (constructed via Gram--Schmidt).
+  \item \emph{Cholesky factorization}: if $B \in \F^{n,n}$ is positive
+        definite ($B^* = B$ and $\langle Bx, x \rangle > 0$ for $x \ne 0$),
+        there exists a unique upper-triangular matrix $R \in \F^{n,n}$ with
+        positive diagonal entries such that $B = R^* R$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Singular Value Decomposition and Its Consequences}
+
+\begin{motivation}
+The Spectral Theorem only diagonalizes normal operators on a single space
+$V$. What about an arbitrary rectangular linear map $T : V \to W$? Allowing
+different orthonormal bases in the input space $V$ and output space $W$, the
+Singular Value Decomposition (SVD) diagonalizes \emph{every} linear map,
+explaining operator norms, best low-rank approximations, polar
+decomposition, and volume distortion.
+\end{motivation}
+
+For any $T \in \mathcal{L}(V, W)$, $T^* T \in \mathcal{L}(V)$ is positive
+with $\operatorname{null}(T^* T) = \operatorname{null} T$,
+$\operatorname{range}(T^* T) = \operatorname{range} T^*$, and
+$\dim \operatorname{range} T^* = \dim \operatorname{range} T =
+\dim \operatorname{range}(T^* T)$ (Axler~7.64).
+
+\begin{definition}[singular values; Axler~7.65, 7.68]\label{def:ch07-sv}
+The \emph{singular values} of $T \in \mathcal{L}(V, W)$ are the nonnegative
+square roots $s_1 \ge s_2 \ge \dots \ge s_n \ge 0$ ($n = \dim V$) of the
+eigenvalues of $T^* T$, repeated according to multiplicity. The number of
+positive singular values equals $\dim \operatorname{range} T$.
+\end{definition}
+
+\begin{theorem}[Singular Value Decomposition (SVD); Axler~7.70, 7.75, 7.80]\label{thm:ch07-svd}
+\leavevmode
+Suppose $T \in \mathcal{L}(V, W)$ has positive singular values
+$s_1 \ge \dots \ge s_m > 0$ ($m = \dim \operatorname{range} T$).
+\begin{enumerate}
+  \item There exist orthonormal lists $e_1, \dots, e_m$ in $V$ and
+        $f_1, \dots, f_m$ in $W$ such that for all $v \in V$ and $w \in W$,
+        \begin{align*}
+          Tv &= \sum_{k=1}^m s_k \langle v, e_k \rangle f_k, \\
+          T^* w &= \sum_{k=1}^m s_k \langle w, f_k \rangle e_k,
+        \end{align*}
+        and the pseudoinverse is
+        $T^\dagger w = \sum_{k=1}^m s_k^{-1} \langle w, f_k \rangle e_k$.
+  \item \emph{Matrix SVD}: every $A \in \F^{p,n}$ of rank $m \ge 1$ factors
+        as $A = U \Sigma V^*$ with $U \in \F^{p,m}$ and $V \in \F^{n,m}$
+        having orthonormal columns and $\Sigma = \operatorname{diag}(s_1, \dots, s_m)$
+        (or full-size $U \in \F^{p,p}$, $V \in \F^{n,n}$ unitary).
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[computing SVD explicitly; Axler~7.79]\label{ex:ch07-svd}
+For $T(x_1, x_2, x_3, x_4) = (-5x_4, 0, x_1 + x_2)$ from $\F^4$ to $\F^3$,
+$T^* T$ has nonzero eigenvalues $25$ and $2$, giving singular values
+$s_1 = 5$, $s_2 = \sqrt{2}$, $s_3 = s_4 = 0$, input directions
+$e_1 = (0,0,0,-1)$, $e_2 = \tfrac{1}{\sqrt{2}}(1,1,0,0)$, and output
+directions $f_1 = (1,0,0)$, $f_2 = (0,0,1)$.
+\end{example}
+
+\begin{theorem}[norms, best low-rank approximation, polar decomposition, and volume; Axler~7.86, 7.88, 7.91--7.93, 7.99, 7.111]\label{thm:ch07-svd-conseq}
+\leavevmode
+Let $T \in \mathcal{L}(V, W)$ have positive singular values $s_1 \ge \dots
+\ge s_m$.
+\begin{enumerate}
+  \item \emph{Operator norm}: $\|T\| = \max\{\|Tv\| : \|v\| \le 1\} = s_1$,
+        and $\|T^*\| = \|T\|$.
+  \item \emph{Eckart--Young best approximation}: if $1 \le k < m$, among all
+        $S \in \mathcal{L}(V, W)$ with $\dim \operatorname{range} S \le k$,
+        the minimum of $\|T - S\|$ is $s_{k+1}$, achieved by truncating the
+        SVD to its top $k$ terms: $S_k v = \sum_{j=1}^k s_j \langle v, e_j \rangle f_j$.
+  \item \emph{Polar decomposition}: when $W = V$, there exists a unitary
+        operator $S \in \mathcal{L}(V)$ such that $T = S\sqrt{T^* T}$.
+  \item \emph{Geometry and volume}: if $W = V$ and $T$ is invertible, $T$
+        maps the unit ball $\{v \in V : \|v\| < 1\}$ onto an ellipsoid with
+        principal semi-axes $s_1 f_1, \dots, s_n f_n$; when $\F = \R$,
+        $\operatorname{volume} T(\Omega) = (s_1 \cdots s_n)\operatorname{volume}\Omega$
+        for every measurable region $\Omega \subseteq V$.
+\end{enumerate}
+\end{theorem}

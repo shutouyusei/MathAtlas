@@ -1,0 +1,181 @@
+\section{Eigenvalues and Eigenvectors}
+
+\subsection{Invariant Subspaces and Minimal Polynomials}
+
+\begin{motivation}
+An \emph{operator} is a linear map $T \in \mathcal{L}(V)$ from a vector space
+to itself (Axler~5.1). To understand $T$, we look for directions or subspaces
+that $T$ leaves inside themselves. The simplest nonzero invariant subspaces
+are one-dimensional lines: vectors scaled by $T$ without changing direction.
+\end{motivation}
+
+\begin{definition}[invariant subspace, eigenvalue, eigenvector; Axler~5.2, 5.5, 5.8]\label{def:ch05-eigen}
+\leavevmode
+Let $T \in \mathcal{L}(V)$.
+\begin{enumerate}
+  \item A subspace $U \subseteq V$ is \emph{invariant under $T$} if $Tu \in U$
+        for every $u \in U$ (so $T|_U$ is an operator on $U$).
+  \item A scalar $\lambda \in \F$ is an \emph{eigenvalue} of $T$ if there
+        exists $v \in V$ with $v \ne 0$ and $Tv = \lambda v$. Such a nonzero
+        vector $v$ is an \emph{eigenvector} of $T$ corresponding to $\lambda$.
+\end{enumerate}
+\end{definition}
+
+When $V$ is finite-dimensional, $\lambda \in \F$ is an eigenvalue of $T$ if
+and only if $T - \lambda I$ is not injective, which is equivalent to $T - \lambda I$
+not being surjective or invertible (Axler~5.7). Eigenvectors corresponding to
+distinct eigenvalues are linearly independent (Axler~5.11), so an operator on
+a finite-dimensional space $V$ has at most $\dim V$ distinct eigenvalues
+(Axler~5.12).
+
+\begin{example}[eigenvalues depend on the field $\F$; Axler~5.9, 5.20]\label{ex:ch05-rotation}
+Let $T \in \mathcal{L}(\F^2)$ be the $90^\circ$ rotation $T(w, z) = (-z, w)$.
+\begin{itemize}
+  \item If $\F = \R$, $T$ rotates every nonzero vector by $90^\circ$, so $T$
+        has \emph{no} real eigenvalues.
+  \item If $\F = \C$, $T$ has eigenvalues $i$ and $-i$, with eigenvectors
+        $(1, -i)$ and $(1, i)$.
+\end{itemize}
+Finite-dimensionality also matters: on the infinite-dimensional complex space
+$\mathcal{P}(\C)$, $(Tp)(z) = zp(z)$ raises the degree of any nonzero
+polynomial by $1$, so $T$ has no eigenvalues at all.
+\end{example}
+
+For $p(z) = a_0 + a_1 z + \dots + a_m z^m \in \mathcal{P}(\F)$, we define
+the operator $p(T) = a_0 I + a_1 T + \dots + a_m T^m \in \mathcal{L}(V)$
+(Axler~5.14), where $T^0 = I$. Then $(pq)(T) = p(T)q(T) = q(T)p(T)$
+(Axler~5.17), and $\operatorname{null} p(T)$ and $\operatorname{range} p(T)$
+are invariant under $T$ (Axler~5.18).
+
+\begin{theorem}[existence of eigenvalues; Axler~5.19, 5.34]\label{thm:ch05-exist-eig}
+\leavevmode
+\begin{enumerate}
+  \item Every operator on a finite-dimensional nonzero \emph{complex} vector
+        space has at least one eigenvalue.
+  \item Every operator on a finite-dimensional \emph{odd-dimensional} real
+        vector space has at least one eigenvalue.
+\end{enumerate}
+\end{theorem}
+
+A polynomial is \emph{monic} if its leading coefficient is $1$ (Axler~5.21).
+
+\begin{definition}[minimal polynomial; Axler~5.22, 5.24]\label{def:ch05-minpoly}
+Suppose $V$ is finite-dimensional and $T \in \mathcal{L}(V)$. There is a
+unique monic polynomial $p \in \mathcal{P}(\F)$ of smallest degree such that
+$p(T) = 0$; its degree is at most $\dim V$ (if $V \ne \{0\}$, $\deg p \ge 1$).
+This $p$ is the \emph{minimal polynomial} of $T$.
+\end{definition}
+
+\begin{theorem}[properties of the minimal polynomial; Axler~5.27, 5.29, 5.31, 5.32]\label{thm:ch05-minpoly}
+\leavevmode
+Suppose $V$ is finite-dimensional, $T \in \mathcal{L}(V)$, and $p$ is the
+minimal polynomial of $T$.
+\begin{enumerate}
+  \item The eigenvalues of $T$ in $\F$ are precisely the zeros of $p$ in $\F$.
+        If $\F = \C$, then $p(z) = (z - \lambda_1)\cdots(z - \lambda_m)$
+        where $\lambda_1, \dots, \lambda_m$ are eigenvalues of $T$ (possibly
+        repeated).
+  \item For $q \in \mathcal{P}(\F)$, $q(T) = 0$ if and only if $q$ is a
+        polynomial multiple of $p$.
+  \item If $U \subseteq V$ is invariant under $T$, then $p$ is a polynomial
+        multiple of the minimal polynomial of $T|_U$.
+  \item $T$ is not invertible if and only if $p(0) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Upper-Triangular and Diagonalizable Operators}
+
+\begin{motivation}
+To compute $T^k$ or solve linear systems $\dot{x} = Tx$ quickly, we seek a
+basis in which $\mathcal{M}(T)$ is as sparse as possible—ideally diagonal,
+or at least upper triangular.
+\end{motivation}
+
+\begin{theorem}[upper-triangular representation; Axler~5.39, 5.41, 5.44, 5.47]\label{thm:ch05-uppertri}
+\leavevmode
+Suppose $V$ is finite-dimensional and $T \in \mathcal{L}(V)$.
+\begin{enumerate}
+  \item $T$ has an upper-triangular matrix with respect to a basis
+        $v_1, \dots, v_n$ if and only if $\operatorname{span}(v_1, \dots, v_k)$
+        is invariant under $T$ for each $k = 1, \dots, n$.
+  \item If $\mathcal{M}(T)$ is upper triangular in some basis, its diagonal
+        entries are precisely the eigenvalues of $T$ in $\F$.
+  \item $T$ has an upper-triangular matrix with respect to some basis of $V$
+        if and only if the minimal polynomial of $T$ splits completely into
+        degree-$1$ factors $(z - \lambda_1)\cdots(z - \lambda_m)$ over $\F$.
+  \item In particular, if $\F = \C$, every operator on $V$ has an
+        upper-triangular matrix with respect to some basis of $V$.
+\end{enumerate}
+\end{theorem}
+
+\begin{definition}[diagonalizable operator and eigenspace; Axler~5.50, 5.52]\label{def:ch05-diag}
+An operator $T \in \mathcal{L}(V)$ is \emph{diagonalizable} if $T$ has a
+diagonal matrix with respect to some basis of $V$. For $\lambda \in \F$, the
+\emph{eigenspace} of $T$ at $\lambda$ is
+\[
+  E(\lambda, T) = \operatorname{null}(T - \lambda I) = \{v \in V : Tv = \lambda v\}.
+\]
+\end{definition}
+
+For distinct eigenvalues $\lambda_1, \dots, \lambda_m$ of $T$, the sum of
+eigenspaces $E(\lambda_1, T) + \dots + E(\lambda_m, T)$ is always a direct
+sum (Axler~5.54).
+
+\begin{theorem}[criteria for diagonalizability; Axler~5.55, 5.58, 5.62]\label{thm:ch05-diag}
+\leavevmode
+Suppose $V$ is finite-dimensional, $T \in \mathcal{L}(V)$, and
+$\lambda_1, \dots, \lambda_m \in \F$ are the distinct eigenvalues of $T$. The
+following are equivalent:
+\begin{enumerate}
+  \item $T$ is diagonalizable.
+  \item $V$ has a basis consisting of eigenvectors of $T$.
+  \item $V = E(\lambda_1, T) \oplus \dots \oplus E(\lambda_m, T)$, i.e.,
+        $\dim V = \sum_{k=1}^m \dim E(\lambda_k, T)$.
+  \item The minimal polynomial of $T$ equals $(z - \lambda_1)\cdots(z - \lambda_m)$
+        (with distinct $\lambda_1, \dots, \lambda_m \in \F$, no repeated roots).
+\end{enumerate}
+In particular, if $T$ has $\dim V$ distinct eigenvalues in $\F$, then $T$ is
+diagonalizable.
+\end{theorem}
+
+\begin{example}[non-diagonalizable operator; Axler~5.57, 5.61]\label{ex:ch05-nondiag}
+Define $T \in \mathcal{L}(\F^3)$ by $T(a, b, c) = (b, c, 0)$. The only
+eigenvalue is $0$, with eigenspace $E(0, T) = \operatorname{span}((1,0,0))$
+of dimension $1 < 3$, and minimal polynomial $z^3$ (repeated root $0$).
+Hence $T$ is not diagonalizable over $\R$ or $\C$.
+\end{example}
+
+Even when exact eigenvalues are inaccessible (as for general degree-5+
+minimal polynomials), matrix entries constrain where eigenvalues can live.
+
+\begin{theorem}[Gershgorin Disk Theorem; Axler~5.66, 5.67]\label{thm:ch05-gershgorin}
+Suppose $V$ is finite-dimensional, $T \in \mathcal{L}(V)$, and $A =
+\mathcal{M}(T)$ with respect to a basis $v_1, \dots, v_n$ of $V$. Every
+eigenvalue $\lambda \in \F$ of $T$ lies in at least one \emph{Gershgorin disk}
+\[
+  \Bigl\{z \in \F : |z - A_{j,j}| \le \sum_{k \ne j} |A_{j,k}|\Bigr\}
+  \quad (1 \le j \le n).
+\]
+\end{theorem}
+
+\subsection{Commuting Operators}
+
+\begin{motivation}
+When two operators $S$ and $T$ commute ($ST = TS$), every eigenspace of one is
+invariant under the other (Axler~5.75). That shared invariance lets us analyze
+and often simplify both operators in a single common basis.
+\end{motivation}
+
+\begin{theorem}[simultaneous triangularization and diagonalization; Axler~5.76, 5.78, 5.80, 5.81]\label{thm:ch05-commute}
+\leavevmode
+Let $S, T \in \mathcal{L}(V)$ with $V$ finite-dimensional.
+\begin{enumerate}
+  \item If $S$ and $T$ are diagonalizable, they are diagonalizable by the
+        same basis of $V$ if and only if $ST = TS$.
+  \item If $\F = \C$, $V \ne \{0\}$, and $ST = TS$, then $S$ and $T$ share a
+        common eigenvector, and there exists a basis of $V$ with respect to
+        which both $S$ and $T$ have upper-triangular matrices. Moreover, every
+        eigenvalue of $S + T$ (resp.\ $ST$) is a sum (resp.\ product) of an
+        eigenvalue of $S$ and an eigenvalue of $T$.
+\end{enumerate}
+\end{theorem}

@@ -1,0 +1,209 @@
+\section{Inner Product Spaces}
+
+\subsection{Inner Products, Norms, and Inequalities}
+
+\begin{motivation}
+General vector spaces have addition and scaling, but no notion of length,
+angle, or perpendicularity. Adding an \emph{inner product} brings Euclidean
+geometry into $V$, letting us measure distances, define orthogonality, and
+solve least-squares projection problems.
+\end{motivation}
+
+\begin{definition}[inner product and inner product space; Axler~6.2, 6.4]\label{def:ch06-inner}
+\leavevmode
+An \emph{inner product} on a vector space $V$ over $\F$ assigns to each pair
+$(u, v) \in V \times V$ a scalar $\langle u, v \rangle \in \F$ such that for
+all $u, v, w \in V$ and $\lambda \in \F$:
+\begin{enumerate}
+  \item \emph{Positivity}: $\langle v, v \rangle \ge 0$ (and real).
+  \item \emph{Definiteness}: $\langle v, v \rangle = 0 \iff v = 0$.
+  \item \emph{Additivity in first slot}: $\langle u + v, w \rangle =
+        \langle u, w \rangle + \langle v, w \rangle$.
+  \item \emph{Homogeneity in first slot}: $\langle \lambda u, v \rangle =
+        \lambda \langle u, v \rangle$.
+  \item \emph{Conjugate symmetry}: $\langle u, v \rangle =
+        \overline{\langle v, u \rangle}$.
+\end{enumerate}
+An \emph{inner product space} is a vector space equipped with an inner product.
+\end{definition}
+
+By conjugate symmetry, scalars pull out of the second slot conjugated:
+$\langle u, \lambda v \rangle = \overline{\lambda}\langle u, v \rangle$
+(Axler~6.6). On $\F^n$, the standard Euclidean inner product is
+$\langle (w_1, \dots, w_n), (z_1, \dots, z_n) \rangle = \sum_{k=1}^n w_k
+\overline{z_k}$ (Axler~6.3).
+
+\begin{definition}[norm and orthogonality; Axler~6.7, 6.10]\label{def:ch06-norm}
+In an inner product space $V$, the \emph{norm} of $v \in V$ is
+$\|v\| = \sqrt{\langle v, v \rangle}$. Two vectors $u, v \in V$ are
+\emph{orthogonal} if $\langle u, v \rangle = 0$.
+\end{definition}
+
+\begin{theorem}[fundamental inner-product identities and inequalities; Axler~6.12, 6.14, 6.17, 6.21]\label{thm:ch06-ineq}
+\leavevmode
+For all $u, v$ in an inner product space $V$:
+\begin{enumerate}
+  \item \emph{Pythagorean Theorem}: if $\langle u, v \rangle = 0$, then
+        $\|u + v\|^2 = \|u\|^2 + \|v\|^2$.
+  \item \emph{Cauchy--Schwarz Inequality}: $|\langle u, v \rangle| \le
+        \|u\|\,\|v\|$, with equality if and only if one vector is a scalar
+        multiple of the other.
+  \item \emph{Triangle Inequality}: $\|u + v\| \le \|u\| + \|v\|$, with
+        equality if and only if one vector is a nonnegative real multiple of
+        the other.
+  \item \emph{Parallelogram Equality}: $\|u + v\|^2 + \|u - v\|^2 =
+        2\|u\|^2 + 2\|v\|^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[norms not induced by an inner product]\label{ex:ch06-non-inner}
+The $\ell^1$-norm $\|(x_1, x_2)\|_1 = |x_1| + |x_2|$ on $\R^2$ satisfies
+positivity, scaling, and the triangle inequality, yet violates the
+Parallelogram Equality: for $u = (1, 0)$ and $v = (0, 1)$,
+$\|u+v\|_1^2 + \|u-v\|_1^2 = 4 + 4 = 8 \ne 2(1 + 1) = 4$. Hence $\|\cdot\|_1$
+does not come from any inner product.
+\end{example}
+
+\subsection{Orthonormal Bases and Riesz Representation}
+
+\begin{motivation}
+In an orthonormal basis, computing coordinates is effortless: instead of
+solving a linear system, each coordinate is just an inner product. The
+Gram--Schmidt procedure turns any basis into an orthonormal one.
+\end{motivation}
+
+\begin{definition}[orthonormal list and orthonormal basis; Axler~6.22, 6.27]\label{def:ch06-onb}
+A list $e_1, \dots, e_m$ in $V$ is \emph{orthonormal} if $\|e_k\| = 1$ for
+every $k$ and $\langle e_j, e_k \rangle = 0$ whenever $j \ne k$. If it also
+spans $V$, it is an \emph{orthonormal basis} of $V$.
+\end{definition}
+
+Every orthonormal list is linearly independent (Axler~6.25), and if $V$ is
+finite-dimensional, an orthonormal list of length $\dim V$ is automatically an
+orthonormal basis (Axler~6.28).
+
+\begin{theorem}[orthonormal coordinates and Parseval's identity; Axler~6.26, 6.30]\label{thm:ch06-parseval}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Bessel's Inequality}: for any orthonormal list $e_1, \dots, e_m$
+        in $V$ and any $v \in V$, $\sum_{k=1}^m |\langle v, e_k \rangle|^2 \le
+        \|v\|^2$.
+  \item If $e_1, \dots, e_n$ is an orthonormal basis of $V$, then every
+        $v \in V$ satisfies
+        \[
+          v = \sum_{k=1}^n \langle v, e_k \rangle e_k
+          \quad \text{and} \quad
+          \|v\|^2 = \sum_{k=1}^n |\langle v, e_k \rangle|^2.
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Gram--Schmidt and Schur's Theorem; Axler~6.32, 6.35--6.38]\label{thm:ch06-gs}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Gram--Schmidt}: given any linearly independent list
+        $v_1, \dots, v_m$ in $V$, setting $f_1 = v_1$, $e_1 = f_1 / \|f_1\|$,
+        and inductively
+        \[
+          f_k = v_k - \sum_{j=1}^{k-1} \langle v_k, e_j \rangle e_j,
+          \quad e_k = \frac{f_k}{\|f_k\|}
+        \]
+        produces an orthonormal list $e_1, \dots, e_m$ with
+        $\operatorname{span}(e_1, \dots, e_k) = \operatorname{span}(v_1, \dots, v_k)$
+        for every $k = 1, \dots, m$.
+  \item Every finite-dimensional inner product space has an orthonormal basis,
+        and any orthonormal list in it extends to an orthonormal basis.
+  \item \emph{Schur's Theorem}: every operator on a finite-dimensional
+        \emph{complex} inner product space has an upper-triangular matrix
+        with respect to some orthonormal basis.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Riesz Representation Theorem; Axler~6.42, 6.58]\label{thm:ch06-riesz}
+Suppose $V$ is a finite-dimensional inner product space and $\varphi \in V'$
+is a linear functional on $V$. Then there exists a unique vector $v \in V$
+such that
+\[
+  \varphi(u) = \langle u, v \rangle \quad \text{for every } u \in V.
+\]
+\end{theorem}
+
+\subsection{Orthogonal Complements, Projections, and Pseudoinverse}
+
+\begin{motivation}
+Given a subspace $U$ of valid states or models and an arbitrary vector $v$,
+we often want the closest point $u \in U$ to $v$. Orthogonal projection solves
+this least-squares problem uniquely, and the pseudoinverse extends the idea
+to solving $Tv = w$ when $T$ is non-invertible or rectangular.
+\end{motivation}
+
+\begin{definition}[orthogonal complement; Axler~6.46]\label{def:ch06-perp}
+For a subset $U \subseteq V$, its \emph{orthogonal complement} is
+$U^\perp = \{v \in V : \langle u, v \rangle = 0 \text{ for all } u \in U\}$,
+which is always a subspace of $V$ (Axler~6.48).
+\end{definition}
+
+\begin{theorem}[orthogonal decomposition and projection; Axler~6.49, 6.51, 6.52, 6.55, 6.57, 6.61]\label{thm:ch06-proj}
+\leavevmode
+Suppose $U$ is a finite-dimensional subspace of an inner product space $V$.
+\begin{enumerate}
+  \item $V = U \oplus U^\perp$, $(U^\perp)^\perp = U$, and (when $V$ is
+        finite-dimensional) $\dim U^\perp = \dim V - \dim U$.
+  \item The \emph{orthogonal projection} $P_U \in \mathcal{L}(V)$ defined by
+        $P_U(u + w) = u$ (for $u \in U$, $w \in U^\perp$) satisfies
+        $\operatorname{range} P_U = U$, $\operatorname{null} P_U = U^\perp$,
+        $P_U^2 = P_U$, $\|P_U v\| \le \|v\|$, and for any orthonormal basis
+        $e_1, \dots, e_m$ of $U$, $P_U v = \sum_{k=1}^m \langle v, e_k \rangle e_k$.
+  \item \emph{Best approximation}: for any $v \in V$ and $u \in U$,
+        $\|v - P_U v\| \le \|v - u\|$, with equality if and only if
+        $u = P_U v$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[failure without finite dimensionality of $U$; Axler~6C Ex.~16]\label{ex:ch06-inf-perp}
+Let $V = C([-1,1])$ with $\langle f, g \rangle = \int_{-1}^1 f(x)g(x)\,dx$,
+and let $U = \{f \in V : f(0) = 0\}$. Here $U$ is infinite-dimensional. Any
+$g \in U^\perp$ must be $0$ away from $0$, hence $g = 0$ by continuity, so
+$U^\perp = \{0\}$ and $(U^\perp)^\perp = V \ne U$, violating
+Theorem~\ref{thm:ch06-proj}(1).
+\end{example}
+
+\begin{definition}[pseudoinverse; Axler~6.67, 6.68]\label{def:ch06-pinv}
+Suppose $V$ is finite-dimensional and $T \in \mathcal{L}(V, W)$. The
+restriction $T|_{(\operatorname{null} T)^\perp}$ is an invertible linear map
+from $(\operatorname{null} T)^\perp$ onto $\operatorname{range} T$. The
+\emph{pseudoinverse} (Moore--Penrose inverse) $T^\dagger \in \mathcal{L}(W, V)$
+is defined by
+\[
+  T^\dagger w = \bigl(T|_{(\operatorname{null} T)^\perp}\bigr)^{-1}
+  P_{\operatorname{range} T} w \quad \text{for every } w \in W.
+\]
+\end{definition}
+
+When $T$ is invertible, $T^\dagger = T^{-1}$; in general, $T T^\dagger =
+P_{\operatorname{range} T}$ and $T^\dagger T = P_{(\operatorname{null} T)^\perp}$
+(Axler~6.69).
+
+\begin{theorem}[least-squares and minimum-norm solution; Axler~6.70]\label{thm:ch06-pinv-opt}
+\leavevmode
+Suppose $V$ is finite-dimensional, $T \in \mathcal{L}(V, W)$, and $w \in W$.
+\begin{enumerate}
+  \item For every $v \in V$, $\|T(T^\dagger w) - w\| \le \|Tv - w\|$, with
+        equality if and only if $v \in T^\dagger w + \operatorname{null} T$.
+  \item Among all minimizers $v \in T^\dagger w + \operatorname{null} T$,
+        $T^\dagger w$ has strictly smallest norm: $\|T^\dagger w\| \le \|v\|$,
+        with equality if and only if $v = T^\dagger w$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[pseudoinverse of a non-invertible map; Axler~6.71]\label{ex:ch06-pinv}
+For $T : \F^4 \to \F^3$, $T(a, b, c, d) = (a + b + c, 2c + d, 0)$, the map is
+neither injective nor surjective. Projecting $(x, y, z)$ onto
+$\operatorname{range} T = \{(x, y, 0)\}$ and choosing $(a, b, c, d) \perp
+\operatorname{null} T$ yields
+\[
+  T^\dagger(x, y, z) = \tfrac{1}{11}(5x - 2y,\, 5x - 2y,\, x + 4y,\, -2x + 3y),
+\]
+which minimizes $\|Tv - (x,y,z)\|$ and has smallest norm among all
+minimizers.
+\end{example}

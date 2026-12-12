@@ -1,0 +1,103 @@
+\section{Polynomials}
+
+\subsection{Complex Arithmetic, Zeros, and the Division Algorithm}
+
+\begin{motivation}
+Polynomials $p(z) = a_0 + a_1 z + \dots + a_m z^m$ are the simplest algebraic
+functions on $\F$. Knowing how they divide and factor—completely into linear
+factors over $\C$, and into linear and irreducible quadratic factors over
+$\R$—provides the algebraic toolkit for studying linear operators.
+\end{motivation}
+
+\begin{definition}[complex conjugate and absolute value; Axler~4.1, 4.2]\label{def:ch04-complex}
+For $z = a + bi \in \C$ ($a, b \in \R$), the \emph{real part} is
+$\operatorname{Re} z = a$, the \emph{imaginary part} is $\operatorname{Im} z = b$,
+the \emph{complex conjugate} is $\overline{z} = a - bi$, and the \emph{absolute
+value} is $|z| = \sqrt{a^2 + b^2}$.
+\end{definition}
+
+Basic properties (Axler~4.4) include $z + \overline{z} = 2\operatorname{Re} z$,
+$z\overline{z} = |z|^2$, $\overline{w + z} = \overline{w} + \overline{z}$,
+$\overline{wz} = \overline{w}\,\overline{z}$, and $|wz| = |w|\,|z|$.
+
+\begin{definition}[zero of a polynomial; Axler~4.5]\label{def:ch04-zero}
+A scalar $\lambda \in \F$ is a \emph{zero} (or \emph{root}) of a polynomial
+$p \in \mathcal{P}(\F)$ if $p(\lambda) = 0$. (The zero polynomial $0$ is
+assigned degree $-\infty$.)
+\end{definition}
+
+\begin{theorem}[roots and degree bound; Axler~4.6, 4.8]\label{thm:ch04-roots}
+\leavevmode
+Let $m$ be a positive integer and $p \in \mathcal{P}(\F)$ have $\deg p = m$.
+\begin{enumerate}
+  \item A scalar $\lambda \in \F$ satisfies $p(\lambda) = 0$ if and only if
+        $p(z) = (z - \lambda)q(z)$ for some $q \in \mathcal{P}(\F)$ with
+        $\deg q = m - 1$.
+  \item $p$ has at most $m$ distinct zeros in $\F$. Consequently, the
+        coefficients and degree of any polynomial in $\mathcal{P}(\F)$ are
+        uniquely determined.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Division Algorithm for Polynomials; Axler~4.9]\label{thm:ch04-div-alg}
+Suppose $p, s \in \mathcal{P}(\F)$ with $s \ne 0$. Then there exist unique
+polynomials $q, r \in \mathcal{P}(\F)$ such that
+\[
+  p = sq + r \quad \text{and} \quad \deg r < \deg s.
+\]
+\end{theorem}
+
+\begin{example}[polynomial division over $\R$]\label{ex:ch04-div}
+Dividing $p(x) = x^3 + 2x + 1$ by $s(x) = x^2 + 1$ gives
+$p(x) = (x^2 + 1)(x) + (x + 1)$, so $q(x) = x$ and $r(x) = x + 1$ with
+$\deg r = 1 < 2 = \deg s$.
+\end{example}
+
+\subsection{Factorization over \texorpdfstring{$\C$}{C} and over \texorpdfstring{$\R$}{R}}
+
+\begin{motivation}
+The Fundamental Theorem of Algebra guarantees that complex polynomials always
+split into degree-one factors. This algebraic completeness is the single
+reason complex vector spaces always admit eigenvalues and upper-triangular
+matrices, while real vector spaces may not.
+\end{motivation}
+
+\begin{theorem}[Fundamental Theorem of Algebra; Axler~4.12, 4.13]\label{thm:ch04-fta}
+\leavevmode
+Let $p \in \mathcal{P}(\C)$ be a nonconstant polynomial of degree $m \ge 1$.
+\begin{enumerate}
+  \item \emph{Existence of a zero}: $p$ has at least one zero in $\C$.
+  \item \emph{Complete factorization}: $p$ has a unique factorization (up to
+        order of factors) of the form
+        \[
+          p(z) = c(z - \lambda_1)\cdots(z - \lambda_m),
+        \]
+        where $c, \lambda_1, \dots, \lambda_m \in \C$ and $c \ne 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[failure over $\R$ and over $\Q$]\label{ex:ch04-no-real-root}
+The polynomial $p(x) = x^2 + 1 \in \mathcal{P}(\R)$ has no zero in $\R$ because
+$x^2 + 1 \ge 1 > 0$ for all $x \in \R$. Over $\C$, it factors as
+$(x - i)(x + i)$. Likewise, Theorem~\ref{thm:ch04-fta} relies on the
+completeness of $\C$ and fails if $\C$ is replaced by $\Q + i\Q$ (for
+example, $z^2 - 2$ has no zero in $\Q + i\Q$).
+\end{example}
+
+When a polynomial has real coefficients, its nonreal complex zeros occur in
+conjugate pairs: if $p(\lambda) = 0$, then $p(\overline{\lambda}) = 0$
+(Axler~4.14). Multiplying $(x - \lambda)(x - \overline{\lambda})$ gives the
+real quadratic $x^2 - 2(\operatorname{Re}\lambda)x + |\lambda|^2$, whose
+discriminant satisfies $b^2 - 4c < 0$ (Axler~4.15).
+
+\begin{theorem}[factorization over $\R$; Axler~4.16]\label{thm:ch04-factor-real}
+Suppose $p \in \mathcal{P}(\R)$ is a nonconstant polynomial. Then $p$ has a
+unique factorization (up to order of factors) of the form
+\begin{align*}
+  p(x) &= c(x - \lambda_1)\cdots(x - \lambda_m) \\
+       &\qquad \cdot (x^2 + b_1 x + c_1)\cdots(x^2 + b_M x + c_M),
+\end{align*}
+where $c, \lambda_1, \dots, \lambda_m, b_1, \dots, b_M, c_1, \dots, c_M \in \R$
+and $b_k^2 < 4c_k$ for every $k = 1, \dots, M$ (with either $m = 0$ or $M = 0$
+allowed).
+\end{theorem}
