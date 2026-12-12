@@ -1,0 +1,60 @@
+\section{Filter Design, Sensor Fusion, and Consistency Diagnostics}
+
+\subsection{Sensor Fusion and Filter Consistency (NEES / NIS)}
+
+\begin{motivation}
+In robotics we routinely fuse multiple sensors (GPS, wheel odometry, lidar) at
+different rates and need principled statistical checks to know whether our filter's
+covariance $P$ matches its actual estimation errors.
+\end{motivation}
+
+\begin{proposition}[Stacked vs.\ sequential sensor fusion; Labbe Ch.~8]\label{prop:ch05-fusion}
+Suppose two sensors measure $z_k^{(1)} = H_1 x_k + v_k^{(1)}$ ($R_1$) and
+$z_k^{(2)} = H_2 x_k + v_k^{(2)}$ ($R_2$) at the same epoch with independent
+zero-mean Gaussian noises ($v_k^{(1)} \perp v_k^{(2)}$). Then updating once
+with stacked vector $z = (z^{(1)}, z^{(2)})^\top$, $H = (H_1^\top, H_2^\top)^\top$,
+and $R = \operatorname{blkdiag}(R_1, R_2)$ gives the exact same posterior $(x, P)$
+as performing two sequential scalar/vector Kalman updates!
+\end{proposition}
+
+\begin{theorem}[NEES and NIS chi-squared consistency tests; Labbe Ch.~8]\label{thm:ch05-nees}
+\leavevmode
+Assume the linear Kalman filter (Section~3) is accurately modeled ($Q, R, F, H$ match
+reality) with $n = \dim x$ and $p = \dim z$:
+\begin{enumerate}
+  \item \emph{NEES (Normalized Estimation Error Squared)}: Using ground truth $x_k$
+        in simulation,
+        \[
+          \epsilon_k := (x_k - \hat{x}_k)^\top P_k^{-1} (x_k - \hat{x}_k) \sim \chi^2_n,
+        \]
+        with expected value $\E[\epsilon_k] = n$.
+  \item \emph{NIS (Normalized Innovation Squared)}: Using only online measurements
+        and innovation covariance $S_k = H\bar{P}_k H^\top + R$,
+        \[
+          \epsilon_{y,k} := y_k^\top S_k^{-1} y_k \sim \chi^2_p,
+        \]
+        with expected value $\E[\epsilon_{y,k}] = p$ (available on real hardware
+        without ground truth).
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Multi-rate wheel and GPS fusion; Labbe Ch.~8]\label{ex:ch05-fuse}
+A differential-drive robot runs predict at $50\text{ Hz}$ using wheel-encoder
+increments, updates with $z_{\text{odom}}$ every cycle, and applies a second
+sequential Kalman update whenever a $5\text{ Hz}$ GPS fix $z_{\text{gps}}$ arrives—requiring
+no extra synchronization if measurement noises are independent (Proposition~\ref{prop:ch05-fusion}).
+\end{example}
+
+\begin{example}[Failure modes: filter divergence via NEES and correlated sensors]\label{ex:ch05-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Overconfident $Q$ / NEES blow-up}: If $Q$ is tuned much smaller
+        than true process noise, $P_k$ shrinks artificially while $x_k - \hat{x}_k$
+        grows, driving NEES $\gg n$ and NIS $\gg p$ (inconsistent/diverging filter).
+        Conversely, NEES $\ll n$ signals overly conservative $Q$ or $R$.
+  \item \emph{Ignoring sensor cross-correlation}: Fusing two sensors that share
+        a common upstream noise source via sequential updates or block-diagonal
+        $\operatorname{blkdiag}(R_1, R_2)$ double-counts the shared error and
+        produces an overconfident $P_k$.
+\end{enumerate}
+\end{example}

@@ -1,0 +1,66 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.7in, columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\usepackage{../../../tex/macros}
+
+\emergencystretch=1.5em
+\numberwithin{theorem}{section}
+
+\title{Stochastic Estimation Notes\\
+\large A Simple Guide to Labbe's Kalman and Bayesian Filters}
+\author{Yusei Shuto}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{center}
+    \small
+    \textit{A simple, intuition-first summary of Roger R.\ Labbe Jr.,
+    \href{https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python}{\emph{Kalman and Bayesian Filters in Python}}
+    (2018, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}).
+    Python listings, formal derivations, and exercises are left out so you can focus on core ideas,
+    recursive estimation equations, consistency checks, and concrete examples.}
+
+    \end{center}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Motivation}
+\input{section/motivation}
+
+\input{section/ch01-gh-discrete-bayes}
+
+\input{section/ch02-gaussians-1d-kalman}
+
+\input{section/ch03-multivariate-gaussians-kf}
+
+\input{section/ch04-kf-math-discretization}
+
+\input{section/ch05-filter-design-fusion}
+
+\input{section/ch06-nonlinear-ukf}
+
+\input{section/ch07-extended-kalman-filter}
+
+\input{section/ch08-particle-filters}
+
+\input{section/ch09-smoothing}
+
+\input{section/ch10-adaptive-imm-filtering}
+
+\end{document}

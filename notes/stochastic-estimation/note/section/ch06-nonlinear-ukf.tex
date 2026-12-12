@@ -1,0 +1,89 @@
+\section{Nonlinear Filtering and the Unscented Kalman Filter}
+
+\subsection{Why Nonlinearity Breaks Gaussians and the Unscented Transform}
+
+\begin{motivation}
+When range-bearing radar or differential-drive kinematics map a Gaussian through
+a nonlinear function $y = g(x)$, the true output distribution is warped and
+non-Gaussian. Sampling a small deterministic cloud of \emph{sigma points} and
+passing each through the exact nonlinearity captures mean and covariance accurately
+without computing Jacobians.
+\end{motivation}
+
+\begin{definition}[Van der Merwe scaled sigma points and Unscented Transform; Labbe Chs.~9--10]\label{def:ch06-ut}
+\leavevmode
+Given $x \in \R^n$ with mean $\mu$ and covariance $P \succ 0$, and tuning
+parameters $\alpha \in (0, 1]$, $\beta \ge 0$ ($\beta = 2$ optimal for Gaussians),
+and $\kappa \ge 0$ (e.g., $\kappa = 3 - n$), set $\lambda := \alpha^2(n + \kappa) - n$:
+\begin{enumerate}
+  \item \emph{Sigma points} ($2n + 1$ points using matrix square root $S = \sqrt{(n+\lambda)P}$,
+        e.g.\ Cholesky):
+        \begin{align*}
+          \mathcal{X}_0 &= \mu, \\
+          \mathcal{X}_i &= \mu + \bigl[\sqrt{(n+\lambda)P}\bigr]_i, \\
+          \mathcal{X}_{i+n} &= \mu - \bigl[\sqrt{(n+\lambda)P}\bigr]_i
+        \end{align*}
+        for $i = 1, \dots, n$ (where $[M]_i$ denotes the $i$-th column or row of $M$
+        consistent with $S S^\top = (n+\lambda)P$).
+  \item \emph{Mean and covariance weights}:
+        \begin{align*}
+          W_0^{(m)} &= \frac{\lambda}{n + \lambda}, \qquad
+          W_0^{(c)} = \frac{\lambda}{n + \lambda} + 1 - \alpha^2 + \beta, \\
+          W_i^{(m)} &= W_i^{(c)} = \frac{1}{2(n + \lambda)}, \qquad i = 1, \dots, 2n.
+        \end{align*}
+  \item \emph{Unscented Transform}: Passing $\mathcal{Y}_i = g(\mathcal{X}_i)$
+        gives transformed mean $\mu_y = \sum_{i=0}^{2n} W_i^{(m)}\mathcal{Y}_i$
+        and covariance $P_y = \sum_{i=0}^{2n} W_i^{(c)}(\mathcal{Y}_i - \mu_y)(\mathcal{Y}_i - \mu_y)^\top$
+        (exact to 3rd order for Gaussian inputs, 2nd order in general).
+\end{enumerate}
+\end{definition}
+
+\subsection{The Unscented Kalman Filter (UKF)}
+
+\begin{theorem}[Unscented Kalman Filter recursion; Labbe Ch.~10]\label{thm:ch06-ukf}
+\leavevmode
+For nonlinear dynamics $x_k = f(x_{k-1}, u_k) + w_k$ ($w_k \sim \mathcal{N}(0, Q)$)
+and measurement model $z_k = h(x_k) + v_k$ ($v_k \sim \mathcal{N}(0, R)$):
+\begin{enumerate}
+  \item \emph{Predict}: Generate sigma points $\mathcal{X}_i$ from $(x, P)$,
+        propagate $\mathcal{Y}_i = f(\mathcal{X}_i, u)$, and compute prior:
+        \begin{align*}
+          \bar{x} &= \sum_{i=0}^{2n} W_i^{(m)}\mathcal{Y}_i, \\
+          \bar{P} &= \sum_{i=0}^{2n} W_i^{(c)}(\mathcal{Y}_i - \bar{x})(\mathcal{Y}_i - \bar{x})^\top + Q.
+        \end{align*}
+  \item \emph{Update}: Transform $\mathcal{Z}_i = h(\mathcal{Y}_i)$ (or redraw
+        sigma points around $(\bar{x}, \bar{P})$), then compute
+        \begin{align*}
+          \mu_z &= \sum_{i=0}^{2n} W_i^{(m)}\mathcal{Z}_i, \\
+          P_z &= \sum_{i=0}^{2n} W_i^{(c)}(\mathcal{Z}_i - \mu_z)(\mathcal{Z}_i - \mu_z)^\top + R, \\
+          P_{xz} &= \sum_{i=0}^{2n} W_i^{(c)}(\mathcal{Y}_i - \bar{x})(\mathcal{Z}_i - \mu_z)^\top, \\
+          K &= P_{xz} P_z^{-1}, \\
+          x &= \bar{x} + K(z - \mu_z), \qquad
+          P = \bar{P} - K P_z K^\top.
+        \end{align*}
+\end{enumerate}
+(For angular states $\theta \in (-\pi, \pi]$, weighted sums and residuals
+$z - \mu_z$ must use circular mean $\operatorname{atan2}(\sum w_i\sin\theta_i, \sum w_i\cos\theta_i)$
+and angle wrapping.)
+\end{theorem}
+
+\begin{example}[Range-bearing robot localization; Labbe Ch.~10]\label{ex:ch06-rangebearing}
+For a robot $(x, y, \theta)^\top$ observing landmark range $r = \sqrt{(p_x - x)^2 + (p_y - y)^2}$
+and bearing $\phi = \operatorname{atan2}(p_y - y, p_x - x) - \theta$, the UKF
+propagates 7 sigma points through exact trigonometry and bicycle kinematics
+without differentiating $\operatorname{atan2}$.
+\end{example}
+
+\begin{example}[Failure modes: negative weights and angle wrap-around]\label{ex:ch06-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Non-PSD covariance from negative $W_0^{(c)}$}: If $\alpha$ is tiny
+        and $\kappa < 0$ (or $n$ large so $W_0^{(c)} < 0$), subtracting the outer
+        product $W_0^{(c)}(\mathcal{Y}_0 - \bar{x})(\cdot)^\top$ can make $\bar{P}$
+        or $P_z$ lose positive definiteness (mitigated by small-$\alpha$ scaling
+        or square-root UKF).
+  \item \emph{Arithmetic averaging of angles}: Averaging $\theta_1 = +179^\circ$
+        and $\theta_2 = -179^\circ$ linearly gives $0^\circ$ (pointing backward!)
+        instead of $\pm 180^\circ$.
+\end{enumerate}
+\end{example}

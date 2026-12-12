@@ -1,0 +1,69 @@
+\section{The g-h and Discrete Bayes Filters}
+
+\subsection{The Predict--Update Loop and the g-h Filter}
+
+\begin{motivation}
+Every Bayesian filter repeats two steps: \emph{predict} the next state from a
+dynamical model (which increases uncertainty), then \emph{update} that prior
+using a noisy measurement (which shrinks uncertainty). The scalar $g$-$h$ filter
+captures this loop with two fixed tuning constants.
+\end{motivation}
+
+\begin{definition}[g-h filter and g-h-k extension; Labbe Ch.~1]\label{def:ch01-gh}
+\leavevmode
+Given step size $\Delta t > 0$, measurement $z_k \in \R$, and scalar gains
+$g, h \in (0, 1]$:
+\begin{enumerate}
+  \item \emph{Predict}: Propagate state $\bar{x}_k = \hat{x}_{k-1} + \dot{\hat{x}}_{k-1}\Delta t$
+        with constant rate $\dot{\bar{x}}_k = \dot{\hat{x}}_{k-1}$.
+  \item \emph{Update}: Blend prediction and residual $y_k = z_k - \bar{x}_k$:
+        \[
+          \hat{x}_k = \bar{x}_k + g(z_k - \bar{x}_k), \qquad
+          \dot{\hat{x}}_k = \dot{\bar{x}}_k + \frac{h}{\Delta t}(z_k - \bar{x}_k).
+        \]
+  \item Adding a third gain $k$ tracks constant acceleration $\ddot{\hat{x}}$
+        (the $g$-$h$-$k$ filter). Small $g, h$ smooth noisy measurements heavily;
+        large $g, h$ follow rapid maneuvers at the cost of higher noise.
+\end{enumerate}
+\end{definition}
+
+\subsection{Discrete Bayes (Histogram) Filter}
+
+\begin{definition}[Discrete Bayes filter; Labbe Ch.~2]\label{def:ch01-bayes}
+Let the state live on a finite discrete grid $\{x^{(1)}, \dots, x^{(M)}\}$
+with belief distribution $b_k(i) = \P(X_k = x^{(i)} \mid z_{1:k})$ ($\sum_i b_k(i) = 1$):
+\begin{enumerate}
+  \item \emph{Predict (Law of Total Probability)}: Given transition kernel
+        $p_{ij} = \P(X_k = x^{(i)} \mid X_{k-1} = x^{(j)}, u_k)$,
+        \[
+          \bar{b}_k(i) = \sum_{j=1}^M p_{ij}\, b_{k-1}(j).
+        \]
+  \item \emph{Update (Bayes' Rule)}: Given likelihood $L_k(i) = \P(z_k \mid X_k = x^{(i)})$
+        with nonzero normalizer $Z_k = \sum_{j=1}^M L_k(j)\bar{b}_k(j) > 0$,
+        \[
+          b_k(i) = \frac{L_k(i)\,\bar{b}_k(i)}{Z_k}.
+        \]
+\end{enumerate}
+\end{definition}
+
+\begin{example}[Cyclic hallway robot localization; Labbe Ch.~2]\label{ex:ch01-hallway}
+A robot on a 10-cell cyclic hallway starts with uniform belief $b_0(i) = 0.1$.
+Seeing a landmark at cells $\{0, 1, 8\}$ multiplies those cells' priors by
+sensor likelihood $p_{\text{hit}}$, creating a multimodal posterior; a noisy
+move right by $1$ cell shifts and blurs the histogram via total probability.
+\end{example}
+
+\begin{example}[Failure modes: lag error in g-h and grid curse of dimensionality]\label{ex:ch01-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Lag error on accelerating targets}: If a target accelerates
+        ($x_k = \frac{1}{2}a t_k^2$), the constant-velocity $g$-$h$ filter
+        (Definition~\ref{def:ch01-gh}) suffers persistent steady-state lag
+        unless $g$ is raised (amplifying noise) or an acceleration term ($g$-$h$-$k$)
+        is added.
+  \item \emph{Exponential grid explosion}: Discretizing a $d$-dimensional state
+        with $B$ bins per axis requires $B^d$ cells ($100^6 = 10^{12}$ cells
+        for a 6D pose+velocity robot), making Definition~\ref{def:ch01-bayes}
+        intractable in higher dimensions.
+\end{enumerate}
+\end{example}
