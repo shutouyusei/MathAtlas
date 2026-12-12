@@ -1,0 +1,94 @@
+\section{Conditional Probability and Bayes' Theorem}
+
+\subsection{Conditional Probability, Total Probability, and Bayes' Theorem}
+
+\begin{motivation}
+When a robot receives a new sensor measurement $B$, the set of plausible
+world states shrinks from $\Omega$ to $B$. Conditional probability renormalizes
+probabilities onto $B$, and Bayes' Theorem reverses the conditioning so we can
+infer causes from observations.
+\end{motivation}
+
+\begin{definition}[conditional probability; 18.05 Reading~3]\label{def:ch02-cond}
+Let $A, B \subseteq \Omega$ be events with $\P(B) > 0$. The \emph{conditional
+probability of $A$ given $B$} is
+\[
+  \P(A \mid B) = \frac{\P(A \cap B)}{\P(B)}.
+\]
+\end{definition}
+
+Rearranging gives the \emph{Multiplication Rule} (18.05 Reading~3):
+$\P(A \cap B) = \P(A \mid B)\P(B)$ when $\P(B) > 0$ (and inductively
+$\P(A_1 \cap \dots \cap A_n) = \P(A_1)\P(A_2 \mid A_1)\cdots \P(A_n \mid A_1 \cap \dots \cap A_{n-1})$
+whenever the conditioning events have positive probability).
+
+\begin{theorem}[Law of Total Probability and Bayes' Theorem; 18.05 Reading~3]\label{thm:ch02-bayes}
+\leavevmode
+Suppose $B_1, B_2, \dots, B_n$ partition $\Omega$ (they are pairwise
+disjoint and $\bigcup_{i=1}^n B_i = \Omega$) with $\P(B_i) > 0$ for all $i$.
+\begin{enumerate}
+  \item \emph{Law of Total Probability}: for any event $A \subseteq \Omega$,
+        \[
+          \P(A) = \sum_{i=1}^n \P(A \mid B_i)\P(B_i).
+        \]
+  \item \emph{Bayes' Theorem}: if also $\P(A) > 0$, then for each $k \in \{1, \dots, n\}$,
+        \begin{align*}
+          \P(B_k \mid A)
+          &= \frac{\P(A \mid B_k)\P(B_k)}{\P(A)} \\
+          &= \frac{\P(A \mid B_k)\P(B_k)}{\sum_{i=1}^n \P(A \mid B_i)\P(B_i)}.
+        \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[base-rate fallacy in sensor/medical testing; 18.05 Reading~3 Ex.~11]\label{ex:ch02-baserate}
+Suppose an obstacle detector triggers a false positive $5\%$ of the time
+($\P(+ \mid \text{clear}) = 0.05$) and detects an actual obstacle $99\%$ of
+the time ($\P(+ \mid \text{obs}) = 0.99$), while obstacles occur with prior
+rate $\P(\text{obs}) = 0.005$. Given a positive detection $+$, Bayes' Theorem
+gives
+\[
+  \P(\text{obs} \mid +)
+  = \frac{0.99 \times 0.005}{0.99 \times 0.005 + 0.05 \times 0.995}
+  \approx 0.090,
+\]
+so over $90\%$ of alarms are false positives because the prior base rate
+$\P(\text{obs})$ is small.
+\end{example}
+
+\subsection{Independence and Conditional Independence}
+
+\begin{motivation}
+Independence captures when observing one event tells us nothing about
+another, letting joint probabilities factor into products. For three or more
+events, however, pairwise independence is strictly weaker than mutual
+independence.
+\end{motivation}
+
+\begin{definition}[independence of events; 18.05 Reading~3]\label{def:ch02-indep}
+\leavevmode
+\begin{enumerate}
+  \item Two events $A, B \subseteq \Omega$ are \emph{independent} if
+        $\P(A \cap B) = \P(A)\P(B)$ (equivalently, $\P(A \mid B) = \P(A)$
+        when $\P(B) > 0$).
+  \item Events $A_1, \dots, A_n$ are \emph{mutually independent} if for
+        every nonempty subset $S \subseteq \{1, \dots, n\}$,
+        \[
+          \P\Bigl(\bigcap_{i \in S} A_i\Bigr) = \prod_{i \in S} \P(A_i).
+        \]
+  \item Given an event $C$ with $\P(C) > 0$, $A$ and $B$ are
+        \emph{conditionally independent given $C$} if
+        $\P(A \cap B \mid C) = \P(A \mid C)\P(B \mid C)$.
+\end{enumerate}
+\end{definition}
+
+\begin{example}[pairwise independence without mutual independence]\label{ex:ch02-pairwise}
+Toss two fair coins independently and define $A = \{\text{first is H}\}$,
+$B = \{\text{second is H}\}$, and $C = \{\text{two tosses match}\}$.
+Each event has probability $\frac{1}{2}$, and every pair has intersection
+probability $\frac{1}{4} = \frac{1}{2}\cdot\frac{1}{2}$, so $A, B, C$ are
+\emph{pairwise independent}. Yet $\P(A \cap B \cap C) = \P(HH) = \frac{1}{4}
+\ne \frac{1}{8} = \P(A)\P(B)\P(C)$, so they are not mutually independent.
+Also, independence does not mean disjointness: if $\P(A) > 0$ and
+$\P(B) > 0$, disjoint events ($A \cap B = \emptyset$) satisfy
+$\P(A \cap B) = 0 \ne \P(A)\P(B)$ and are maximally dependent.
+\end{example}
