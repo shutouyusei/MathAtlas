@@ -1,0 +1,56 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.7in, columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\usepackage{../../../tex/macros}
+
+\emergencystretch=1.5em
+\numberwithin{theorem}{section}
+
+\title{Information Theory Notes\\
+\large A Simple Guide to Stone's Tutorial Introduction}
+\author{Yusei Shuto}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{center}
+    \small
+    \textit{A simple, intuition-first summary of James V.\ Stone,
+    \href{https://arxiv.org/abs/1802.05968}{\emph{Information Theory: A Tutorial Introduction}}
+    (arXiv:1802.05968v3, 2019, \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}).
+    Formal proofs and exercises are left out so you can focus on core definitions,
+    exact hypotheses, coding limits, mutual information, and concrete examples.}
+
+    \end{center}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Motivation}
+\input{section/motivation}
+
+\input{section/ch01-bits-and-entropy}
+
+\input{section/ch02-continuous-and-max-entropy}
+
+\input{section/ch03-source-coding-channel-capacity}
+
+\input{section/ch04-noise-mutual-information}
+
+\input{section/ch05-noisy-channel-gaussian-fourier}
+
+\end{document}

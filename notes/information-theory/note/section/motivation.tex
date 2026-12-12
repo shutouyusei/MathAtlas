@@ -1,0 +1,33 @@
+\section*{Motivation}
+
+In 1948, Claude Shannon unified compression and reliable noisy communication by treating information as a measurable physical quantity like mass or energy.
+For robotics and machine learning, Shannon's laws quantify fundamental limits on perception, sensor bandwidth, data compression, mutual information, and cross-entropy training losses.
+These notes condense all sections of James V.\ Stone, \emph{Information Theory: A Tutorial Introduction} (arXiv:1802.05968v3, 2019, \texttt{CC-BY-NC-SA-4.0}).
+
+\begin{motivation}[Three Laws of Information; Stone Secs.~1, 14]
+Given a message $s$ encoded into signal $x$, transmitted over a channel adding noise $\eta$ to yield $y$, and decoded as $\hat{s}$:
+\begin{enumerate}
+  \item Every channel has a sharp upper limit—its \emph{channel capacity} $C$—on reliable information transmission rate.
+  \item Increasing channel noise strictly reduces $C$ and increases residual input uncertainty.
+  \item Smart encoding lets transmission rates approach $C$ with arbitrarily low error, unifying ideas from Boltzmann/Gibbs (entropy), Nyquist (sampling), Hartley (logarithmic information), and Wiener (filtering).
+\end{enumerate}
+\end{motivation}
+
+Throughout these notes, $\log$ without a subscript denotes base-$2$ logarithms ($\log_2$), so discrete information quantities are measured in \emph{bits}.
+
+\medskip
+\noindent\textbf{Roadmap of these notes.}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+Section & Core Question & Stone \\
+\midrule
+1.\ Bits \& Entropy & Quantify surprise and discrete entropy & Secs.~2--4 \\
+2.\ Max Entropy & Continuous entropy \& constrained maxima & Secs.~5--6 \\
+3.\ Source Coding & Capacity \& noiseless compression limits & Secs.~7--8 \\
+4.\ Mutual Info & Noise, equivocation, and $I(X,Y)$ & Secs.~9--10 \\
+5.\ Noisy \& AWGN & Channel coding, SNR, and Nyquist rate & Secs.~11--13, 15 \\
+\bottomrule
+\end{tabularx}
+\end{center}

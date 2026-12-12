@@ -23,6 +23,7 @@ Rewriting what confused you is itself the study method.
 ## Notes
 
 - [Analysis](notes/analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, Chapters 1–12)
+- [Information Theory](notes/information-theory/README.md) — Summary of James V. Stone, _Information Theory: A Tutorial Introduction_ (`CC-BY-NC-SA-4.0`, Sections 1–15)
 
 ### Scaffolded (Robotics AI Track)
 
@@ -36,7 +37,6 @@ Rewriting what confused you is itself the study method.
 - [Stochastic Estimation](notes/stochastic-estimation/README.md) — Roger R. Labbe Jr., _Kalman and Bayesian Filters in Python_ (`CC-BY-4.0`)
 - [Reinforcement Learning Theory](notes/reinforcement-learning/README.md) — Mathukumalli Vidyasagar, _A Tutorial Introduction to Reinforcement Learning_ (`CC-BY-4.0`)
 - [Generative Modeling (Diffusion & Flow Matching)](notes/diffusion-flow-matching/README.md) — Preetum Nakkiran, Arwen Bradley, Hattie Zhou, and Madhu Advani, _Step-by-Step Diffusion: An Elementary Tutorial_ (`CC-BY-NC-SA-4.0`)
-- [Information Theory](notes/information-theory/README.md) — James V. Stone, _Information Theory: A Tutorial Introduction_ (`CC-BY-NC-SA-4.0`)
 
 ## AI Skills & Tools
 

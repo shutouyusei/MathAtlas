@@ -1,0 +1,55 @@
+\section{Bits, Surprise, and Discrete Entropy}
+
+Before measuring information across noisy sensors or communication links, we must measure how much uncertainty a single random outcome removes.
+Equiprobable binary choices motivate logarithms to base~$2$, while weighted outcomes generalize this count into Shannon's entropy formula.
+Here we fix the discrete probability, base-$2$ logarithm, and entropy notation used throughout these notes.
+
+\subsection{Bits vs.\ Binary Digits and Surprisal}
+
+Suppose a traveler makes $n$ binary choices (left/right forks) to reach one of $m = 2^n$ equiprobable destinations. One \emph{bit} of information is the amount needed to decide between two equiprobable alternatives, so identifying one of $m$ equiprobable outcomes requires $n = \log_2 m$ bits.
+
+Crucially, a \emph{bit} (a unit of information) is distinct from a \emph{binary digit} ($0$ or $1$, a representation symbol, analogous to a pint of milk vs.\ a pint bottle): one binary digit conveys at most $1$ bit on average, and less than $1$ bit whenever outcomes are biased or correlated.
+
+\begin{definition}[Shannon information and discrete entropy; Stone Secs.~3--4]\label{def:ch01-entropy}
+Let $X$ be a discrete random variable taking values in a finite alphabet $\mathcal{A}_X = \{x_1, \dots, x_m\}$ with probability mass function $p(x_i) = \P(X = x_i)$ ($\sum_{i=1}^m p(x_i) = 1$).
+\begin{enumerate}
+  \item For an outcome $x_i$ with $p(x_i) > 0$, its \emph{Shannon information} (or \emph{surprisal}) in bits is
+        \[
+          \log_2 \frac{1}{p(x_i)} = -\log_2 p(x_i) \text{ bits}.
+        \]
+  \item The \emph{entropy} of $X$ is its expected surprisal (taking $0 \log_2 \frac{1}{0} := 0$):
+        \begin{align*}
+          H(X) &:= \sum_{i=1}^m p(x_i)\log_2 \frac{1}{p(x_i)} \\
+               &= -\sum_{i=1}^m p(x_i)\log_2 p(x_i) \quad \text{bits}.
+        \end{align*}
+\end{enumerate}
+\end{definition}
+
+Receiving $H(X)$ bits of information removes $H(X)$ bits of uncertainty. Equivalently, $X$ behaves informationally like $2^{H(X)}$ equiprobable outcomes (an effective alphabet size).
+
+\subsection{Bounds and Basic Properties of Discrete Entropy}
+
+\begin{proposition}[Range and uniform maximizer of discrete entropy; Stone Secs.~2, 4, 7]\label{prop:ch01-bounds}
+Let $X$ be a discrete random variable on a finite set $\mathcal{A}_X$ of size $m \ge 1$. Then:
+\begin{enumerate}
+  \item \textbf{Non-negativity}: $H(X) \ge 0$, with equality $H(X) = 0$ if and only if $X$ is deterministic ($p(x_i) = 1$ for some $i$).
+  \item \textbf{Uniform upper bound}: $H(X) \le \log_2 m$, with equality if and only if $p(x_i) = 1/m$ for all $i \in \{1, \dots, m\}$.
+  \item \textbf{Additivity under independence}: For independent discrete variables $X_1, \dots, X_k$, $H(X_1, \dots, X_k) = \sum_{j=1}^k H(X_j)$, whereas dependence strictly lowers joint entropy per symbol.
+\end{enumerate}
+\end{proposition}
+
+\begin{example}[Biased coin and sum of two fair dice; Stone Sec.~4, Table~1]\label{ex:ch01-dice}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Biased coin}: With $p(\text{H}) = 0.9$ and $p(\text{T}) = 0.1$, heads yields low surprisal $\log_2(1/0.9) \approx 0.15$ bits, tails yields $\log_2(1/0.1) \approx 3.32$ bits, and $H(X) = 0.9(0.152) + 0.1(3.322) \approx 0.469$ bits (equivalent to $2^{0.469} \approx 1.38$ equiprobable outcomes, versus $H = 1$ bit when fair).
+  \item \emph{Sum of two fair 6-sided dice}: The $36$ equiprobable pairs produce $m = 11$ sums $\{2, 3, \dots, 12\}$ with nonuniform probabilities $(1,2,3,4,5,6,5,4,3,2,1)/36$. By Definition~\ref{def:ch01-entropy}, $H(X) \approx 3.27$ bits ($2^{3.27} \approx 9.65$ effective states), strictly below the uniform bound $\log_2 11 \approx 3.46$ bits.
+\end{enumerate}
+\end{example}
+
+\begin{example}[Failure modes: binary digits vs.\ bits and dependent streams]\label{ex:ch01-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Category error (binary digits $\neq$ bits)}: Representing outcomes of the $p = 0.9$ biased coin uncoded takes $1$ binary digit per flip, yet conveys only $0.469$ bits of information per flip.
+  \item \emph{Ignoring temporal dependence}: A stream of coins alternating deterministically $\mathrm{H, T, H, T, \dots}$ after a fair first flip has marginal $p(\mathrm{H}) = p(\mathrm{T}) = 0.5$, but consecutive outcomes are predictable given the past; computing block entropy as $k \cdot 1$ bit via Proposition~\ref{prop:ch01-bounds}(3) overcounts true sequence entropy ($1$ bit total) because independence fails.
+\end{enumerate}
+\end{example}

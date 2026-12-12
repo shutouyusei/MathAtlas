@@ -1,0 +1,43 @@
+\section{Channel Capacity and Shannon's Source Coding Theorem}
+
+Knowing a source's entropy $H(X)$ tells us how much genuine information each symbol carries on average (Section~1).
+For a noiseless channel, naive fixed-width binary encoding wastes capacity whenever symbols have unequal probabilities or temporal correlation.
+Shannon's Source Coding Theorem proves that lossless repackaging can compress the average rate arbitrarily close to $H(X)$ bits per symbol—and never strictly below it.
+
+\subsection{Additive Channels and Noiseless Capacity}
+
+Consider an additive communication channel taking input $X$ and adding noise $\eta$ to produce output $Y = X + \eta$.
+
+\begin{definition}[Channel capacity; Stone Sec.~7]\label{def:ch03-cap}
+The \emph{channel capacity} $C$ is the maximum rate at which information can be reliably communicated from channel input $X$ to output $Y$, measured in \emph{bits per usage} (bits per output symbol) or \emph{bits per second} (bits/s).
+\end{definition}
+
+For a \emph{noiseless} binary channel transmitting $R$ binary digits per second with no corruption ($\eta \equiv 0$), each binary digit carries at most $1$ bit (Proposition~\ref{prop:ch01-bounds}, Section~1), so the noiseless capacity is $C = R$ bits/s. If channel inputs $X$ are additionally restricted to a distribution family $\mathcal{P}$ (e.g., amplitude or power constraints as in Section~2), capacity per channel use is
+\[
+  C_{\mathrm{noiseless}} = \max_{p(x) \in \mathcal{P}} H(X) \quad \text{bits per input}.
+\]
+
+\subsection{Shannon's Source Coding Theorem}
+
+\begin{theorem}[Shannon's Source Coding Theorem / First Fundamental Theorem; Stone Sec.~8]\label{thm:ch03-source}
+Let $X_1, X_2, \dots$ be a discrete information source with finite entropy $H > 0$ bits per symbol (Definition~\ref{def:ch01-entropy}, Section~1), connected to a discrete \emph{noiseless} channel of capacity $C > 0$ bits per second. Then:
+\begin{enumerate}
+  \item \textbf{Achievability}: For every $\epsilon > 0$, there exists a lossless encoding mapping blocks of source symbols to channel inputs that achieves an average transmission rate of at least $C/H - \epsilon$ symbols per second.
+  \item \textbf{Converse}: No lossless encoding can transmit at an average rate strictly greater than $C/H$ symbols per second.
+\end{enumerate}
+Equivalently, on a unit-rate binary noiseless channel ($C = 1$ binary digit/use), the minimum achievable average code length is $H$ binary digits per symbol.
+\end{theorem}
+
+Intuitively, source coding acts as a noiseless repackager: rare symbols receive longer binary strings and frequent symbols receive shorter strings, packing closer to $1$ bit of information into every transmitted binary digit.
+
+\begin{example}[Lossless encoding of the two-dice sum; Stone Secs.~4, 8]\label{ex:ch03-dice}
+Recall the sum of two fair 6-sided dice from Example~\ref{ex:ch01-dice} (Section~1), which takes $m = 11$ values $\{2,\dots,12\}$ with entropy $H = 3.27$ bits/symbol. A fixed-length encoding requires $4$ binary digits/symbol (or $\log_2 11 \approx 3.46$ binary digits in asymptotic block form), giving rate $1/3.46 \approx 0.289$ symbols per binary digit. By Theorem~\ref{thm:ch03-source}, an optimal block code packs outputs arbitrarily close to $3.27$ binary digits/symbol ($C/H \approx 0.306$ symbols per binary digit on a $1$-digit/step channel).
+\end{example}
+
+\begin{example}[Failure modes: exceeding $C/H$ and correlated fixed-width streams]\label{ex:ch03-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Lossless compression below entropy}: Trying to compress an i.i.d.\ fair coin ($H = 1$ bit/flip) to $0.9$ binary digits/flip without loss violates Theorem~\ref{thm:ch03-source}(2) and forces ambiguous collisions between distinct sequences (the pigeonhole principle over typical sets).
+  \item \emph{Suboptimal utilization on a noiseless link}: Sending raw correlated sensor bits directly over a $10\text{ digit/s}$ noiseless channel ($C = 10$ bits/s) without source coding leaves information rate $R_{\mathrm{info}} < C$, wasting channel bandwidth.
+\end{enumerate}
+\end{example}

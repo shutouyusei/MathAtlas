@@ -1,0 +1,81 @@
+\section{Noisy Channel Coding, the Gaussian Channel, and Fourier Bandwidth}
+
+Before Shannon (1948), reducing transmission errors over a noisy link seemed to require slowing data rates toward zero.
+Shannon's Noisy Channel Coding Theorem proved the opposite: positive-rate, near-errorless communication is possible up to a sharp mutual-information capacity $C$.
+Applying maximum-entropy Gaussians (Section~2) and Fourier bandwidth sampling yields the famous Shannon--Hartley law $C = W\log_2(1 + S/N)$.
+
+\subsection{Shannon's Noisy Channel Coding Theorem}
+
+\begin{definition}[Noisy channel capacity; Stone Sec.~11]\label{def:ch05-noisy-cap}
+For a discrete memoryless channel transforming input $X$ to output $Y$ with fixed conditional distribution $p(y \mid x)$, the \emph{channel capacity} is
+\begin{align*}
+  C &:= \max_{p(x)} I(X, Y) \\
+    &= \max_{p(x)} \bigl[H(Y) - H(Y \mid X)\bigr] \quad \text{bits per usage}.
+\end{align*}
+(When $H(Y \mid X) = 0$, this reduces to the noiseless capacity of Section~3.)
+\end{definition}
+
+Note the \emph{data processing inequality} (Stone Sec.~11): no post-processing or decoding of $Y$ can increase information about $X$, and mutual information obeys $I(X, Y) \le H(X)$.
+
+\begin{theorem}[Shannon's Noisy Channel Coding Theorem / Second Fundamental Theorem; Stone Sec.~11]\label{thm:ch05-noisy}
+Consider a discrete memoryless channel of capacity $C > 0$ bits/s fed by a discrete source of entropy rate $H > 0$ bits/s.
+\begin{enumerate}
+  \item \textbf{Below capacity ($H \le C$)}: For every $\epsilon > 0$, there exists an error-correcting encoding/decoding scheme transmitting over the channel with symbol error frequency (and residual equivocation $H(X \mid Y)$) strictly less than $\epsilon$.
+  \item \textbf{Above capacity ($H > C$)}: One can encode so that equivocation is $< H - C + \epsilon$, but \emph{no} encoding can achieve equivocation strictly less than $H - C > 0$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{The Gaussian (AWGN) Channel and Shannon--Hartley Law}
+
+Now let $Y = X + \eta$, where $X$ and noise $\eta$ are independent i.i.d.\ continuous random variables with zero mean, signal power (variance) $S = v_x > 0$, and Gaussian noise $\eta \sim \mathcal{N}(0, N)$ ($N = v_\eta > 0$). By Theorem~\ref{thm:ch02-maxent}(3) (Section~2), taking $X \sim \mathcal{N}(0, S)$ maximizes $h(X)$ and $h(Y)$ ($Y \sim \mathcal{N}(0, S + N)$), hence maximizes $I(X, Y) = h(Y) - h(\eta)$.
+
+\begin{theorem}[Discrete-time Gaussian channel capacity; Stone Secs.~12, 15]\label{thm:ch05-awgn}
+For an additive channel $Y = X + \eta$ with independent Gaussian noise $\eta \sim \mathcal{N}(0, N)$ ($N > 0$) and input power constraint $\E[X^2] \le S$, the capacity in bits per channel use is attained by $X \sim \mathcal{N}(0, S)$ and equals
+\[
+  C = \frac{1}{2}\log_2\!\left(1 + \frac{S}{N}\right) \quad \text{bits per value},
+\]
+where $\mathrm{SNR} := S/N$ is the signal-to-noise ratio. (Equivalently, signal detection probability scales with $\frac{1}{2}\log_2(1 + \mathrm{erf}\sqrt{S/(8N)})$ in Stone Sec.~12.)
+\end{theorem}
+
+\subsection{Fourier Analysis, Nyquist Sampling, and Bandwidth Capacity}
+
+Any square-integrable signal $x_t$ on $[0, T]$ admits a Fourier expansion into cosines and sines at frequencies $f_n = 2\pi n / T$:
+\[
+  x_t = x_0 + \sum_{n=1}^\infty \bigl[a_n \cos(f_n t) + b_n \sin(f_n t)\bigr],
+\]
+with component power $S_f = a_n^2 + b_n^2$ and phase $\arctan(b_n/a_n)$. For a signal bandlimited to $[0, W]$ Hz (bandwidth $W$ Hz), Nyquist's sampling theorem states that sampling at rate $2W$ samples/s reconstructs $x_t$ perfectly. Furthermore, Fourier components of any stationary signal are mutually uncorrelated, and for a Gaussian signal they are \emph{mutually independent}.
+
+\begin{theorem}[Shannon--Hartley Capacity Theorem and colored-noise spectrum; Stone Secs.~13, 15]\label{thm:ch05-hartley}
+Consider a continuous-time channel of bandwidth $W > 0$ Hz transmitting samples at the Nyquist rate $2W$ samples/s under additive independent Gaussian noise:
+\begin{enumerate}
+  \item \textbf{Flat-spectrum AWGN}: If signal $X$ and noise $\eta$ are i.i.d.\ Gaussian across the band with total powers $S$ and $N > 0$, capacity in bits per second is $2W \cdot \frac{1}{2}\log_2(1 + S/N)$:
+        \[
+          C = W \log_2\!\left(1 + \frac{S}{N}\right) \quad \text{bits/s}.
+        \]
+  \item \textbf{Frequency-dependent Gaussian spectrum}: For Gaussian $X, \eta$ with power spectra $S(f)$ and $N(f) > 0$ over $f \in [0, W]$, independence across Fourier frequencies yields
+        \[
+          I(X, Y) = \int_0^W \log_2\!\left(1 + \frac{S(f)}{N(f)}\right) df \quad \text{bits/s}.
+        \]
+        Under a constant total spectral envelope $S(f) + N(f) = k$, $I(X,Y)$ is maximized when signal plus noise is flat (\emph{water-filling}); in the sculpted low-SNR regime Stone notes $C \propto (S/N)^{1/3}$ scaling.
+\end{enumerate}
+\end{theorem}
+
+\noindent\textbf{Summary of Key Equations (Stone Sec.~15):}
+\begin{align*}
+  H(X, Y) &= H(X) + H(Y \mid X) \\
+          &= I(X, Y) + H(X \mid Y) + H(Y \mid X), \\
+  I(X, Y) &= H(X) - H(X \mid Y) = H(Y) - H(Y \mid X), \\
+  C &= \max_{p(x)} I(X, Y), \quad C_{\mathrm{AWGN}} = W \log_2(1 + S/N).
+\end{align*}
+
+\begin{example}[Computing Shannon--Hartley capacity; Stone Secs.~12--13]\label{ex:ch05-snr}
+A telemetry link of bandwidth $W = 10\text{ Hz}$ runs at Nyquist rate $2W = 20\text{ samples/s}$ with $\mathrm{SNR} = S/N = 15$. By Theorem~\ref{thm:ch05-awgn}, each sample carries at most $\frac{1}{2}\log_2(1 + 15) = 2$ bits, so Theorem~\ref{thm:ch05-hartley}(1) gives $C = 10 \log_2(16) = 40\text{ bits/s}$. Doubling power ($S/N = 30$) raises $C$ only to $10\log_2 31 \approx 49.5\text{ bits/s}$ (logarithmic diminishing returns).
+\end{example}
+
+\begin{example}[Failure modes: exceeding capacity $C$ and sub-Nyquist aliasing]\label{ex:ch05-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Transmitting above capacity ($H > C$)}: Pushing $H = 50\text{ bits/s}$ through a $C = 40\text{ bits/s}$ noisy channel cannot yield arbitrarily small error—Theorem~\ref{thm:ch05-noisy}(2) forces irreducible equivocation $H(X \mid Y) \ge H - C = 10\text{ bits/s}$ regardless of the error-correcting code.
+  \item \emph{Sampling below the Nyquist rate}: Sampling a $W = 10\text{ Hz}$ sensor waveform at $12\text{ samples/s} < 2W$ causes high frequencies to alias onto lower frequencies, destroying invertible Fourier reconstruction and losing capacity.
+\end{enumerate}
+\end{example}
