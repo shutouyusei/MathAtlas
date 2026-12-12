@@ -1,0 +1,71 @@
+\section{Markov Reward Processes}
+
+A Markov Reward Process (MRP) models an autonomous stochastic system without control inputs, attaching a numerical reward to every visited state.
+It establishes the matrix algebra, discounted return definition, and contraction framework that every Markov decision and RL algorithm builds on later.
+Here we fix the state-space, transition-matrix, and discounted-value notation used throughout these notes.
+
+\subsection{States, Transitions, and Rewards}
+
+\begin{definition}[Finite Markov reward process; Vidyasagar Sec.~2]\label{def:ch01-mrp}
+\leavevmode
+A \emph{discounted Markov reward process} is a tuple $(X, A, R, \gamma)$ where:
+\begin{enumerate}
+  \item $X = \{x_1, \dots, x_n\}$ is a finite state space of size $n = |X|$ (with index set $[n] := \{1, \dots, n\}$).
+  \item $A = [a_{ij}] \in [0, 1]^{n \times n}$ is a stationary, row-stochastic transition matrix for a Markov chain $\{X_t\}_{t \ge 0}$:
+        \[
+          a_{ij} := \P(X_{t+1} = x_j \mid X_t = x_i), \qquad A\mathbf{1}_n = \mathbf{1}_n,
+        \]
+        where $\mathbf{1}_n \in \R^n$ is the all-ones vector, so $\|A\|_{\infty \to \infty} := \max_{v \neq 0} \frac{\|Av\|_\infty}{\|v\|_\infty} = 1$.
+  \item $R_t$ is the reward paid at time $t$: either deterministic $R_t = R(X_t)$ with $r_i := R(x_i)$, or a bounded random variable given $X_t = x_i$ with finite expected reward $r_i := \E[R_t \mid X_t = x_i]$, collected into $r = [r_1, \dots, r_n]^\top \in \R^n$.
+  \item $\gamma \in (0, 1)$ is the \emph{discount factor}.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Discounted value function and vector; Vidyasagar Sec.~2]\label{def:ch01-val}
+For a discounted MRP $(X, A, R, \gamma)$ with bounded rewards and $\gamma \in (0, 1)$, the \emph{value function} $V : X \to \R$ is
+\[
+  V(x_i) := \E\!\left[\sum_{t=0}^\infty \gamma^t R_t \,\middle|\, X_0 = x_i\right], \qquad i \in [n],
+\]
+and $v := [V(x_1), \dots, V(x_n)]^\top \in \R^n$ is the \emph{value vector}.
+(By contrast, an average-reward MRP defines $V_{\mathrm{avg}}(x_i) := \lim_{T \to \infty} \frac{1}{T+1}\E\bigl[\sum_{t=0}^T R_t \mid X_0 = x_i\bigr]$ when the limit exists.)
+\end{definition}
+
+Because $|R_t|$ is uniformly bounded and $\gamma \in (0, 1)$, the infinite geometric series converges absolutely, so $V(x_i)$ is finite and well-defined for every $x_i \in X$.
+
+\subsection{The MRP Bellman Equation and Contraction}
+
+\begin{theorem}[MRP Bellman equation; Vidyasagar Sec.~2, Thm.~1]\label{thm:ch01-mrp-bellman}
+Let $(X, A, R, \gamma)$ be a finite discounted MRP with stationary transition matrix $A$, expected reward vector $r \in \R^n$, and $\gamma \in (0, 1)$. Then the value vector $v \in \R^n$ satisfies
+\begin{align*}
+  v &= r + \gamma A v, \\
+  V(x_i) &= r_i + \gamma \sum_{j=1}^n a_{ij} V(x_j) \qquad \forall i \in [n].
+\end{align*}
+Moreover, since $\gamma \|A\|_{\infty \to \infty} = \gamma < 1$, the matrix $I_n - \gamma A$ is invertible and $v = (I_n - \gamma A)^{-1} r$ is its unique solution.
+\end{theorem}
+
+Computing $(I_n - \gamma A)^{-1}r$ directly costs $O(n^3)$ time, which is prohibitive when $|X| = n$ is large. Fixed-point iteration avoids matrix inversion.
+
+\begin{theorem}[Monotonicity and contraction of value iteration; Vidyasagar Sec.~2, Thm.~2]\label{thm:ch01-mrp-contraction}
+Let $(X, A, R, \gamma)$ be a finite discounted MRP with $\gamma \in (0, 1)$, and define $T : \R^n \to \R^n$ by $Ty := r + \gamma A y$. Then:
+\begin{enumerate}
+  \item \textbf{Monotonicity}: If $y_1 \le y_2$ componentwise, then $T y_1 \le T y_2$ componentwise.
+  \item \textbf{Contraction}: For all $y_1, y_2 \in \R^n$,
+        \[
+          \|T y_1 - T y_2\|_\infty = \|\gamma A(y_1 - y_2)\|_\infty \le \gamma \|y_1 - y_2\|_\infty.
+        \]
+\end{enumerate}
+Consequently, for any initial vector $y_0 \in \R^n$, the sequence $y_{t+1} := r + \gamma A y_t$ converges geometrically to the unique value vector $v$ as $t \to \infty$.
+\end{theorem}
+
+\begin{example}[Toy Snakes and Ladders MRP; Vidyasagar Sec.~2, Ex.~1]\label{ex:ch01-snakes}
+Consider a board with $n = 9$ active states $\{S, 1, 4, 5, 6, 7, 8, W, L\}$ and a fair 4-sided die, where landing strictly past win $W$ or lose $L$ keeps the token in place (so from state $8$, outcomes $1, W, L, 8$ each occur with probability $1/4$; $W$ and $L$ are absorbing with $a_{WW}=a_{LL}=1$).
+Assign transition-dependent reward $R_t = f(X_{t+1})$ with $f(W)=5$, $f(L)=-2$, and $f(x)=0$ elsewhere: then $r_6 = \E[R_t \mid X_t = 6] = 5/4$ and $r_7 = r_8 = \frac{1}{4}(5 - 2) = 3/4$. For any $\gamma \in (0,1)$, Theorem~\ref{thm:ch01-mrp-contraction} guarantees $y_{t+1} = r + \gamma A y_t \to v$ from any $y_0 \in \R^9$.
+\end{example}
+
+\begin{example}[Failure modes: $\gamma = 1$ divergence and unknown $A$]\label{ex:ch01-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Undiscounted absorbing reward}: In Example~\ref{ex:ch01-snakes}, if we keep $R_t = R(X_t)$ with $R(W) = 5$ at every step in the absorbing win state ($a_{WW} = 1$) and set $\gamma = 1$, then $V(W) = \sum_{t=0}^\infty 5 = +\infty$, and $I_9 - A$ is singular because $\mathbf{1}_9$ lies in $\ker(I_9 - A)$. Discounting $\gamma < 1$ is essential for $I_n - \gamma A$ to be nonsingular.
+  \item \emph{Unknown transition dynamics}: Theorem~\ref{thm:ch01-mrp-contraction} requires knowing every row of $A$ explicitly. In reinforcement learning, $A$ is unknown and only a sample trajectory $\{X_t\}$ is observed, preventing direct matrix-vector updates $r + \gamma A y_t$.
+\end{enumerate}
+\end{example}

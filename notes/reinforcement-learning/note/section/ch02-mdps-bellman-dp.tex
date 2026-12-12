@@ -1,0 +1,108 @@
+\section{Markov Decision Processes and Dynamic Programming}
+
+A Markov Decision Process (MDP) extends an MRP (Section~1) by letting an agent choose actions that alter both immediate rewards and transition probabilities.
+Once a policy is fixed, an MDP collapses back into an MRP, allowing policy evaluation via linear contraction.
+Finding the best policy, however, introduces a nonlinear maximization over actions—captured either in state values $V^*$ or action values $Q^*$.
+
+\subsection{MDP Formulation and Policies}
+
+\begin{definition}[Finite MDP and policies; Vidyasagar Sec.~3.1]\label{def:ch02-mdp}
+\leavevmode
+A \emph{finite discounted MDP} is a tuple $(X, U, \{A^{u_k}\}_{k=1}^m, R, \gamma)$ where:
+\begin{enumerate}
+  \item $X = \{x_1, \dots, x_n\}$ is a finite state space and $U = \{u_1, \dots, u_m\}$ is a finite action space ($|X| = n$, $|U| = m$).
+  \item For each action $u_k \in U$, $A^{u_k} = [a_{ij}^{u_k}] \in [0, 1]^{n \times n}$ is a row-stochastic transition matrix:
+        \[
+          a_{ij}^{u_k} := \P(X_{t+1} = x_j \mid X_t = x_i, U_t = u_k).
+        \]
+  \item $R : X \times U \to \R$ is a deterministic (or bounded random) reward paid at time $t$, with $R(x_i, u_k)$ denoting its value (or expectation).
+  \item $\gamma \in (0, 1)$ is the discount factor.
+\end{enumerate}
+A \emph{deterministic policy} is a map $\pi : X \to U$ (set $\Pi_d$, $|\Pi_d| = m^n$).
+A \emph{probabilistic policy} is a map $\pi : X \to \mathcal{S}(U)$ into probability distributions $\pi(x_i) = [\phi_{i1}, \dots, \phi_{im}]$ on $U$ (set $\Pi_p$).
+\end{definition}
+
+\begin{proposition}[Policy-induced MRP; Vidyasagar Sec.~3.1]\label{prop:ch02-induced-mrp}
+Fixing any stationary policy $\pi \in \Pi_p$ yields an MRP $(X, A^\pi, R_\pi, \gamma)$ with row-stochastic matrix $A^\pi$ and expected reward vector $r_\pi \in \R^n$ given by
+\[
+  (A^\pi)_{ij} = \sum_{k=1}^m \phi_{ik} a_{ij}^{u_k}, \qquad
+  (r_\pi)_i = \sum_{k=1}^m \phi_{ik} R(x_i, u_k),
+\]
+where $\phi_{ik} = I_{\{\pi(x_i) = u_k\}}$ when $\pi \in \Pi_d$.
+Consequently, by Theorem~\ref{thm:ch01-mrp-bellman} and Theorem~\ref{thm:ch01-mrp-contraction} (Section~1), the value vector $v_\pi \in \R^n$ of policy $\pi$ uniquely solves $v_\pi = r_\pi + \gamma A^\pi v_\pi$, and $y \mapsto r_\pi + \gamma A^\pi y$ is a $\gamma$-contraction in $\|\cdot\|_\infty$.
+\end{proposition}
+
+An MDP poses three core problems (Vidyasagar Sec.~3.1):
+(1) \emph{Policy evaluation}: compute $v_\pi$ for a given $\pi$;
+(2) \emph{Optimal value determination}: compute $V^*(x_i) := \max_{\pi \in \Pi_p} V_\pi(x_i)$ for all $x_i \in X$;
+(3) \emph{Optimal policy determination}: find one deterministic policy $\pi^* \in \Pi_d$ maximizing $V_\pi(x_i)$ simultaneously for every $x_i \in X$.
+
+\subsection{Bellman Optimality for State Values}
+
+\begin{definition}[Bellman optimality operator; Vidyasagar Sec.~3.2.2]\label{def:ch02-bellman-op}
+For a finite discounted MDP, define $B : \R^n \to \R^n$ componentwise by
+\[
+  (Bv)_i := \max_{u_k \in U} \left[R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} v_j\right], \qquad i \in [n].
+\]
+\end{definition}
+
+\begin{theorem}[Bellman contraction and optimal value; Vidyasagar Sec.~3.2.2, Thms.~3--4]\label{thm:ch02-bellman-opt}
+Let $(X, U, \{A^{u_k}\}, R, \gamma)$ be a finite discounted MDP with bounded rewards and $\gamma \in (0, 1)$. Then:
+\begin{enumerate}
+  \item $B$ is monotone ($v_1 \le v_2 \implies Bv_1 \le Bv_2$) and a $\gamma$-contraction in $\|\cdot\|_\infty$: $\|Bv_1 - Bv_2\|_\infty \le \gamma \|v_1 - v_2\|_\infty$.
+  \item For any $v_0 \in \R^n$, value iteration $v_{t+1} := Bv_t$ converges to the unique fixed point $\bar{v} = B\bar{v}$.
+  \item This fixed point equals the optimal value vector across all probabilistic policies: $\bar{v} = v^*$, where $v^*_i = V^*(x_i) := \max_{\pi \in \Pi_p} V_\pi(x_i) = \max_{\pi \in \Pi_d} V_\pi(x_i)$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Action-Value Function and F-Iteration}
+
+Knowing $v^*$ alone does not yield $\pi^*$ unless the transition matrices $A^{u_k}$ are also known to compute $\arg\max_{u_k}$. To prepare for model-free learning, we evaluate state--action pairs directly.
+
+\begin{definition}[Action-value function; Vidyasagar Sec.~3.2.3]\label{def:ch02-qpi}
+For a deterministic policy $\pi \in \Pi_d$, define $Q_\pi : X \times U \to \R$ (viewed equivalently as a vector in $\R^{nm}$ or an $n \times m$ matrix) by
+\begin{align*}
+  Q_\pi(x_i, u_k) := R(x_i, u_k) &+ \\
+  \E_\pi\!\left[\sum_{t=1}^\infty \gamma^t R_\pi(X_t) \,\middle|\, X_0 = x_i, U_0 = u_k\right]&,
+\end{align*}
+where the first action $u_k$ is arbitrary and $U_t = \pi(X_t)$ for all $t \ge 1$.
+\end{definition}
+
+\begin{theorem}[Consistency of $V_\pi$ and $Q_\pi$; Vidyasagar Sec.~3.2.3, Thms.~5--6]\label{thm:ch02-qpi-rec}
+Under the hypotheses of Theorem~\ref{thm:ch02-bellman-opt}, for every $\pi \in \Pi_d$, $x_i \in X$, and $u_k \in U$:
+\[
+  Q_\pi(x_i, u_k) = R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} Q_\pi(x_j, \pi(x_j)),
+\]
+and setting $u_k = \pi(x_i)$ recovers $V_\pi(x_i) = Q_\pi(x_i, \pi(x_i))$, hence $Q_\pi(x_i, u_k) = R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} V_\pi(x_j)$.
+\end{theorem}
+
+\begin{theorem}[Optimal action-value $Q^*$ and $F$-iteration; Vidyasagar Sec.~3.2.3, Thms.~7--8]\label{thm:ch02-qstar}
+Under the hypotheses of Theorem~\ref{thm:ch02-bellman-opt}, define $Q^*(x_i, u_k) := R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} V^*(x_j)$ and the operator $F : \R^{|X| \times |U|} \to \R^{|X| \times |U|}$ by
+\[
+  [F(Q)](x_i, u_k) := R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} \max_{w_l \in U} Q(x_j, w_l).
+\]
+Then:
+\begin{enumerate}
+  \item $Q^*$ is the unique fixed point of $F$, and $V^*(x_i) = \max_{u_k \in U} Q^*(x_i, u_k)$.
+  \item Any deterministic policy $\pi^*$ satisfying $\pi^*(x_i) \in \arg\max_{u_k \in U} Q^*(x_i, u_k)$ for all $x_i \in X$ is globally optimal for every initial state.
+  \item $F$ is monotone and a $\gamma$-contraction in $\|\cdot\|_\infty$, so $F^t(Q_0) \to Q^*$ as $t \to \infty$ for every initial $Q_0 \in \R^{|X|\times|U|}$.
+\end{enumerate}
+\end{theorem}
+
+Notice a structural contrast that enables model-free sampling: in $V^*$, maximization sits \emph{outside} expectation ($V^*(X_t) = \max_{u} \{R(X_t, u) + \gamma \E[V^*(X_{t+1}) \mid X_t, u]\}$), whereas in $Q^*$, maximization sits \emph{inside} expectation:
+\begin{align*}
+  Q^*(X_t, U_t) &= R(X_t, U_t) \\
+  &\quad + \gamma\,\E\!\left[\max_{U_{t+1} \in U} Q^*(X_{t+1}, U_{t+1}) \,\middle|\, X_t, U_t\right].
+\end{align*}
+
+\begin{example}[Row-by-row policy-induced matrix; Vidyasagar Sec.~3.1, Ex.~2]\label{ex:ch02-policy-matrix}
+Let $n = 4$ states and $m = 2$ actions with transition matrices $A^1, A^2 \in \R^{4\times 4}$ whose $i$-th rows are $(A^1)_i$ and $(A^2)_i$. A deterministic policy $\pi_1 = (u_2, u_2, u_1, u_2)$ produces $A^{\pi_1}$ with rows $(A^2)_1, (A^2)_2, (A^1)_3, (A^2)_4$. A randomized policy $\pi_2$ choosing $u_1$ with probabilities $(0.3, 0.2, 0.9, 0.4)$ gives rows $0.3(A^1)_1 + 0.7(A^2)_1$, etc. Yet by Theorem~\ref{thm:ch02-qstar}, at least one deterministic policy $\pi^* \in \Pi_d$ already achieves the maximum over all $\Pi_p$.
+\end{example}
+
+\begin{example}[Failure modes: $V^*$ without model and myopic $\gamma \to 0$]\label{ex:ch02-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Inability to extract $\pi^*$ from $V^*$}: If the learner stores only $V^*$, computing $\arg\max_{u_k}\bigl[R(x_i, u_k) + \gamma \sum_j a_{ij}^{u_k} V^*(x_j)\bigr]$ still requires knowing $A^{u_k}$. Only $Q^*$ yields $\pi^*(x_i) = \arg\max_{u_k} Q^*(x_i, u_k)$ directly without a model.
+  \item \emph{Myopic horizon collapse}: Setting $\gamma = 0$ destroys long-term planning: $Q^*(x_i, u_k) = R(x_i, u_k)$ selects whichever immediate reward is largest even if that action transitions permanently into a low-reward trap.
+\end{enumerate}
+\end{example}

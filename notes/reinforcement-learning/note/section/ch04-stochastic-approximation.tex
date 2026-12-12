@@ -1,0 +1,118 @@
+\section{Stochastic Approximation and Global Stability}
+
+Temporal Difference learning and Q-learning (Section~3) solve Bellman fixed-point equations using only noisy samples rather than full expectations.
+Stochastic Approximation (SA) provides a single mathematical framework for all such iterative updates: finding roots $f(\theta) = 0$, fixed points $g(\theta) = \theta$, or stationary points $\nabla J(\theta) = 0$ under noisy evaluations.
+Here we state Vidyasagar's ODE global asymptotic stability criterion, synchronous SA convergence, and batch asynchronous SA convergence.
+
+\subsection{Three Unifying SA Formulations}
+
+Let $\theta \in \R^d$. Given a deterministic sequence of step sizes $\{\alpha_t\}_{t \ge 0}$ with $\alpha_t \in (0, 1)$, \emph{synchronous SA} updates all $d$ coordinates simultaneously from a noisy oracle $y_{t+1} = f(\theta^t) + \xi^{t+1}$:
+\[
+  \theta^{t+1} = \theta^t + \alpha_t\bigl[f(\theta^t) + \xi^{t+1}\bigr].
+\]
+(Here $V$ denotes a Lyapunov function rather than a value function.) Three problems reduce to this recursion (Vidyasagar Sec.~4.2):
+\begin{enumerate}
+  \item \textbf{Root finding}: Solve $f(\theta) = 0$ directly.
+  \item \textbf{Fixed point}: Solve $g(\theta) = \theta$ by setting $f(\theta) := g(\theta) - \theta$, yielding $\theta^{t+1} = (1-\alpha_t)\theta^t + \alpha_t\bigl[g(\theta^t) + \xi^{t+1}\bigr]$. (Sign matters: when $g$ is a contraction, $\dot{\theta} = g(\theta) - \theta$ is stable at $\theta^*$, whereas $\dot{\theta} = \theta - g(\theta)$ is unstable.)
+  \item \textbf{Optimization}: Find a minimum of $J \in C^1(\R^d, \R)$ by setting $f(\theta) := -\nabla J(\theta)$, yielding noisy gradient descent $\theta^{t+1} = \theta^t + \alpha_t[-\nabla J(\theta^t) + \xi^{t+1}]$.
+\end{enumerate}
+
+\subsection{Global Asymptotic Stability with Class-B Decay}
+
+Classical Lyapunov stability theorems for the associated ODE $\dot{\theta} = f(\theta)$ require the decay bound on $\dot{V}$ to belong to class $\mathcal{K}$. Vidyasagar weakens this to a larger class $\mathcal{B}$.
+
+\begin{definition}[Comparison function classes $\mathcal{K}$, $\mathcal{KR}$, and $\mathcal{B}$; Vidyasagar Sec.~4.3, Def.~1]\label{def:ch04-classes}
+\leavevmode
+Let $\varphi : \R_+ \to \R_+$.
+\begin{enumerate}
+  \item $\varphi \in \mathcal{K}$ if $\varphi(0) = 0$ and $\varphi$ is strictly increasing.
+  \item $\varphi \in \mathcal{KR}$ if $\varphi \in \mathcal{K}$ and $\varphi(r) \to \infty$ as $r \to \infty$.
+  \item $\varphi \in \mathcal{B}$ if $\varphi(0) = 0$ and $\inf_{\epsilon \le r \le M} \varphi(r) > 0$ for every $0 < \epsilon < M < \infty$. (When $\varphi$ is continuous, $\varphi \in \mathcal{B}$ iff $\varphi(0)=0$ and $\varphi(r) > 0$ for all $r > 0$.)
+\end{enumerate}
+\end{definition}
+
+We impose standard regularity assumptions on $f : \R^d \to \R^d$:
+\begin{itemize}
+  \item \textbf{(F1)} The equation $f(\theta) = 0$ has a unique solution $\theta^* \in \R^d$.
+  \item \textbf{(F2)} $f$ is globally Lipschitz with constant $L < \infty$: $\|f(\theta) - f(\phi)\|_2 \le L\|\theta - \phi\|_2$ for all $\theta, \phi \in \R^d$.
+\end{itemize}
+
+\begin{theorem}[Global asymptotic stability via class $\mathcal{B}$; Vidyasagar Sec.~4.3, Thm.~12]\label{thm:ch04-gas}
+Suppose assumption (F1) holds for $\dot{\theta} = f(\theta)$, and there exist a $C^1$ Lyapunov function $V : \R^d \to \R_+$, functions $\eta, \psi \in \mathcal{KR}$, and a function $\varphi \in \mathcal{B}$ such that for all $\theta \in \R^d$:
+\begin{align*}
+  \eta(\|\theta - \theta^*\|_2) &\le V(\theta) \le \psi(\|\theta - \theta^*\|_2), \\
+  \dot{V}(\theta) &\le -\varphi(\|\theta - \theta^*\|_2).
+\end{align*}
+Then $\theta^*$ is a globally asymptotically stable equilibrium of $\dot{\theta} = f(\theta)$.
+\end{theorem}
+
+\subsection{Synchronous Stochastic Approximation}
+
+Let $\{\mathcal{F}_t\}_{t \ge 0}$ be any filtration to which $\theta_0^t := (\theta^0, \dots, \theta^t)$ and $\xi_1^t := (\xi^1, \dots, \xi^t)$ are adapted. Assume the noise $\{\xi^{t+1}\}$ satisfies:
+\begin{itemize}
+  \item \textbf{(N1)} There exists $\{b_t\}_{t \ge 0} \subset \R_+$ such that $\|\E(\xi^{t+1} \mid \mathcal{F}_t)\|_2 \le b_t$ a.s.\ for all $t \ge 0$.
+  \item \textbf{(N2)} There exists $\{\sigma_t\}_{t \ge 0} \subset \R_+$ such that $\E(\|\xi^{t+1} - \E(\xi^{t+1} \mid \mathcal{F}_t)\|_2^2 \mid \mathcal{F}_t) \le \sigma_t^2(1 + \|\theta^t\|_2^2)$ a.s.\ for all $t \ge 0$.
+\end{itemize}
+
+\begin{theorem}[Synchronous SA boundedness and convergence; Vidyasagar Sec.~4.4, Thm.~13]\label{thm:ch04-sync-sa}
+\leavevmode
+Assume $f(\theta^*) = 0$, (F1)--(F2), and (N1)--(N2) hold, and there exists a $C^2$ Lyapunov function $V : \R^d \to \R_+$ with constants $a, b > 0$ and $M < \infty$ such that for all $\theta \in \R^d$:
+\begin{align*}
+  a\|\theta - \theta^*\|_2^2 &\le V(\theta) \le b\|\theta - \theta^*\|_2^2, \\
+  \|\nabla^2 V(\theta)\|_S &\le 2M,
+\end{align*}
+where $\|\cdot\|_S$ denotes the spectral norm. Then:
+\begin{enumerate}
+  \item \textbf{Almost-sure boundedness}: If $\dot{V}(\theta) \le 0$ for all $\theta \in \R^d$ and
+        \begin{align*}
+          \sum_{t=0}^\infty \alpha_t^2 &< \infty, &
+          \sum_{t=0}^\infty \alpha_t b_t &< \infty, \\
+          \sum_{t=0}^\infty \alpha_t^2 \sigma_t^2 &< \infty,
+        \end{align*}
+        then the iterates $\{\theta^t\}_{t \ge 0}$ remain bounded almost surely.
+  \item \textbf{Almost-sure convergence}: If in addition there exists $\varphi \in \mathcal{B}$ with $\dot{V}(\theta) \le -\varphi(\|\theta - \theta^*\|_2)$ for all $\theta \in \R^d$ and $\sum_{t=0}^\infty \alpha_t = \infty$, then $\theta^t \to \theta^*$ almost surely as $t \to \infty$.
+\end{enumerate}
+In the classical unbiased bounded-variance case ($b_t \equiv 0$, $\sigma_t \le \sigma$), these reduce to the \emph{Robbins--Monro conditions}:
+\[
+  \sum_{t=0}^\infty \alpha_t = \infty, \qquad \sum_{t=0}^\infty \alpha_t^2 < \infty.
+\]
+\end{theorem}
+
+\subsection{Batch Asynchronous Stochastic Approximation (BASA)}
+
+In RL, not every coordinate of $\theta^t$ updates at time $t$. Given $g : \R^d \to \R^d$ and noisy fixed-point increment $y_{t+1} = g(\theta^t) - \theta^t + \xi^{t+1}$, let $\{\kappa_{t,i}\}$ be binary update indicators (with no independence assumption) and $S(t) := \{i \in [d] : \kappa_{t,i} = 1\}$. Fix a deterministic schedule $\{\beta_t\}_{t \ge 0} \subset (0, 1)$. BASA updates $\theta^{t+1} = \theta^t + \alpha_t \circ y_{t+1}$ (Hadamard product), leaving $\theta_{t+1,i} = \theta_{t,i}$ for $i \notin S(t)$, using either:
+\begin{itemize}
+  \item \textbf{Global clock}: $\alpha_{t,i} = \beta_t$ for $i \in S(t)$ (and $0$ otherwise).
+  \item \textbf{Local clock}: $\alpha_{t,i} = \beta_{\nu_{t,i}}$ for $i \in S(t)$, where $\nu_{t,i} := \sum_{\tau=0}^t \kappa_{\tau,i}$ counts updates to coordinate $i$.
+\end{itemize}
+
+To analyze BASA, relax (N1)--(N2) to supremum norms over past history $\theta_0^t$ and require contraction of $g$:
+\begin{itemize}
+  \item \textbf{(N1')} $\E(\|\xi^{t+1}\|_2 \mid \mathcal{F}_t) \le b_t(1 + \|\theta_0^t\|_\infty)$ a.s.\ $\forall t \ge 0$.
+  \item \textbf{(N2')} $\E(\|\xi^{t+1} - \E(\xi^{t+1} \mid \mathcal{F}_t)\|_2^2 \mid \mathcal{F}_t) \le \sigma_t^2(1 + \|\theta_0^t\|_\infty^2)$ a.s.\ $\forall t \ge 0$.
+  \item \textbf{(S1)} $\sum_{t=0}^\infty \alpha_{t,i}^2 < \infty$, $\sum_{t=0}^\infty \sigma_t^2 \alpha_{t,i}^2 < \infty$, and $\sum_{t=0}^\infty b_t \alpha_{t,i} < \infty$ a.s.\ $\forall i \in [d]$.
+  \item \textbf{(S2)} $\sum_{t=0}^\infty \alpha_{t,i} = \infty$ a.s.\ $\forall i \in [d]$.
+  \item \textbf{(G)} $g$ is a contraction with respect to $\|\cdot\|_\infty$ with contraction constant $\gamma < 1$.
+\end{itemize}
+
+\begin{theorem}[BASA boundedness and convergence; Vidyasagar Sec.~4.5, Thms.~14--15]\label{thm:ch04-basa}
+Suppose assumptions (N1'), (N2'), (S1), and (G) hold, and let $\theta^*$ be the unique fixed point of $g$. Then:
+\begin{enumerate}
+  \item $\sup_{t \ge 0} \|\theta^t\|_\infty < \infty$ almost surely (Vidyasagar Thm.~14).
+  \item If in addition assumption (S2) holds, then $\theta^t \to \theta^*$ almost surely as $t \to \infty$ (Vidyasagar Thm.~15).
+\end{enumerate}
+\end{theorem}
+
+Notice that synchronous SA updates all coordinates ($S(t) = [d]$) and asynchronous SA updates one coordinate ($|S(t)| = 1$); both are special cases of BASA.
+
+\begin{example}[Class-$\mathcal{B}$ decay not in $\mathcal{K}$ and Robbins--Monro; Vidyasagar Sec.~4.3, Ex.~3]\label{ex:ch04-classB}
+Define $\varphi(r) = r$ for $r \in [0, 1]$ and $\varphi(r) = e^{-(r-1)}$ for $r > 1$. Because $\varphi(r) \to 0$ as $r \to \infty$, $\varphi$ cannot be lower-bounded by any $\mathcal{K}$ function, yet $\varphi \in \mathcal{B}$ because it is continuous, $\varphi(0)=0$, and $\varphi(r)>0$ for $r>0$; Theorem~\ref{thm:ch04-gas} still certifies global asymptotic stability. For estimating $\theta^* = \E[Y]$ via $\theta^{t+1} = \theta^t + \alpha_t(Y_{t+1} - \theta^t)$ ($f(\theta) = \E[Y]-\theta$), $\alpha_t = 1/(t+1)$ gives $\sum \alpha_t = \infty$ and $\sum \alpha_t^2 = \pi^2/6 < \infty$, so Theorem~\ref{thm:ch04-sync-sa} yields $\theta^t \to \theta^*$ a.s.
+\end{example}
+
+\begin{example}[Failure modes: wrong ODE sign and step-size violations]\label{ex:ch04-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Reversed fixed-point sign}: Using $f(\theta) = \theta - g(\theta)$ instead of $g(\theta) - \theta$ for a contraction $g(\theta) = \frac{1}{2}\theta$ gives $\dot{\theta} = +\frac{1}{2}\theta$, driving trajectories to infinity rather than $\theta^* = 0$.
+  \item \emph{Violating Robbins--Monro}: A constant step size $\alpha_t \equiv c \in (0, 1)$ violates $\sum \alpha_t^2 < \infty$, so noise $\xi^{t+1}$ prevents almost-sure convergence; a fast-decaying step size $\alpha_t = 2^{-t}$ violates $\sum \alpha_t = \infty$, capping total travel $\sum 2^{-t} = 2$ and stalling away from $\theta^*$.
+\end{enumerate}
+\end{example}
