@@ -3,54 +3,182 @@
 \subsection{Integration with Respect to a Measure}
 
 \begin{motivation}
-In Chapter~1, the Riemann integral cut $[a,b]$ into subintervals and
-multiplied each length by the lowest value of $f$ on that subinterval. The
-Lebesgue integral uses the same idea, except it cuts the domain $X$ into
-arbitrary measurable sets $A_1, \dots, A_m$ and replaces length with any
-measure $\mu$. Letting the pieces be general measurable sets allows us to
-group inputs by their $f(x)$ values, fixing all the flaws of Riemann
-integration.
+The Riemann integral (Chapter~1) splits $[a,b]$ into intervals and measures
+each piece by its length. The Lebesgue integral does the same with measurable
+sets and a measure $\mu$. Because the pieces need not be intervals, we can
+group points with similar $f(x)$ values and integrate functions that break
+Riemann integration.
 \end{motivation}
 
-\begin{definition}[$\mathcal{S}$-partition and lower Lebesgue sum]\label{def:ch03-lower-sum}
-Let $(X, \mathcal{S}, \mu)$ be a measure space. An
-\emph{$\mathcal{S}$-partition} of $X$ is a finite list $P = (A_1, \dots, A_m)$
-of disjoint sets in $\mathcal{S}$ whose union is $X$. For an
-$\mathcal{S}$-measurable function $f : X \to [0, \infty]$, the
-\emph{lower Lebesgue sum} is
+\begin{definition}[$\mathcal{S}$-partition; Axler~3.1]\label{def:ch03-partition}
+Let $(X, \mathcal{S})$ be a measurable space. An \emph{$\mathcal{S}$-partition}
+of $X$ is a finite list $P = (A_1, \dots, A_m)$ of sets in $\mathcal{S}$ that:
+\begin{itemize}
+  \item are pairwise disjoint ($A_i \cap A_j = \emptyset$ for $i \ne j$), and
+  \item cover all of $X$ ($A_1 \cup \dots \cup A_m = X$).
+\end{itemize}
+\end{definition}
+
+In short, an $\mathcal{S}$-partition cuts $X$ into finitely many
+non-overlapping measurable pieces. Next, we multiply each piece's measure by
+the smallest value of $f$ on that piece (Figure~\ref{fig:ch03-lower-sum}).
+
+\begin{definition}[lower Lebesgue sum; Axler~3.2]\label{def:ch03-lower-sum}
+Let $(X, \mathcal{S}, \mu)$ be a measure space, let $f : X \to [0, \infty]$ be
+$\mathcal{S}$-measurable, and let $P = (A_1, \dots, A_m)$ be an
+$\mathcal{S}$-partition of $X$. Its \emph{lower Lebesgue sum} is
 \[
   L(f, P) = \sum_{j=1}^m \mu(A_j) \inf_{A_j} f,
 \]
 using the rule $0 \cdot \infty = \infty \cdot 0 = 0$.
 \end{definition}
 
-\begin{definition}[integral of a nonnegative function]\label{def:ch03-nonneg-integral}
-For $(X, \mathcal{S}, \mu)$ and an $\mathcal{S}$-measurable function
-$f : X \to [0, \infty]$, the \emph{integral} of $f$ with respect to $\mu$ is
+The rule $0 \cdot \infty = 0$ ensures that a measure-$0$ piece contributes $0$
+even where $f = \infty$, and a region where $f = 0$ contributes $0$ even if it
+has infinite measure.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.45cm, y=1.15cm, font=\footnotesize]
+  % shaded lower Lebesgue blocks:
+  % A1 = [0, 0.941) U (3.459, 4.4], inf = 0.427
+  % A2 = [0.941, 1.502) U (2.898, 3.459], inf = 0.8
+  % A3 = [1.502, 2.898], inf = 1.4
+  \fill[blue!18] (0,0) rectangle (0.941,0.427);
+  \fill[blue!18] (3.459,0) rectangle (4.4,0.427);
+  \draw[blue!65!black] (0,0) rectangle (0.941,0.427);
+  \draw[blue!65!black] (3.459,0) rectangle (4.4,0.427);
+
+  \fill[green!20] (0.941,0) rectangle (1.502,0.8);
+  \fill[green!20] (2.898,0) rectangle (3.459,0.8);
+  \draw[green!55!black] (0.941,0) rectangle (1.502,0.8);
+  \draw[green!55!black] (2.898,0) rectangle (3.459,0.8);
+
+  \fill[orange!24] (1.502,0) rectangle (2.898,1.4);
+  \draw[orange!75!black] (1.502,0) rectangle (2.898,1.4);
+
+  % dashed output-axis guide lines
+  \draw[dashed, gray!70] (0,0.8) -- (3.459,0.8);
+  \draw[dashed, gray!70] (0,1.4) -- (2.898,1.4);
+
+  % curve f(x) = 0.4 + 1.5 * exp(-(x - 2.2)^2 / 1.2)
+  \draw[very thick, domain=0:4.4, samples=100, smooth]
+    plot (\x, {0.4 + 1.5*exp(-(\x-2.2)*(\x-2.2)/1.2)});
+  \node[above] at (2.2,1.93) {$f$};
+
+  % axes
+  \draw[->] (-0.15,0) -- (4.7,0) node[right] {$x$};
+  \draw[->] (0,-0.1) -- (0,2.2);
+
+  % height labels along y-axis
+  \node[left, blue!65!black] at (-0.02,0.427) {\scriptsize $\inf_{A_1}\!f$};
+  \node[left, green!50!black] at (-0.02,0.8) {\scriptsize $\inf_{A_2}\!f$};
+  \node[left, orange!75!black] at (-0.02,1.4) {\scriptsize $\inf_{A_3}\!f$};
+
+  % domain partition bars below x-axis
+  \draw[blue!65!black, line width=2pt] (0,-0.22) -- (0.941,-0.22);
+  \draw[blue!65!black, line width=2pt] (3.459,-0.22) -- (4.4,-0.22);
+  \draw[green!55!black, line width=2pt] (0.941,-0.22) -- (1.502,-0.22);
+  \draw[green!55!black, line width=2pt] (2.898,-0.22) -- (3.459,-0.22);
+  \draw[orange!75!black, line width=2pt] (1.502,-0.22) -- (2.898,-0.22);
+
+  \node[below, blue!65!black] at (0.47,-0.24) {$A_1$};
+  \node[below, green!50!black] at (1.22,-0.24) {$A_2$};
+  \node[below, orange!75!black] at (2.20,-0.24) {$A_3$};
+  \node[below, green!50!black] at (3.18,-0.24) {$A_2$};
+  \node[below, blue!65!black] at (3.93,-0.24) {$A_1$};
+\end{tikzpicture}
+\caption{Lower Lebesgue sum $L(f, P)$ for $P = (A_1, A_2, A_3)$. Each shaded
+region has area $\mu(A_j)\inf_{A_j} f$. Unlike Riemann subintervals, a single
+piece such as $A_1$ or $A_2$ can combine separate parts of $X$ where $f$ has
+similar height.}
+\label{fig:ch03-lower-sum}
+\end{figure}
+
+\begin{definition}[integral of a nonnegative function; Axler~3.3]\label{def:ch03-nonneg-integral}
+Let $(X, \mathcal{S}, \mu)$ be a measure space and let $f : X \to [0, \infty]$
+be $\mathcal{S}$-measurable. The \emph{integral} of $f$ with respect to $\mu$
+is
 \[
-  \int f \, d\mu = \sup\{ L(f, P) : P \text{ is an } \mathcal{S}\text{-partition of } X \}.
+  \int f \, d\mu = \sup_{P} L(f, P),
 \]
+taken over all $\mathcal{S}$-partitions $P$ of $X$.
 \end{definition}
 
-Equivalently, $\int f \, d\mu$ is the supremum of $\sum_{j=1}^m c_j \mu(A_j)$
-over all nonnegative measurable simple functions $\sum_{j=1}^m c_j \chi_{A_j}
-\le f$. Several basic facts follow right away:
+Unlike the Riemann integral in Chapter~1, no upper sum is needed.
+Riemann pieces must be intervals, so lower sums can miss: for $\chi_{\Q}$ on
+$[0,1]$ they are all $0$, while upper sums are all $1$. Lebesgue pieces can be
+any measurable sets. With the pieces $\Q$ and $\R \setminus \Q$, the lower sum
+is exact: $\int \chi_{\Q} \, d\lambda = \lambda(\Q) = 0$.
+
+Two facts follow (Figure~\ref{fig:ch03-simple-counting}):
 \begin{itemize}
-  \item \emph{Simple functions}: $\int \chi_E \, d\mu = \mu(E)$ for $E \in \mathcal{S}$,
-        and $\int \left(\sum_{k=1}^n c_k \chi_{E_k}\right) d\mu = \sum_{k=1}^n c_k \mu(E_k)$
-        when the sets $E_k$ are disjoint and $c_k \ge 0$.
-  \item \emph{Dirichlet function fixed}: under Lebesgue measure $\lambda$ on
-        $\R$, $\int \chi_{\Q} \, d\lambda = \lambda(\Q) = 0$ and
-        $\int \chi_{[0,1]\setminus\Q} \, d\lambda = 1$.
-  \item \emph{Counting measure = sum}: if $\mu$ is counting measure on $\N$ and
+  \item \emph{Simple functions}: if $E_1, \dots, E_n \in \mathcal{S}$ are
+        disjoint and $c_1, \dots, c_n \ge 0$, then
+        \[
+          \int \sum_{k=1}^n c_k \chi_{E_k} \, d\mu = \sum_{k=1}^n c_k \mu(E_k).
+        \]
+  \item \emph{Counting measure}: if $\mu$ is counting measure on $\N$ and
         $b_k \ge 0$, then $\int b \, d\mu = \sum_{k=1}^{\infty} b_k$.
-  \item \emph{Order}: $0 \le f \le g \implies \int f \, d\mu \le \int g \, d\mu$.
 \end{itemize}
 
-The first great limit theorem handles increasing sequences of nonnegative
-functions with no extra bounds needed.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.3cm, y=1.0cm, font=\footnotesize]
+  % E1 = [0,1) U [3,4.4], E2 = [1,1.8) U [2.6,3), E3 = [1.8,2.6)
+  \fill[blue!18] (0,0) rectangle (1,0.5);
+  \fill[blue!18] (3,0) rectangle (4.4,0.5);
+  \draw[blue!65!black] (0,0) rectangle (1,0.5);
+  \draw[blue!65!black] (3,0) rectangle (4.4,0.5);
+  \fill[green!20] (1,0) rectangle (1.8,1.0);
+  \fill[green!20] (2.6,0) rectangle (3,1.0);
+  \draw[green!55!black] (1,0) rectangle (1.8,1.0);
+  \draw[green!55!black] (2.6,0) rectangle (3,1.0);
+  \fill[orange!24] (1.8,0) rectangle (2.6,1.6);
+  \draw[orange!75!black] (1.8,0) rectangle (2.6,1.6);
 
-\begin{theorem}[Monotone Convergence Theorem]\label{thm:ch03-mct}
+  \draw[->] (-0.15,0) -- (4.65,0) node[right] {$x$};
+  \draw[->] (0,-0.1) -- (0,1.9);
+  \node[left, blue!65!black] at (0,0.5) {\scriptsize $c_1$};
+  \node[left, green!50!black] at (0,1.0) {\scriptsize $c_2$};
+  \node[left, orange!75!black] at (0,1.6) {\scriptsize $c_3$};
+
+  \node[below, blue!65!black] at (0.5,0) {$E_1$};
+  \node[below, green!50!black] at (1.4,0) {$E_2$};
+  \node[below, orange!75!black] at (2.2,0) {$E_3$};
+  \node[below, green!50!black] at (2.8,0) {$E_2$};
+  \node[below, blue!65!black] at (3.7,0) {$E_1$};
+  \node at (2.2,-0.75) {(a) $\int \sum c_k \chi_{E_k} \, d\mu = \sum c_k \mu(E_k)$};
+\end{tikzpicture}
+
+\vspace{0.6em}
+\begin{tikzpicture}[x=0.75cm, y=1.0cm, font=\footnotesize]
+  \foreach \k/\h in {1/1.3, 2/0.95, 3/0.7, 4/0.5, 5/0.35, 6/0.25} {
+    \fill[blue!18] (\k-0.3,0) rectangle (\k+0.3,\h);
+    \draw[blue!65!black] (\k-0.3,0) rectangle (\k+0.3,\h);
+    \node[below] at (\k,0) {\scriptsize $\k$};
+  }
+  \node[above] at (1,1.3) {\scriptsize $b_1$};
+  \node[above] at (2,0.95) {\scriptsize $b_2$};
+  \node[above] at (3,0.7) {\scriptsize $b_3$};
+  \node at (7,0.25) {$\cdots$};
+  \draw[->] (0.3,0) -- (7.7,0) node[right] {$k$};
+  \node at (4,-0.75) {(b) counting measure: $\int b \, d\mu = b_1 + b_2 + \cdots$};
+\end{tikzpicture}
+\caption{(a) Each block adds height $c_k$ times size $\mu(E_k)$.
+(b) Under counting measure, each point has size $1$.}
+\label{fig:ch03-simple-counting}
+\end{figure}
+
+\paragraph{Why we need a limit theorem.}
+A supremum over all partitions is hard to compute. We want
+$\int f \, d\mu = \lim_k \int f_k \, d\mu$ for easy $f_k \to f$. This can fail
+for Riemann integrals: if $f_k$ is $1$ at the first $k$ rationals in $[0,1]$
+and $0$ elsewhere, each $\int f_k = 0$, but the limit $\chi_{\Q \cap [0,1]}$
+is not Riemann integrable. For Lebesgue integrals, the swap always works if
+$0 \le f_1 \le f_2 \le \dots$.
+
+\begin{theorem}[Monotone Convergence Theorem; Axler~3.11]\label{thm:ch03-mct}
 Let $(X, \mathcal{S}, \mu)$ be a measure space and let
 $0 \le f_1 \le f_2 \le \dots$ be an increasing sequence of
 $\mathcal{S}$-measurable functions with limit $f(x) = \lim_{k\to\infty} f_k(x)$.
@@ -60,23 +188,75 @@ Then
 \]
 \end{theorem}
 
-Using simple-function approximations (Theorem~\ref{thm:ch02-simple-approx}),
-the Monotone Convergence Theorem proves that integration is additive for
-nonnegative functions: $\int (f + g)\,d\mu = \int f\,d\mu + \int g\,d\mu$.
-Thus for any $f_k \ge 0$, we can always swap an infinite sum and an integral:
+To compute $\int f \, d\mu$ for measurable $f \ge 0$, take simple functions
+$0 \le s_1 \le s_2 \le \dots$ with $s_k \to f$
+(Theorem~\ref{thm:ch02-simple-approx}, with $s_k = |f_k|$). Then
+$\int f \, d\mu = \lim_k \int s_k \, d\mu$, a limit of finite sums.
+
+The theorem also gives $\int (f + g)\,d\mu = \int f\,d\mu + \int g\,d\mu$ for
+measurable $f, g \ge 0$. So for measurable $f_k \ge 0$, sums and integrals
+swap:
 \[
   \int \left(\sum_{k=1}^{\infty} f_k\right) d\mu
   = \sum_{k=1}^{\infty} \int f_k \, d\mu.
 \]
 
 To integrate functions that take both positive and negative values, split $f$
-into its positive and negative parts.
+into two nonnegative pieces (Figure~\ref{fig:ch03-pos-neg}).
 
-\begin{definition}[positive/negative parts and general integral]\label{def:ch03-real-integral}
-For $f : X \to [-\infty, \infty]$, set $f^+(x) = \max(f(x), 0)$ and
-$f^-(x) = \max(-f(x), 0)$, so $f = f^+ - f^-$ and $|f| = f^+ + f^-$. If $f$ is
-$\mathcal{S}$-measurable and at least one of $\int f^+\,d\mu$ or $\int f^-\,d\mu$
-is finite, define
+\begin{definition}[positive and negative parts; Axler~3.17]\label{def:ch03-pos-neg}
+For any function $f : X \to [-\infty, \infty]$, its \emph{positive part}
+$f^+$ and \emph{negative part} $f^-$ are the nonnegative functions
+\[
+  f^+(x) = \max(f(x), 0), \qquad f^-(x) = \max(-f(x), 0).
+\]
+They satisfy $f = f^+ - f^-$ and $|f| = f^+ + f^-$.
+\end{definition}
+
+Note that both $f^+ \ge 0$ and $f^- \ge 0$: $f^+$ keeps the part of $f$ above
+$0$, while $f^-$ flips the part below $0$ upward.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.45cm, y=0.95cm, font=\footnotesize]
+  % positive part f+ on [0,2]
+  \fill[blue!18] (0,0) -- plot[domain=0:2, samples=60] (\x, {sin(90*\x)}) -- (2,0) -- cycle;
+  \draw[blue!65!black, very thick, domain=0:2, samples=60, smooth]
+    plot (\x, {sin(90*\x)});
+
+  % original negative part of f on [2,4]
+  \fill[gray!12] (2,0) -- plot[domain=2:4, samples=60] (\x, {sin(90*\x)}) -- (4,0) -- cycle;
+  \draw[gray!70!black, thick, densely dashed, domain=2:4, samples=60, smooth]
+    plot (\x, {sin(90*\x)});
+
+  % flipped negative part f- >= 0 on [2,4]
+  \fill[red!16] (2,0) -- plot[domain=2:4, samples=60] (\x, {-sin(90*\x)}) -- (4,0) -- cycle;
+  \draw[red!70!black, very thick, domain=2:4, samples=60, smooth]
+    plot (\x, {-sin(90*\x)});
+
+  % flip arrow
+  \draw[->, red!70!black, thick] (3,-0.72) -- (3,0.72);
+  \node[right, red!70!black] at (3.04,0.34) {\scriptsize flip up};
+
+  % axes
+  \draw[->] (-0.15,0) -- (4.35,0) node[right] {$x$};
+  \draw[->] (0,-1.2) -- (0,1.3);
+  \node[below left] at (-0.02,-0.02) {\scriptsize $0$};
+
+  % labels
+  \node[above, blue!65!black] at (1,1.02) {$f^+$};
+  \node[above, red!70!black] at (3,1.02) {$f^-$};
+  \node[below, gray!70!black] at (3,-1.02) {$f < 0$};
+\end{tikzpicture}
+\caption{Splitting $f$ into nonnegative parts $f^+$ (blue) and $f^-$ (red,
+reflected above $0$). Then $f = f^+ - f^-$ and $|f| = f^+ + f^-$.}
+\label{fig:ch03-pos-neg}
+\end{figure}
+
+\begin{definition}[integral of a real-valued function; Axler~3.18]\label{def:ch03-real-integral}
+Let $(X, \mathcal{S}, \mu)$ be a measure space and let
+$f : X \to [-\infty, \infty]$ be $\mathcal{S}$-measurable. If at least one of
+$\int f^+\,d\mu$ or $\int f^-\,d\mu$ is finite, the \emph{integral} of $f$ is
 \[
   \int f \, d\mu = \int f^+ \, d\mu - \int f^- \, d\mu.
 \]
@@ -98,10 +278,6 @@ $\mathcal{S}$-measurable with $\int |f|\,d\mu < \infty$ and $\int |g|\,d\mu < \i
 \end{enumerate}
 \end{proposition}
 
-For any $E \in \mathcal{S}$, the integral over $E$ is $\int_E f\,d\mu =
-\int \chi_E f\,d\mu$, which satisfies $\left|\int_E f\,d\mu\right| \le \mu(E)
-\sup_E |f|$.
-
 \subsection{Limits of Integrals and Integrals of Limits}
 
 \begin{motivation}
@@ -116,19 +292,54 @@ gradients or variational inference.
 
 Sets of measure $0$ never affect an integral.
 
-\begin{definition}[almost everywhere]\label{def:ch03-ae}
-A property holds \emph{$\mu$-almost everywhere} (written \emph{a.e.}) if it
-holds everywhere except possibly on a subset of measure $0$.
+\begin{definition}[almost everywhere; Axler~3.27]\label{def:ch03-ae}
+Let $(X, \mathcal{S}, \mu)$ be a measure space.\\
+A property holds \emph{$\mu$-almost everywhere} (written \emph{a.e.}) if
+there is a set $E \in \mathcal{S}$ with $\mu(E) = 0$ such that the property
+holds at every point of $X \setminus E$.
 \end{definition}
 
-If $f = g$ $\mu$-almost everywhere, then $\int f\,d\mu = \int g\,d\mu$.
-Because of this, all limit theorems below still hold if convergence and
-bounds only hold almost everywhere.
+For example, $\chi_{\Q} = 0$ a.e.\ on $\R$ because $\lambda(\Q) = 0$.
 
-\begin{theorem}[Bounded Convergence Theorem]\label{thm:ch03-bct}
-Let $(X, \mathcal{S}, \mu)$ have finite total measure $\mu(X) < \infty$. If
-measurable functions $f_k : X \to \R$ converge pointwise (or a.e.) to $f$ and
-$|f_k(x)| \le c$ for some constant $c > 0$ and all $k, x$, then
+If $f = g$ $\mu$-a.e., then $\int f\,d\mu = \int g\,d\mu$
+(Figure~\ref{fig:ch03-ae}).
+
+So all limit theorems below still hold when convergence and bounds hold
+only almost everywhere.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.4cm, y=1.1cm, font=\footnotesize]
+  % f(x) = 0.6 + 0.8 exp(-(x-2)^2/1.2); g = f except at x = 0.9, 2.3, 3.3
+  \fill[blue!12, domain=0:4, samples=60, smooth]
+    (0,0) -- plot (\x, {0.6+0.8*exp(-(\x-2)*(\x-2)/1.2)}) -- (4,0) -- cycle;
+  \draw[very thick, domain=0:4, samples=60, smooth]
+    plot (\x, {0.6+0.8*exp(-(\x-2)*(\x-2)/1.2)});
+  \node[above] at (2,1.4) {$f$};
+  \foreach \p in {0.9, 2.3, 3.3} {
+    \pgfmathsetmacro{\fy}{0.6+0.8*exp(-(\p-2)*(\p-2)/1.2)}
+    \draw[red!70!black, densely dotted] (\p,\fy) -- (\p,1.85);
+    \fill[white] (\p,\fy) circle (1.6pt);
+    \draw[thick] (\p,\fy) circle (1.6pt);
+    \fill[red!70!black] (\p,1.85) circle (1.6pt);
+    \node[red!70!black] at (\p,0) {$\times$};
+  }
+  \node[red!70!black, right] at (3.35,1.85) {$g$};
+  \draw[->] (-0.1,0) -- (4.4,0) node[right] {$x$};
+  \draw[->] (0,-0.1) -- (0,2.1);
+  \node[red!70!black, below] at (2,-0.08) {$E$ (three points, $\lambda(E) = 0$)};
+\end{tikzpicture}
+\caption{$g$ equals $f$ except on $E$. Since $\lambda(E) = 0$, the points of
+$E$ add no area: $f = g$ a.e.\ and $\int f\,d\lambda = \int g\,d\lambda$.}
+\label{fig:ch03-ae}
+\end{figure}
+
+\begin{theorem}[Bounded Convergence Theorem; Axler~3.26]\label{thm:ch03-bct}
+Let $(X, \mathcal{S}, \mu)$ be a measure space with $\mu(X) < \infty$.\\
+Let $f_k : X \to \R$ be measurable functions with $f_k \to f$ pointwise
+(or a.e.).\\
+Suppose $|f_k(x)| \le c$ for some constant $c > 0$ and all $k, x$.\\
+Then
 \[
   \lim_{k\to\infty} \int f_k \, d\mu = \int f \, d\mu.
 \]
@@ -142,62 +353,130 @@ Replacing the constant $c$ and finite space $\mu(X) < \infty$ with a single
 integrable bounding function $g$ gives the most useful convergence theorem in
 analysis.
 
-\begin{theorem}[Dominated Convergence Theorem]\label{thm:ch03-dct}
-Let $(X, \mathcal{S}, \mu)$ be any measure space, and suppose measurable
-functions $f_k$ converge to $f$ $\mu$-almost everywhere. If there is a
-measurable function $g : X \to [0, \infty]$ such that
+\begin{theorem}[Dominated Convergence Theorem; Axler~3.31]\label{thm:ch03-dct}
+Let $(X, \mathcal{S}, \mu)$ be any measure space.\\
+Let $f_k$ be measurable functions with $f_k \to f$ $\mu$-a.e.\\
+Suppose there is a measurable function $g : X \to [0, \infty]$ such that
 \[
   \int g \, d\mu < \infty \qquad \text{and} \qquad |f_k(x)| \le g(x)
 \]
-for all $k \in \N$ and a.e.\ $x \in X$, then
+for all $k \in \N$ and a.e.\ $x \in X$. Then
 \[
   \lim_{k\to\infty} \int f_k \, d\mu = \int f \, d\mu.
 \]
 \end{theorem}
 
-Without an integrable bounding function $g$, the conclusion can fail in two
-classic ways:
-\begin{itemize}
-  \item \emph{Mass escaping to infinity}: on $\R$, $f_k = \chi_{[k, k+1]} \to 0$
-        pointwise, yet $\int f_k\,d\lambda = 1 \not\to 0$. Here $\sup_k f_k =
-        \chi_{[1,\infty)}$ has infinite integral.
-  \item \emph{Tall narrow spike}: on $[0,1]$, $f_k = k\chi_{(0, 1/k)} \to 0$
-        pointwise, yet $\int f_k\,d\lambda = 1 \not\to 0$. Here $\sup_k f_k(x)$
-        behaves like $1/x$, which is not integrable on $(0,1]$.
-\end{itemize}
-Whenever a single integrable function $g$ keeps $|f_k| \le g$, neither escape
-nor blow-up can happen, so you can safely swap limits and integrals.
+Figure~\ref{fig:ch03-bct} compares the three limit theorems.
 
-Lebesgue measure also tells us exactly which bounded functions have a Riemann
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1.15cm, y=1.0cm, font=\footnotesize]
+  % (a) MCT: f = 0.3 + exp(-(x-1.5)^2/0.8), f_k = (1 - 0.5^k) f
+  \foreach \a/\c in {0.5/blue!40, 0.75/blue!60, 0.875/blue!80}
+    \draw[\c, thick, domain=0:3, samples=50, smooth]
+      plot (\x, {\a*(0.3+exp(-(\x-1.5)*(\x-1.5)/0.8))});
+  \draw[very thick, domain=0:3, samples=50, smooth]
+    plot (\x, {0.3+exp(-(\x-1.5)*(\x-1.5)/0.8)});
+  \node[above] at (1.5,1.3) {$f$};
+  \draw[->] (-0.1,0) -- (3.2,0);
+  \draw[->] (0,-1.3) -- (0,1.7);
+  \node[align=center] at (1.5,-0.75) {\scriptsize increasing, $\ge 0$\\[-1pt]\scriptsize no bound needed};
+  \node at (1.5,-2.15) {(a) Theorem~\ref{thm:ch03-mct}};
+
+  \begin{scope}[xshift=4.3cm]
+  % (b) BCT: f = 0.5 sin(1.8x), f_k = f + (-1)^k (0.5/k) sin(4x + k)
+  \fill[orange!12] (0,-1.2) rectangle (3,1.2);
+  \draw[dashed, orange!75!black] (0,1.2) -- (3,1.2);
+  \draw[dashed, orange!75!black] (0,-1.2) -- (3,-1.2);
+  \node[left, orange!75!black] at (0,1.2) {\scriptsize $c$};
+  \node[left, orange!75!black] at (0,-1.2) {\scriptsize $-c$};
+  \foreach \k/\c in {1/blue!40, 2/blue!60, 3/blue!80}
+    \draw[\c, thick, domain=0:3, samples=80, smooth]
+      plot (\x, {0.5*sin(1.8*\x r) + (-1)^\k*(0.5/\k)*sin((4*\x+\k) r)});
+  \draw[very thick, domain=0:3, samples=60, smooth]
+    plot (\x, {0.5*sin(1.8*\x r)});
+  \node[above right] at (0.75,0.5) {$f$};
+  \draw[->] (-0.1,0) -- (3.2,0);
+  \draw[->] (0,-1.3) -- (0,1.7);
+  \draw[|-|, gray] (0,-1.45) -- (3,-1.45);
+  \node[gray, below] at (1.5,-1.45) {\scriptsize $X$, $\mu(X) < \infty$};
+  \node at (1.5,-2.15) {(b) Theorem~\ref{thm:ch03-bct}};
+  \end{scope}
+\end{tikzpicture}\hspace{2.5em}%
+\begin{tikzpicture}[x=0.85cm, y=1.0cm, font=\footnotesize]
+  % (c) DCT on R: g = 1.2 exp(-x^2/4), f = 0.5 g sin(1.5x),
+  %     f_k = g (0.5 sin(1.5x) + (-1)^k (0.4/k) sin(4x + k))
+  \fill[green!12, domain=-4:4, samples=80, smooth]
+    plot (\x, {1.2*exp(-\x*\x/4)}) --
+    plot[domain=4:-4] (\x, {-1.2*exp(-\x*\x/4)}) -- cycle;
+  \draw[dashed, green!45!black, domain=-4:4, samples=80, smooth]
+    plot (\x, {1.2*exp(-\x*\x/4)});
+  \draw[dashed, green!45!black, domain=-4:4, samples=80, smooth]
+    plot (\x, {-1.2*exp(-\x*\x/4)});
+  \node[green!45!black, above] at (0,1.2) {\scriptsize $g$};
+  \node[green!45!black, below] at (0,-1.2) {\scriptsize $-g$};
+  \foreach \k/\c in {1/blue!40, 2/blue!60, 3/blue!80}
+    \draw[\c, thick, domain=-4:4, samples=120, smooth]
+      plot (\x, {1.2*exp(-\x*\x/4)*(0.5*sin(1.5*\x r)
+        + (-1)^\k*(0.4/\k)*sin((4*\x+\k) r))});
+  \draw[very thick, domain=-4:4, samples=100, smooth]
+    plot (\x, {0.6*exp(-\x*\x/4)*sin(1.5*\x r)});
+  \draw[<->] (-4.6,0) -- (4.6,0);
+  \node[gray, above] at (3.6,0.35) {\scriptsize $X = \R$, $\mu(X) = \infty$};
+  \node at (0,-1.75) {(c) Theorem~\ref{thm:ch03-dct}: $|f_k| \le g$, $\int g \, d\mu < \infty$};
+\end{tikzpicture}
+\caption{(a) Monotone Convergence: the $f_k$ must be $\ge 0$ and increasing,
+but no bound is needed. (b) Bounded Convergence: the $f_k$ may cross, go up and
+down, and be negative. Instead, they must stay inside the band $[-c, c]$, and
+$X$ must have finite measure. (c) Dominated Convergence: $X$ may have infinite
+measure. The band becomes a shape $\pm g$ with finite area.}
+\label{fig:ch03-bct}
+\end{figure*}
+
+Without $g$, the swap can fail. On $\R$, let $f_k = \chi_{[k, k+1]}$, a
+block that slides to the right. Then $f_k \to 0$ pointwise, but
+$\int f_k\,d\lambda = 1$ for every $k$. No integrable $g$ lies above all $f_k$.
+
+Lebesgue measure also tells us which bounded functions have a Riemann
 integral.
 
-\begin{theorem}[when a function is Riemann integrable]\label{thm:ch03-riemann-ae}
-A bounded function $f : [a,b] \to \R$ is Riemann integrable if and only if
-the set of points in $[a,b]$ where $f$ is discontinuous has Lebesgue measure $0$.
-Whenever it is Riemann integrable, its Riemann and Lebesgue integrals are
-equal: $\int_a^b f = \int_{[a,b]} f\,d\lambda$.
+\begin{theorem}[Riemann integrable $\iff$ continuous a.e.; Axler~3.34]\label{thm:ch03-riemann-ae}
+Let $a < b$ and let $f : [a,b] \to \R$ be bounded.\\
+Then $f$ is Riemann integrable if and only if
+\[
+  \lambda(\{x \in [a,b] : f \text{ is not continuous at } x\}) = 0.
+\]
+In that case, $f$ is Lebesgue measurable and
+$\int_a^b f = \int \chi_{[a,b]} f \, d\lambda$.
 \end{theorem}
 
-From now on, $\int_a^b f(x)\,dx$ means the Lebesgue integral $\int_{(a,b)} f\,d\lambda$
-(even when $a = -\infty$ or $b = \infty$).
+For example, $\chi_{\Q}$ on $[0,1]$ is discontinuous everywhere, so it is not
+Riemann integrable.
 
-Finally, we name the space of functions whose absolute value has a finite
-integral.
+From now on, for $-\infty \le a < b \le \infty$ and Lebesgue measurable $f$,
+we write $\int_a^b f(x)\,dx$ for $\int \chi_{(a,b)} f \, d\lambda$
+(Axler~3.39).
 
-\begin{definition}[$\mathcal{L}^1(\mu)$ and the $L^1$-norm]\label{def:ch03-l1}
-For a measure space $(X, \mathcal{S}, \mu)$ and measurable $f$, set
-$\|f\|_1 = \int |f|\,d\mu$. Define
-\[
-  \mathcal{L}^1(\mu) = \{ f : X \to \R \text{ measurable with } \|f\|_1 < \infty \}.
-\]
-When $\mu$ is Lebesgue measure on $\R$, we write $\mathcal{L}^1(\R)$ (or
-$L^1(\R)$ once functions equal a.e.\ are treated as the same element).
+The condition $\int |f| \, d\mu < \infty$ keeps appearing. It makes
+$\int f \, d\mu$ a finite number, and Proposition~\ref{prop:ch03-linearity}
+and Theorem~\ref{thm:ch03-dct} assume it. So we give it a name.
+
+\begin{definition}[$L^1$-norm and $\mathcal{L}^1(\mu)$; Axler~3.40]\label{def:ch03-l1}
+Let $(X, \mathcal{S}, \mu)$ be a measure space.
+\begin{itemize}
+  \item For an $\mathcal{S}$-measurable function $f : X \to [-\infty, \infty]$,
+        its \emph{$L^1$-norm} is
+        \[
+          \|f\|_1 = \int |f| \, d\mu.
+        \]
+  \item The space $\mathcal{L}^1(\mu)$ is the set of all
+        $\mathcal{S}$-measurable functions $f : X \to \R$ with
+        $\|f\|_1 < \infty$.
+\end{itemize}
 \end{definition}
 
-On $\mathcal{L}^1(\mu)$, $\|f\|_1$ satisfies $\|cf\|_1 = |c|\|f\|_1$, the
-triangle inequality $\|f + g\|_1 \le \|f\|_1 + \|g\|_1$, and $\|f\|_1 = 0 \iff
-f = 0$ a.e. Any function in $\mathcal{L}^1(\mu)$ can be approximated in
-$\|\cdot\|_1$ by simple functions, and any function in $\mathcal{L}^1(\R)$
-can be approximated in $\|\cdot\|_1$ by \emph{step functions} (finite sums of
-interval indicators) and by \emph{continuous functions that vanish outside a
-bounded interval}.
+For Lebesgue measure on $\R$, we write $\mathcal{L}^1(\R)$.
+
+Every $f \in \mathcal{L}^1(\R)$ is close to a continuous function that is $0$
+outside a bounded interval: for every $\varepsilon > 0$ there is such a $g$
+with $\|f - g\|_1 < \varepsilon$ (Axler~3.48).
