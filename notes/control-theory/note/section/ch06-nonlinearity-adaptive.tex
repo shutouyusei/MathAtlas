@@ -1,0 +1,74 @@
+\section{Nonlinearity and Adaptive Control}
+
+\subsection{Linearization, Gain Scheduling, and Feedback Linearization}
+
+\begin{motivation}
+Nearly all real robots and biochemical networks are nonlinear. When operating
+near an equilibrium, Jacobian linearization inherits all tools of Sections~1--5;
+farther from equilibrium, controllers either schedule gains across operating
+regions, cancel known nonlinearities directly, or adapt online.
+\end{motivation}
+
+\begin{proposition}[Approximation, gain scheduling, and feedback linearization; Frank Ch.~10]\label{prop:ch06-nl}
+\leavevmode
+Consider a smooth nonlinear state-space model $\dot{x} = f(x, u)$:
+\begin{enumerate}
+  \item \emph{Local linearization}: Near an equilibrium $(x^*, u^*)$ satisfying
+        $f(x^*, u^*) = 0$, small deviations $\delta x = x - x^*$, $\delta u = u - u^*$
+        obey $\delta\dot{x} \approx A\delta x + B\delta u$ with Jacobians
+        $A = \partial_x f(x^*, u^*)$ and $B = \partial_u f(x^*, u^*)$.
+  \item \emph{Piecewise gain scheduling}: Splitting a wide state range into local
+        operating regions and switching linear controllers $K_i$ across regions
+        extends linear designs globally.
+  \item \emph{Feedback linearization}: For an \emph{input-affine} system
+        $\dot{x} = f(x) + g(x)u$ with invertible $g(x)$ (in 1D, $g(x) \neq 0$),
+        choosing $u = g(x)^{-1}\bigl(v - f(x)\bigr)$ cancels the nonlinearity
+        exactly and yields linear dynamics $\dot{x} = v$ for any linear controller $v$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Model Reference Adaptive Control (MRAC)}
+
+\begin{theorem}[MRAC parameter update law; Frank Ch.~11]\label{thm:ch06-mrac}
+Consider an unknown-parameter input-affine plant
+$\dot{y} = a f(y) + b g(y) u$ with known smooth $f, g$ ($g(y) \neq 0$), unknown
+constants $a$ and $b > 0$, and a stable target reference model
+$\dot{y}_m = -a_m y_m + b_m r$ ($a_m > 0$). Using time-varying estimates
+$(k_1(t), k_2(t), w(t))$ of $(k_1^*, k_2^*, w^*) = (-a/b, -a_m/b, b_m/b)$ inside
+\[
+  u(t) = \frac{1}{g(y)}\bigl(k_1(t) f(y) + k_2(t) y + w(t) r\bigr),
+\]
+the tracking error $e = y - y_m$ satisfies
+$\dot{e} = -a_m e + b\bigl(\tilde{k}_1 f(y) + \tilde{k}_2 y + \tilde{w} r\bigr)$
+($\tilde{\theta} = \theta - \theta^*$). Updating the parameters by
+\[
+  \dot{k}_1 = -\gamma_1 e f(y), \qquad
+  \dot{k}_2 = -\gamma_2 e y, \qquad
+  \dot{w} = -\gamma_3 e r
+\]
+with adaptation gains $\gamma_1, \gamma_2, \gamma_3 > 0$ drives the Lyapunov
+function $V = \frac{1}{2}e^2 + \frac{b}{2}\bigl(\frac{\tilde{k}_1^2}{\gamma_1} + \frac{\tilde{k}_2^2}{\gamma_2} + \frac{\tilde{w}^2}{\gamma_3}\bigr)$
+to satisfy $\dot{V} = -a_m e^2 \le 0$, guaranteeing bounded trajectories and
+$e(t) \to 0$.
+\end{theorem}
+
+\begin{example}[Hill-equation biochemical network and nonlinear MRAC; Frank Secs.~10.1, 11.2]\label{ex:ch06-hill}
+Linearizing $\dot{x}_1 = 1 - x_1 + u$, $\dot{x}_2 = \frac{x_1^n}{1 + x_1^n} - \gamma x_2$
+around $x_1^* = 1, x_2^* = 1/(2\gamma)$ gives linear LQR control for small
+impulses. For $\dot{y} = ay^2 + bu$ with unknown $a, b > 0$, Theorem~\ref{thm:ch06-mrac}
+with $f(y) = y^2, g(y) = 1$ adapts $k_1, k_2, w$ until $y(t)$ tracks $y_m(t)$.
+\end{example}
+
+\begin{example}[Failure modes: non-robust feedback linearization and wrong sign of $b$]\label{ex:ch06-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Parameter mismatch breaks feedback linearization}: On $\dot{x} = ax^2 + u$,
+        applying $u = -kx - x^2$ assuming $a = 1$ leaves residual dynamics
+        $\dot{x} = -kx + (a - 1)x^2$. If actually $a = 2$, any perturbation
+        with $x > k$ diverges to $+\infty$ in finite time (Frank Sec.~10.4).
+  \item \emph{Incorrect control direction ($b < 0$) in MRAC}: The Lyapunov
+        derivative in Theorem~\ref{thm:ch06-mrac} relies on $\operatorname{sgn}(b) > 0$;
+        if $b < 0$ without flipping the signs of $\gamma_i$, parameter updates push
+        in the wrong direction and destabilize the loop.
+\end{enumerate}
+\end{example}

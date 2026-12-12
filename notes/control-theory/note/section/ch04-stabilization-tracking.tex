@@ -1,0 +1,81 @@
+\section{Robust Stabilization and Tracking}
+
+\subsection{Small Gain Theorem, nu-Gap Metric, and Stability Margin}
+
+\begin{motivation}
+A controller optimized purely for nominal $\mathcal{H}_2$ performance can have a
+razor-thin stability margin, exploding if the true plant $P'$ drifts slightly
+from the nominal model $P$. Robust control bounds the size of plant uncertainty
+that never destabilizes the closed loop.
+\end{motivation}
+
+\begin{theorem}[Small Gain Theorem; Frank Sec.~7.1]\label{thm:ch04-sgt}
+Suppose a nominal transfer function $G(s)$ and an uncertainty block $\Delta(s)$
+are both stable ($\mathcal{H}_\infty$ norms finite, Section~3) and connected in a
+positive feedback loop $\tilde{G}(s) = \frac{G(s)}{1 - G(s)\Delta(s)}$. Then
+$\tilde{G}$ is stable for all uncertainty blocks $\Delta$ satisfying
+\begin{align*}
+  \|G\|_{\mathcal{H}_\infty}\|\Delta\|_{\mathcal{H}_\infty} < 1
+  \quad\Longleftrightarrow\quad
+  \|\Delta\|_{\mathcal{H}_\infty} < \frac{1}{\|G\|_{\mathcal{H}_\infty}}.
+\end{align*}
+(Moreover, when $\Delta$ ranges over the entire ball of stable perturbations
+bounded by $\|\Delta\|_{\mathcal{H}_\infty} \le \gamma^{-1}$, $\|G\|_{\mathcal{H}_\infty} < \gamma$
+is both necessary and sufficient for robust stability.)
+\end{theorem}
+
+\begin{definition}[Pointwise chordal distance, $\nu$-gap metric, and stability margin; Frank Secs.~7.2--7.3]\label{def:ch04-vinnicombe}
+\leavevmode
+For complex frequency responses $c_1, c_2 \in \C$, define the chordal distance on
+the Riemann sphere $\delta(c_1, c_2) := \frac{|c_1 - c_2|}{\sqrt{1 + |c_1|^2}\sqrt{1 + |c_2|^2}} \in [0, 1]$:
+\begin{enumerate}
+  \item When two plants $P_1, P_2$ satisfy Vinnicombe's winding-number condition,
+        their \emph{$\nu$-gap distance} is $\delta_\nu(P_1, P_2) := \max_\omega \delta\bigl(P_1(j\omega), P_2(j\omega)\bigr) \in [0, 1]$.
+  \item For a feedback pair $(P, C)$ stabilizing the loop, the \emph{generalized
+        stability margin} is
+        \begin{align*}
+          b_{P,C} &:= \min_\omega \delta\bigl(P(j\omega), -1/C(j\omega)\bigr) \\
+          &= \left(\sup_\omega \sqrt{|S|^2 + |CS|^2 + |PS|^2 + |T|^2}\right)^{-1},
+        \end{align*}
+        the reciprocal $\mathcal{H}_\infty$ norm of the Gang-of-Four matrix (typically
+        targeted at $b_{P,C} \gtrsim 0.25$--$0.33$).
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Vinnicombe robust stability guarantee; Frank Sec.~7.2]\label{thm:ch04-vinnicombe}
+If controller $C$ stabilizes $P_1$ with margin $b_{P_1, C}$ and a perturbed plant
+$P_2$ satisfies $\delta_\nu(P_1, P_2) < b_{P_1, C}$ (and comparable winding condition),
+then $C$ also stabilizes $P_2$ with guaranteed margin
+\[
+  b_{P_2, C} \ge b_{P_1, C} - \delta_\nu(P_1, P_2).
+\]
+\end{theorem}
+
+\subsection{Tracking Performance vs.\ Stability Margin}
+
+\begin{proposition}[Weighted tracking cost vs.\ stability margin; Frank Ch.~8]\label{prop:ch04-track}
+When tracking a time-varying reference $r(t)$ (often shaped by a low-pass filter
+$W(s)$ into $e_w = r_w - y$), minimizing the finite-horizon quadratic cost
+$J = \int_0^T (u^2 + \rho^2 e_w^2)\,dt$ with increasing error weight $\rho$
+yields tighter tracking via higher loop gain, at the direct expense of a
+collapsing stability margin $b_{P,C}$.
+\end{proposition}
+
+\begin{example}[Open-loop intuition can deceive closed-loop stability; Frank Sec.~7.4]\label{ex:ch04-vgap}
+For $k = 100$ and $T = 0.025$:
+\begin{itemize}
+  \item $P_1 = \frac{k}{s+1}$ and $P_2 = \frac{k}{(s+1)(Ts+1)^2}$ look almost
+        identical in open-loop step responses, yet have $\delta_\nu(P_1, P_2) = 0.89$:
+        in unity feedback, $P_1$ is smooth while $P_2$ oscillates wildly!
+  \item Conversely, $P_1 = \frac{k}{s+1}$ (stable) and $P_2 = \frac{k}{s-1}$ (unstable)
+        diverge completely in open loop, yet $\delta_\nu(P_1, P_2) = 0.02$: in
+        unity feedback, both stabilize almost identically!
+\end{itemize}
+\end{example}
+
+\begin{example}[Failure mode: unguarded tracking weight destroying stability margin; Frank Sec.~8.2]\label{ex:ch04-fail}
+On $P(s) = \frac{1}{(s+0.1)(s+10)}$ tracking a multi-frequency signal, raising
+tracking weight from $\rho = 1$ to $\rho = 10$ or $\rho = 100$ drives the
+stability margin from $b_{P,C} = 0.285$ down to $0.023$--$0.038$—meaning
+tiny unmodeled dynamics $\delta_\nu > 0.04$ can destabilize the closed loop.
+\end{example}

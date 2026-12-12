@@ -1,0 +1,85 @@
+\section{Feedback Loops, PID Control, and Sensitivities}
+
+\subsection{Open-Loop Fragility vs.\ Closed-Loop Feedback and PID}
+
+\begin{motivation}
+Open-loop control tries to invert the plant $P(s)$ directly—any mismatch in
+$P(s)$ ruins tracking or triggers resonance. Negative feedback feeds back the
+tracking error $e = r - y$, suppressing disturbances and plant uncertainty without
+exact plant inversion, though excessive gain or phase lag can destabilize the loop.
+\end{motivation}
+
+\begin{definition}[Negative feedback loop and PID controller; Frank Secs.~3.1--3.3]\label{def:ch02-pid}
+\leavevmode
+Consider a process $P(s)$ and controller $C(s)$ in negative unity feedback
+($e = r - y$) with open-loop transfer function $L(s) := C(s)P(s)$:
+\begin{enumerate}
+  \item The closed-loop transfer function from reference $R(s)$ to output $Y(s)$
+        is $G(s) = \frac{L(s)}{1 + L(s)}$, and the tracking error is
+        $E(s) = \frac{1}{1 + L(s)}R(s)$.
+  \item A \emph{PID controller} blends proportional, integral, and derivative
+        error feedback:
+        \[
+          C(s) = k_p + \frac{k_i}{s} + k_d s = \frac{k_d s^2 + k_p s + k_i}{s},
+        \]
+        where $k_p$ scales error response, $k_i/s$ enforces infinite DC gain
+        ($L(0) \to \infty$) for zero steady-state error on constant references,
+        and $k_d s$ adds predictive lead at the cost of amplifying high-frequency
+        sensor noise.
+\end{enumerate}
+\end{definition}
+
+\subsection{Sensitivities S, T, and Fundamental Design Trade-Offs}
+
+\begin{theorem}[Sensitivity functions and algebraic waterbed trade-off; Frank Sec.~3.4, Ch.~4]\label{thm:ch02-sens}
+\leavevmode
+In the feedback loop with load disturbance $d$ entering before $P(s)$, sensor
+noise $n$ added to the true output $\eta$ ($y = \eta + n$), and reference
+prefilter $F(s) = 1$, define the \emph{sensitivity} $S(s)$ and
+\emph{complementary sensitivity} $T(s)$:
+\[
+  S(s) := \frac{1}{1 + L(s)}, \qquad
+  T(s) := \frac{L(s)}{1 + L(s)}.
+\]
+Assuming $1 + L(s)$ has all closed-loop poles in the open left-half plane:
+\begin{enumerate}
+  \item \emph{Closed-loop input-output relations}:
+        \[
+          \eta = T r + P S d - T n, \qquad
+          r - \eta = S r - P S d + T n.
+        \]
+  \item \emph{Fundamental constraint}: $S(s) + T(s) = 1$ holds identically for
+        all $s \in \C$. Thus reducing tracking/disturbance error ($|S|$ small)
+        and rejecting sensor noise ($|T|$ small) cannot happen at the same
+        frequency $\omega$; viable designs exploit frequency separation—making
+        $|S(j\omega)|$ small at low frequencies (where $r, d$ live) and $|T(j\omega)|$
+        small at high frequencies (where noise $n$ lives).
+  \item \emph{Two degrees of freedom}: Adding a feedforward prefilter $F(s)$
+        gives $r - \eta = (1 - F T)r - P S d + T n$, decoupling reference
+        tracking from disturbance rejection (though $FT \approx 1$ relies on
+        knowing $P$).
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[Open-loop pole cancellation vs.\ closed-loop PID; Frank Sec.~3.1, Ch.~4]\label{ex:ch02-pid}
+Inverting an undamped oscillator $P(s) = \frac{\omega_0}{s^2 + \omega_0^2}$ in
+open loop with $C(s)$ tuned to $\omega_0 = 1$ blows up at $s = j\tilde{\omega}_0$
+if the true frequency shifts to $\tilde{\omega}_0 = 1.2$. By contrast, a closed-loop
+PID controller around $P(s) = \frac{1}{(s+0.1)(s+10)}$ keeps $|S(j\omega)|$ small
+at low $\omega$ and tracks steps robustly even under plant drift.
+\end{example}
+
+\begin{example}[Failure modes: high-gain instability and $L(j\omega) = -1$]\label{ex:ch02-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{High gain destabilizes a 3rd-order plant}: Each stable loop
+        $L(s) = \frac{k}{(s+1)^3}$ ($k > 0$) has all open-loop poles at $-1$,
+        yet its closed-loop denominator $(s+1)^3 + k = s^3 + 3s^2 + 3s + (1+k)$
+        crosses into the right-half plane whenever $k > 8$ (at $\omega = \sqrt{3}$,
+        where $L(j\sqrt{3}) = -1$).
+  \item \emph{Amplification of sensor noise by $k_d s$}: Because a pure
+        differentiator grows unbounded as $\omega \to \infty$, large $k_d$ drives
+        $|T(j\omega)| \to 1$ at high frequencies and injects actuator chatter
+        from sensor noise $n$.
+\end{enumerate}
+\end{example}

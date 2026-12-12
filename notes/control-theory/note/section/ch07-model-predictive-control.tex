@@ -1,0 +1,52 @@
+\section{Model Predictive Control}
+
+\subsection{Receding-Horizon Trajectory Optimization}
+
+\begin{motivation}
+Single-step controllers react blindly without looking ahead along constraints
+or trajectories. Model Predictive Control (MPC) optimizes an entire finite
+horizon of future control moves $[0, T]$, executes only the first move $u(0)$,
+and re-solves from fresh sensor feedback at the next instant.
+\end{motivation}
+
+\begin{definition}[Receding-horizon discrete MPC; Frank Ch.~12]\label{def:ch07-mpc}
+\leavevmode
+Given current measured state $x_0$ and reference $r(t)$ over a finite future
+horizon $T \ge 1$ with model $x(t+1) = f(x(t), u(t))$ and weighting $\rho > 0$:
+\begin{enumerate}
+  \item At each time step, solve the open-loop finite-horizon problem
+        \[
+          \min_{u(0), \dots, u(T-1)} \sum_{t=0}^T \Bigl[\bigl(x(t) - r(t)\bigr)^2 + \rho u(t)^2\Bigr]
+        \]
+        (subject to any actuator or state constraints).
+  \item Apply \emph{only} $u^*(0)$ (or a short prefix $u^*(0), \dots, u^*(\tau-1)$
+        in mixed feedforward/feedback mode) to the plant, observe the actual
+        next state $x_{\text{next}}$, shift the horizon forward by one step, and
+        repeat.
+\end{enumerate}
+\end{definition}
+
+\begin{example}[MPC tracking a chaotic Duffing reference; Frank Sec.~12.1]\label{ex:ch07-duffing}
+Using the double-integrator internal model $\ddot{x} = u$ with linear rollout
+$x(t) = x_0 + \dot{x}_0 t + \sum_{\alpha=0}^{t-1}(t-\alpha)u(\alpha)$ and local
+tangent reference prediction $r(t) = r_0 + \dot{r}_0 t$, MPC closely tracks a
+chaotic Duffing oscillator $\ddot{r} + 0.15\dot{r} - r + r^3 = 0.3\cos t$
+despite having no knowledge of the Duffing nonlinearity in its internal model!
+For horizon $T = 2$, $u^*(0)$ reduces to the closed-form polynomial ratio
+$u^*(0) = \frac{\Delta + \rho(3\Delta + 2(\dot{r}_0 - \dot{x}_0))}{1 + 6\rho + \rho^2}$
+with $\Delta = r_0 + \dot{r}_0 - (x_0 + \dot{x}_0)$ (matching Frank Sec.~12.2 up
+to sign grouping).
+\end{example}
+
+\begin{example}[Failure modes: short horizon myopia and long open-loop prefix]\label{ex:ch07-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Too-short horizon $T$}: If the horizon $T$ is shorter than the
+        plant's stopping distance or lag, MPC cannot foresee future constraint
+        violations or overshoot until too late.
+  \item \emph{Executing too many open-loop steps ($\tau \approx T$)}: Under
+        mixed feedforward/feedback (Frank Sec.~12.3), executing a long control
+        sequence $u(0), \dots, u(\tau)$ before re-measuring turns MPC back into
+        fragile open-loop control (Section~2), accumulating drift under disturbances.
+\end{enumerate}
+\end{example}

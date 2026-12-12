@@ -1,0 +1,67 @@
+\section{Time Delays and the Smith Predictor}
+
+\subsection{Sensor Delays, Process Delays, and Instability}
+
+\begin{motivation}
+Communication links, vision pipelines, and chemical transport introduce pure
+time delays $\delta > 0$. Because a delayed error reflects where the system
+\emph{was} rather than where it \emph{is}, a loop can keep pushing hard after
+already crossing the target—destabilizing even the simplest integrator.
+\end{motivation}
+
+\begin{proposition}[Transfer functions under sensor and process delays; Frank Secs.~13.2--13.4]\label{prop:ch08-delay}
+\leavevmode
+A pure time delay of $\delta > 0$ ($y(t) \mapsto y(t-\delta)$) has irrational
+Laplace transfer function $e^{-\delta s}$ (unit gain $|e^{-j\omega\delta}| = 1$,
+phase lag $-\omega\delta$). For open-loop $L(s) = C(s)P(s)$:
+\begin{enumerate}
+  \item \emph{Sensor delay} ($e^{-\delta s}$ in feedback path):
+        $G(s) = \frac{L(s)}{1 + L(s)e^{-\delta s}}$.
+  \item \emph{Process delay} ($e^{-\delta s}$ in forward plant $P e^{-\delta s}$):
+        $G(s) = \frac{L(s)e^{-\delta s}}{1 + L(s)e^{-\delta s}}$.
+  \item \emph{Delay destabilizes a pure integrator}: For $L(s) = k/s$ ($k > 0$),
+        the closed-loop delay differential equation $\dot{x}(t) = k[r(t) - x(t-\delta)]$
+        has characteristic equation $s + k e^{-\delta s} = 0$, which becomes
+        unstable whenever $k\delta \ge \pi/2$ (at crossover $\omega = k$, where
+        $\angle L(j\omega)e^{-j\omega\delta} = -\pi/2 - k\delta = -\pi$).
+\end{enumerate}
+\end{proposition}
+
+\subsection{The Smith Predictor}
+
+\begin{theorem}[Smith Predictor closed-loop factorization; Frank Secs.~13.5--13.6]\label{thm:ch08-smith}
+Suppose the true process has delay $P(s)e^{-\delta s}$, and we design an internal
+delay-free model $P^*(s)$ and delay estimate $\delta^*$ feeding back
+$y_m = P^* e^{-\delta^* s}u$ and delay-free prediction $y^* = P^* u$ via
+$e_{\text{fb}} = r - (y - y_m + y^*)$. Defining the modeling mismatch
+$\Delta_M(s) := P(s)e^{-\delta s} - P^*(s)e^{-\delta^* s}$, the exact closed-loop
+transfer function from $R(s)$ to $Y(s)$ is
+\[
+  G(s) = \frac{C(s)P(s)}{1 + C(s)\bigl(P^*(s) + \Delta_M(s)\bigr)}\, e^{-\delta s}.
+\]
+In particular, when the model is exact ($\Delta_M = 0$), the delay $e^{-\delta s}$
+moves completely \emph{outside} the characteristic denominator $1 + C(s)P^*(s)$,
+letting $C(s)$ be designed robustly for the delay-free plant $P^*(s)$ using
+Sections~3--4.
+\end{theorem}
+
+\begin{example}[Stabilizing threshold for lagged feedback; Frank Sec.~13.4]\label{ex:ch08-thresh}
+With gain $k = 5$ in Proposition~\ref{prop:ch08-delay}(3), the stability boundary
+is $\delta_{\max} = \frac{\pi}{2k} \approx 0.314$: zero lag ($\delta = 0$) decays
+as $e^{-5t}$, $\delta = 0.25$ exhibits damped oscillations, and $\delta = 0.33 > 0.314$
+diverges exponentially!
+\end{example}
+
+\begin{example}[Failure modes: Smith predictor sensitivity and unstable plants]\label{ex:ch08-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Delay or plant mismatch ($\Delta_M \neq 0$)}: If the estimated
+        delay $\delta^*$ differs significantly from $\delta$, $\Delta_M(s)$ creates
+        high-frequency phase ripples in $1 + C(P^* + \Delta_M)$ that can violate
+        the Small Gain condition (Section~4) and destabilize the loop.
+  \item \emph{Unstable open-loop plant $P(s)$}: The classical Smith predictor
+        (Theorem~\ref{thm:ch08-smith}) cancels $P^*(s)e^{-\delta^* s}$ internally;
+        if $P(s)$ itself is unstable, internal instability makes the standard
+        Smith predictor unusable without a modified observer-predictor structure.
+\end{enumerate}
+\end{example}

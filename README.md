@@ -23,6 +23,7 @@ Rewriting what confused you is itself the study method.
 ## Notes
 
 - [Analysis](notes/analysis/README.md) — Summary of Sheldon Axler, _Measure, Integration & Real Analysis_ (`CC-BY-NC-4.0`, Chapters 1–12)
+- [Control Theory](notes/control-theory/README.md) — Summary of Steven A. Frank, _Control Theory Tutorial: Basic Concepts Illustrated by Software Examples_ (`CC-BY-4.0`, Chapters 1–14)
 
 ### Scaffolded (Robotics AI Track)
 
@@ -32,7 +33,6 @@ Rewriting what confused you is itself the study method.
 - [Optimization](notes/optimization/README.md) — Changho Suh, _Convex Optimization for Machine Learning_ (`CC-BY-NC-4.0`)
 - [3D Geometry & Lie Groups](notes/lie-groups-geometry/README.md) — Joan Solà, Jérémie Deray, and Dinesh Atchuthan, _A micro Lie theory for state estimation in robotics_ (`CC-BY-NC-SA-4.0`)
 - [Classical Mechanics](notes/classical-mechanics/README.md) — Douglas Cline, _Variational Principles in Classical Mechanics_ (`CC-BY-NC-SA-4.0`)
-- [Control Theory](notes/control-theory/README.md) — Steven A. Frank, _Control Theory Tutorial: Basic Concepts Illustrated by Software Examples_ (`CC-BY-4.0`)
 - [Stochastic Estimation](notes/stochastic-estimation/README.md) — Roger R. Labbe Jr., _Kalman and Bayesian Filters in Python_ (`CC-BY-4.0`)
 - [Reinforcement Learning Theory](notes/reinforcement-learning/README.md) — Mathukumalli Vidyasagar, _A Tutorial Introduction to Reinforcement Learning_ (`CC-BY-4.0`)
 - [Generative Modeling (Diffusion & Flow Matching)](notes/diffusion-flow-matching/README.md) — Preetum Nakkiran, Arwen Bradley, Hattie Zhou, and Madhu Advani, _Step-by-Step Diffusion: An Elementary Tutorial_ (`CC-BY-NC-SA-4.0`)
