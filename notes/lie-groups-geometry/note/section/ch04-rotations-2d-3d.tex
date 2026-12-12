@@ -1,0 +1,98 @@
+\section{2D and 3D Rotation Groups}
+
+\subsection{Planar Rotations: Unit Complex Numbers and 2D Matrices}
+
+\begin{motivation}
+Planar orientations have 1 degree of freedom and commute. Unit complex numbers
+$S^1$ and $2 \times 2$ rotation matrices $SO(2)$ share the exact same tangent
+line $\R$ and trivial Jacobians.
+\end{motivation}
+
+\begin{proposition}[2D rotation groups $S^1$ and $SO(2)$; Sol\`a et al.\ App.~A]\label{prop:ch04-2d}
+\leavevmode
+Both $S^1 = \{z \in \mathbb{C} : z^* z = 1\}$ (under complex multiplication) and
+$SO(2) = \{R \in \R^{2\times 2} : R^\top R = I_2,\, \det R = 1\}$ (under matrix
+multiplication) are commutative 1-dimensional Lie groups with $\theta \in \R$:
+\begin{enumerate}
+  \item \emph{Exp and Log}:
+        \begin{align*}
+          z &= \operatorname{Exp}(\theta) = \cos\theta + i\sin\theta, \\
+          \theta &= \operatorname{Log}(z) = \operatorname{atan2}(\operatorname{Im} z, \operatorname{Re} z), \\
+          R &= \operatorname{Exp}(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}, \\
+          \theta &= \operatorname{Log}(R) = \operatorname{atan2}(r_{21}, r_{11}).
+        \end{align*}
+  \item \emph{Adjoint and Jacobians}: Because composition commutes ($Q \circ R = R \circ Q$),
+        $\mathbf{Ad}_R = 1$, $J_r(\theta) = J_l(\theta) = 1$,
+        $J_R^{R^{-1}} = -1$, $J_Q^{Q \circ R} = J_R^{Q \circ R} = 1$, and for
+        $v \in \R^2$, $J_R^{Rv} = R [1]_\times v$ (with $[1]_\times = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$)
+        and $J_v^{Rv} = R$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{3D Rotations: Unit Quaternions and 3D Rotation Matrices}
+
+\begin{motivation}
+In 3D, rotations no longer commute. Unit quaternions $S^3 \subset \mathbb{H}$
+(4 parameters) and orthogonal matrices $SO(3) \subset \R^{3\times 3}$ (9
+parameters) both parametrize 3D rotations and share the exact same 3D tangent
+space $\R^3$ and Jacobian formulas.
+\end{motivation}
+
+\begin{proposition}[3D rotation groups $S^3$ and $SO(3)$; Sol\`a et al.\ App.~B]\label{prop:ch04-3d}
+\leavevmode
+Let $\theta = \theta u \in \R^3$ be the angle-axis rotation vector ($\theta = \|\theta\|_2$,
+unit axis $u$), with skew matrix $[\theta]_\times \in \mathfrak{so}(3)$.
+\begin{enumerate}
+  \item \emph{Unit quaternions $S^3$}: Elements $q = w + ix + jy + kz = (w, v)^\top \in \mathbb{H}$
+        satisfy $q^* q = w^2 + \|v\|_2^2 = 1$, invert by $q^* = (w, -v)^\top$,
+        and rotate $x \in \R^3$ (as pure quaternion) via $x' = q x q^*$. Because
+        this product uses $q$ twice, hat/vee carry a factor of $2$
+        ($\theta^\wedge = \theta/2 \in \mathbb{H}_p$):
+        \begin{align*}
+          \operatorname{Exp}(\theta u) &= \cos(\tfrac{\theta}{2}) + u\sin(\tfrac{\theta}{2}), \\
+          \operatorname{Log}(q) &= 2\frac{\operatorname{atan2}(\|v\|_2, w)}{\|v\|_2} v.
+        \end{align*}
+  \item \emph{Rotation matrices $SO(3)$}: Elements $R \in \R^{3 \times 3}$ satisfy
+        $R^\top R = I_3$, $\det R = 1$, invert by $R^\top$, and satisfy
+        \emph{Rodrigues' formula} and its logarithm (for $0 < \theta < \pi$):
+        \begin{align*}
+          \operatorname{Exp}(\theta u) &= I_3 + \sin\theta\,[u]_\times + (1 - \cos\theta)[u]_\times^2, \\
+          \operatorname{Log}(R) &= \frac{\theta (R - R^\top)^\vee}{2\sin\theta}, \\
+          \theta &= \cos^{-1}\!\left(\frac{\operatorname{tr}(R) - 1}{2}\right).
+        \end{align*}
+  \item \emph{Adjoint and right/left Jacobians} (identical for $S^3$ and $SO(3)$):
+        $\mathbf{Ad}_R = R$ (with $R(q) \in SO(3)$ for $q \in S^3$),
+        $J_R^{R^{-1}} = -R$, $J_Q^{QR} = R^\top$, $J_R^{QR} = I_3$, and for
+        $\theta \neq 0$ (and $\theta \neq 2\pi k$ for inverses):
+        \begin{align*}
+          J_r(\theta) &= I_3 - \frac{1 - \cos\theta}{\theta^2}[\theta]_\times + \frac{\theta - \sin\theta}{\theta^3}[\theta]_\times^2, \\
+          J_r^{-1}(\theta) &= I_3 + \frac{1}{2}[\theta]_\times + \left(\frac{1}{\theta^2} - \frac{1+\cos\theta}{2\theta\sin\theta}\right)[\theta]_\times^2,
+        \end{align*}
+        with $J_l(\theta) = J_r(-\theta) = J_r(\theta)^\top$ and $J_l^{-1}(\theta) = J_r(-\theta)^{-1} = J_r(\theta)^{-\top}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{example}[Quaternion-to-matrix equivalence and Rodrigues check; Sol\`a et al.\ Eq.~(138)]\label{ex:ch04-rodrigues}
+A $90^\circ$ rotation about the $z$-axis has $\theta = (0, 0, \pi/2)^\top$.
+In $S^3$, $q = \cos(\pi/4) + k\sin(\pi/4) = \frac{1}{\sqrt{2}}(1, 0, 0, 1)^\top$.
+In $SO(3)$, Rodrigues' formula with $[e_z]_\times = \begin{pmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}$
+gives $R = I_3 + [e_z]_\times + [e_z]_\times^2 = \begin{pmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}$,
+matching $R(q)$ from $q e_x q^* = e_y$.
+\end{example}
+
+\begin{example}[Failure modes: double cover in $S^3$ and $\operatorname{Log}$ at $\theta \to 0$ or $\pi$]\label{ex:ch04-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Antipodal double cover ($q$ vs.\ $-q$)}: Because $(-q)x(-q)^* = qxq^*$,
+        both $q$ and $-q$ represent the exact same rotation $R \in SO(3)$. Taking
+        $\operatorname{Log}(q)$ when $w < 0$ returns an angle larger than $\pi$
+        (a ``long-way'' rotation), which causes sudden $2\pi$ unwinds unless
+        one flips $q \leftarrow -q$ whenever $w < 0$ before calling $\operatorname{Log}$
+        (Sol\`a et al.\ App.~B.A).
+  \item \emph{Small-angle and $\theta = \pi$ numerical singularities}: Naive evaluation
+        of $\frac{\theta}{2\sin\theta}$ divides $0/0$ as $\theta \to 0$ and also
+        at $\theta = \pi$ (where $R - R^\top = 0$). Implementations use Taylor
+        expansions near $\theta = 0$ and extract the rotation axis from the
+        symmetric part $R + I_3$ near $\theta = \pi$.
+\end{enumerate}
+\end{example}

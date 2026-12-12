@@ -30,7 +30,6 @@ Rewriting what confused you is itself the study method.
 ### Scaffolded (Robotics AI Track)
 
 - [Optimization](notes/optimization/README.md) — Changho Suh, _Convex Optimization for Machine Learning_ (`CC-BY-NC-4.0`)
-- [3D Geometry & Lie Groups](notes/lie-groups-geometry/README.md) — Joan Solà, Jérémie Deray, and Dinesh Atchuthan, _A micro Lie theory for state estimation in robotics_ (`CC-BY-NC-SA-4.0`)
 - [Classical Mechanics](notes/classical-mechanics/README.md) — Douglas Cline, _Variational Principles in Classical Mechanics_ (`CC-BY-NC-SA-4.0`)
 - [Control Theory](notes/control-theory/README.md) — Steven A. Frank, _Control Theory Tutorial: Basic Concepts Illustrated by Software Examples_ (`CC-BY-4.0`)
 - [Stochastic Estimation](notes/stochastic-estimation/README.md) — Roger R. Labbe Jr., _Kalman and Bayesian Filters in Python_ (`CC-BY-4.0`)

@@ -1,0 +1,36 @@
+\section*{Motivation}
+
+\begin{motivation}
+In robotics and 3D computer vision, states such as 3D orientation $R \in SO(3)$,
+unit quaternions $q \in S^3$, and rigid-body poses $M \in SE(3)$ obey nonlinear
+constraints ($R^\top R = I$, $\det R = 1$, $\|q\|_2 = 1$). Adding Euler angles
+or taking naive Euclidean averages leaves the constraint surface, creates
+coordinate singularities (gimbal lock), and corrupts uncertainty estimates. Lie
+theory handles curved state spaces rigorously by doing calculus and statistics in
+flat tangent spaces while wrapping updates seamlessly back onto the manifold.
+\end{motivation}
+
+These notes condense Joan Sol\`a, J\'er\'emie Deray, and Dinesh Atchuthan,
+\emph{A micro Lie theory for state estimation in robotics} (\texttt{arXiv:1812.01537v9},
+2021), omitting formal derivations and library boilerplate across five focused
+sections:
+
+\begin{enumerate}
+  \item \textbf{Lie Groups, Lie Algebras, and Exponential Maps (Secs.~II.A--E):}
+        Manifold and group axioms, actions, tangent space $\mathfrak{m} \cong \R^m$,
+        hat/vee isomorphisms, $\operatorname{Exp}/\operatorname{Log}$, and
+        right/left $\oplus/\ominus$ increments.
+  \item \textbf{Adjoint Action and Lie-Group Derivatives (Secs.~II.F--III):}
+        Transforming local and global tangent vectors via $\mathbf{Ad}_{\mathcal{X}}$,
+        left/right manifold Jacobians, chain rule, and $J_r(\tau), J_l(\tau)$.
+  \item \textbf{Uncertainty, Integration, and Estimation on Manifolds (Secs.~II.H--I, IV--V):}
+        Tangent-space Gaussians, covariance propagation, discrete motion
+        integration, composite manifolds, error-state Kalman filters (ESKF), and
+        factor-graph optimization (SAM).
+  \item \textbf{2D and 3D Rotation Groups (Apps.~A--B):} Exact formulas for
+        $S^1$, $SO(2)$, $S^3$, and $SO(3)$, including Rodrigues' formula,
+        quaternionic double cover, and closed-form Jacobians $J_r, J_l$.
+  \item \textbf{Rigid Motions and Translation Groups (Apps.~C--E):} $SE(2)$,
+        $SE(3)$, and $(T(n), \R^n)$, coupling matrix $V(\theta)$, twist
+        adjoints, point-action Jacobians, and why $SE(n) \neq \R^n \times SO(n)$.
+\end{enumerate}

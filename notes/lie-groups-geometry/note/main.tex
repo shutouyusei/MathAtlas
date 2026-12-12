@@ -1,0 +1,56 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.7in, columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\usepackage{../../../tex/macros}
+
+\emergencystretch=1.5em
+\numberwithin{theorem}{section}
+
+\title{3D Geometry \& Lie Groups Notes\\
+\large A Simple Guide to Sol\`a et al.'s Micro Lie Theory}
+\author{Yusei Shuto}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{center}
+    \small
+    \textit{A simple, intuition-first summary of Joan Sol\`a, J\'er\'emie Deray, and Dinesh Atchuthan,
+    \href{https://arxiv.org/abs/1812.01537}{\emph{A micro Lie theory for state estimation in robotics}}
+    (\texttt{arXiv:1812.01537}, 2021, \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}).
+    Derivations and library boilerplate are left out so you can focus on core ideas, definitions,
+    exact manifold identities, and concrete examples.}
+
+    \end{center}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Motivation}
+\input{section/motivation}
+
+\input{section/ch01-lie-groups-algebras}
+
+\input{section/ch02-adjoint-derivatives}
+
+\input{section/ch03-uncertainty-estimation}
+
+\input{section/ch04-rotations-2d-3d}
+
+\input{section/ch05-rigid-motions-se2-se3}
+
+\end{document}
