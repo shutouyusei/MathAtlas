@@ -1,0 +1,66 @@
+\section{Fundamentals of Diffusion}
+
+Diffusion models turn the problem of sampling from an unknown target density $p^*$ on $\R^d$ into a sequence of small denoising steps starting from a known base distribution $q$.
+Adding small Gaussian noise gradually blurs $p^*$ into an approximately Gaussian terminal distribution, making each incremental reverse step nearly symmetric and learnable by regression.
+Here we fix the variance-scaled forward process and reverse-sampler notation used throughout these notes.
+
+\subsection{Gaussian Forward Process and Discretization}
+
+Let $p_0 := p^*$ be a target probability distribution on $\R^d$ with bounded moments, and pick $T \in \N$ discretization steps with step size $\Delta t := 1/T$. Let $t \in \{0, \Delta t, 2\Delta t, \dots, 1\}$ denote normalized time.
+
+\begin{definition}[Discretized Gaussian forward diffusion; Nakkiran et al.\ Secs.~1.1, 1.3]\label{def:ch01-fwd}
+Fix a terminal noise scale $\sigma_q > 0$ and step size $\Delta t = 1/T$. Starting from $x_0 \sim p_0$, construct $(x_0, x_{\Delta t}, \dots, x_1)$ recursively by adding independent isotropic Gaussian increments:
+\[
+  x_{t+\Delta t} := x_t + \eta_t, \qquad \eta_t \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, \sigma_q^2 \Delta t\, I_d),
+\]
+with cumulative noise scale $\sigma_t := \sigma_q \sqrt{t}$, so that conditional on $x_0$:
+\[
+  x_t \mid x_0 \sim \mathcal{N}(x_0, \sigma_t^2 I_d).
+\]
+Let $p_t$ denote the marginal density of $x_t$ ($p_t = p_0 * \mathcal{N}(0, \sigma_t^2 I_d)$ for $t > 0$). At $t = 1$, $\mathrm{Var}(\sum_{\tau} \eta_\tau) = \sigma_q^2 I_d$ independently of $T$, and for sufficiently large $\sigma_q$, $p_1$ is close in $\mathrm{KL}$ divergence to $\mathcal{N}(0, \sigma_q^2 I_d)$.
+\end{definition}
+
+Wait-free sampling of $x_t$ directly from $x_0$ in constant time ($x_t = x_0 + \sigma_t \varepsilon$ with $\varepsilon \sim \mathcal{N}(0, I_d)$) is a key computational benefit of this forward process.
+
+\subsection{Abstract Diffusions and Reverse Samplers}
+
+More generally, diffusion models need not even add Gaussian noise: we only need interpolating distributions $p_0, p_{\Delta t}, \dots, p_1$ bridging $p_0 = p^*$ to an easy-to-sample base distribution $q$ (e.g., $\mathcal{N}(0, \sigma_q^2 I_d)$) such that adjacent marginals $(p_{t-\Delta t}, p_t)$ are close.
+
+\begin{definition}[Reverse sampler; Nakkiran et al.\ Sec.~1.2, Def.~1]\label{def:ch01-rev}
+Given a sequence of marginal distributions $\{p_t\}_{t \in \{0, \Delta t, \dots, 1\}}$, a \emph{reverse sampler} for step $t$ is a (possibly stochastic) map $F_t : \R^d \to \R^d$ whose pushforward maps $p_t$ to $p_{t-\Delta t}$:
+\[
+  \{F_t(z) : z \sim p_t\} \equiv p_{t-\Delta t} \qquad (F_{t\sharp} p_t = p_{t-\Delta t}).
+\]
+\end{definition}
+
+Reverse samplers are not unique: any coupling between $p_{t-\Delta t}$ and $p_t$ induces a valid reverse sampler. Composing $F_{\Delta t} \circ \dots \circ F_1$ on $x_1 \sim q \approx p_1$ produces an approximate sample $\hat{x}_0 \sim p^*$.
+
+\subsection{Gaussian Reverse Conditioning and Regression}
+
+For small step variance $\sigma^2 = \sigma_q^2 \Delta t$, the exact Bayes posterior $p(x_{t-\Delta t} \mid x_t = z)$ collapses near $z$ and becomes nearly Gaussian.
+
+\begin{proposition}[Small-step Gaussian reverse heuristic; Nakkiran et al.\ Sec.~1.1, Fact~1]\label{prop:ch01-fact1}
+Assume $p_{t-\Delta t}$ is smooth on $\R^d$ and $(x_{t-\Delta t}, x_t)$ obeys Definition~\ref{def:ch01-fwd} with small per-step variance $\sigma^2 = \sigma_q^2 \Delta t$. Then for every $z \in \R^d$, the conditional reverse distribution is approximately Gaussian with known covariance $\sigma^2 I_d$:
+\[
+  p(x_{t-\Delta t} \mid x_t = z) \approx \mathcal{N}\bigl(x_{t-\Delta t}; \mu_{t-\Delta t}(z), \sigma_q^2 \Delta t\, I_d\bigr),
+\]
+where $\mu_{t-\Delta t}(z) := \E[x_{t-\Delta t} \mid x_t = z]$ is the conditional mean.
+\end{proposition}
+
+Because the conditional expectation minimizes expected squared error over all measurable predictors $f : \R^d \to \R^d$, Proposition~\ref{prop:ch01-fact1} reduces learning the entire conditional density $p(x_{t-\Delta t} \mid x_t)$ to standard $L^2$ denoising regression:
+\begin{align*}
+  \mu_{t-\Delta t} &= \arg\min_{f : \R^d \to \R^d} \E_{x_{t-\Delta t}, \eta_{t-\Delta t}}\!\Bigl[ \\
+  &\qquad \|f(x_{t-\Delta t} + \eta_{t-\Delta t}) - x_{t-\Delta t}\|_2^2\Bigr].
+\end{align*}
+
+\begin{example}[Terminal variance invariance under $\Delta t = 1/T$; Nakkiran et al.\ Sec.~1.3]\label{ex:ch01-scale}
+Set $\sigma_q = 10$. For $T = 100$ steps ($\Delta t = 0.01$), each step adds $\eta_t \sim \mathcal{N}(0, 100 \cdot 0.01\, I_d) = \mathcal{N}(0, I_d)$ ($\sigma = 1$). Refining to $T = 10{,}000$ steps ($\Delta t = 10^{-4}$) shrinks per-step noise to $\sigma = 10\sqrt{10^{-4}} = 0.1$, while keeping the terminal variance at $t = 1$ fixed at $T \sigma^2 = \sigma_q^2 = 100$.
+\end{example}
+
+\begin{example}[Failure modes: unscaled variance and large-step multimodality]\label{ex:ch01-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Unscaled per-step variance}: Keeping per-step $\sigma > 0$ constant while increasing $T \to \infty$ causes terminal variance $T\sigma^2 \to \infty$, preventing $p_T$ from matching a fixed base distribution $\mathcal{N}(0, \sigma_q^2 I_d)$.
+  \item \emph{Large-step breakdown of Proposition~\ref{prop:ch01-fact1}}: If $p_0 = \frac{1}{2}\delta_{-2} + \frac{1}{2}\delta_{+2}$ and $\sigma = 2$, the posterior $p(x_0 \mid x_1 = 0)$ remains bimodal (concentrated at $\pm 2$), so approximating $p(x_0 \mid x_1)$ by a single Gaussian $\mathcal{N}(0, 4)$ places density at $0$ where $p_0$ has none.
+\end{enumerate}
+\end{example}

@@ -1,0 +1,33 @@
+\section*{Motivation}
+
+Generative modeling starts from i.i.d.\ samples of an unknown data distribution $p^*$ over $\R^d$ and seeks an algorithm that transforms an easy-to-sample base distribution $q$ (such as an isotropic Gaussian) into approximate samples from $p^*$.
+Direct one-step generation struggles on complex, multimodal targets (such as images or robot action trajectories).
+Diffusion and flow matching instead bridge $p^*$ and $q$ through a continuum of intermediate distributions or probability paths, turning hard distribution transport into standard $L^2$ regression.
+These notes condense all sections of Preetum Nakkiran, Arwen Bradley, Hattie Zhou, and Madhu Advani, \emph{Step-by-Step Diffusion: An Elementary Tutorial} (arXiv:2406.08929v2, 2024, \texttt{CC-BY-NC-SA-4.0}).
+
+\begin{motivation}[First-Principles Diffusion Without Heavy Machinery; Nakkiran et al.\ Preface]
+Rather than beginning with Variational Autoencoders (VAEs), Evidence Lower Bounds (ELBOs), or stochastic calculus, Nakkiran et al.\ derive DDPM, DDIM, and flow matching using only basic probability, calculus, linear algebra, and multivariate Gaussians:
+\begin{itemize}
+  \item \textbf{Divide and conquer}: Small forward noise steps ensure each reverse step is close to Gaussian (DDPM) or an infinitesimal transport map (DDIM).
+  \item \textbf{Sampling via regression}: Both diffusion denoising and flow matching reduce distribution learning to minimizing population mean-squared error $\E\|f(x_t) - y\|_2^2$.
+  \item \textbf{Unification}: Deterministic diffusion (DDIM) emerges as a time-reparameterized special case of conditional flow matching.
+\end{itemize}
+\end{motivation}
+
+\medskip
+\noindent\textbf{Roadmap of these notes.}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+Section & Core Idea & Source \\
+\midrule
+1.\ Fundamentals & Forward Gaussian diffusion \& reverse samplers & Sec.~1 \\
+2.\ DDPM & Stochastic reverse chain, Tweedie, & Sec.~2 \\
+ & $x_0$-variance reduction & App.~B.1, B.8--9 \\
+3.\ DDIM & Deterministic gas transport \& PF-ODE & Sec.~3, App.~B.2--3 \\
+4.\ Flow Matching & Pointwise/marginal flows \& linear CFM & Sec.~4, App.~B.4--7 \\
+5.\ Practice & Schedules, $x_0/\epsilon/v$-equivalence, errors & Sec.~5, App.~B.10 \\
+\bottomrule
+\end{tabularx}
+\end{center}

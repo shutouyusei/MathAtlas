@@ -1,0 +1,75 @@
+\section{Stochastic Sampling: DDPM}
+
+In Section~1 we saw heuristically that small forward Gaussian steps yield a nearly Gaussian reverse posterior.
+Here we formalize the Denoising Diffusion Probabilistic Model (DDPM) sampler, establish its $O(\sigma^4)$ per-step KL accuracy bound via the score $\nabla \log p_t$, introduce variance-reduced $x_0$-prediction, and connect the discrete chain to reverse-time SDEs.
+
+\subsection{DDPM Training, Sampling, and KL Correctness}
+
+Following Definition~\ref{def:ch01-fwd} (Section~1), sample $x_0 \sim p_0$, $t \sim \mathrm{Unif}\{0, \Delta t, \dots, 1-\Delta t\}$, $x_t \sim \mathcal{N}(x_0, \sigma_q^2 t\,I_d)$, and $x_{t+\Delta t} = x_t + \eta_t$ with $\eta_t \sim \mathcal{N}(0, \sigma_q^2 \Delta t\, I_d)$. Parameterize a shared time-conditioned denoiser $f_\theta(x_{t+\Delta t}, t+\Delta t) \approx \mu_t(x_{t+\Delta t}) := \E[x_t \mid x_{t+\Delta t}]$ by minimizing
+\[
+  \mathcal{L}(\theta) := \E_{t, x_t, x_{t+\Delta t}}\!\left[\|f_\theta(x_{t+\Delta t}, t+\Delta t) - x_t\|_2^2\right].
+\]
+To sample, draw $x_1 \sim \mathcal{N}(0, \sigma_q^2 I_d)$ and iterate backward for $t = 1, 1-\Delta t, \dots, \Delta t$:
+\[
+  \hat{x}_{t-\Delta t} \leftarrow f_\theta(\hat{x}_t, t) + \eta, \qquad \eta \sim \mathcal{N}(0, \sigma_q^2 \Delta t\, I_d).
+\]
+
+\begin{proposition}[Score formula for reverse conditional mean; Nakkiran et al.\ Sec.~2.1, Claim~1]\label{prop:ch02-tweedie}
+Let $p_{t-\Delta t}$ be smooth on $\R^d$ and $x_t = x_{t-\Delta t} + \eta$ with $\eta \sim \mathcal{N}(0, \sigma_q^2 \Delta t\, I_d)$ independent of $x_{t-\Delta t}$. By Tweedie's formula, the exact conditional mean $\mu_z := \E[x_{t-\Delta t} \mid x_t = z]$ satisfies
+\[
+  \mu_z = z + (\sigma_q^2 \Delta t)\nabla_z \log p_t(z),
+\]
+and for small $\Delta t$, $p(x_{t-\Delta t} \mid x_t = z) \approx \mathcal{N}(x_{t-\Delta t}; \mu_z, \sigma_q^2 \Delta t\, I_d)$.
+\end{proposition}
+
+Because there are $T = 1/\Delta t = \Omega(1/\sigma^2)$ reverse steps ($\sigma^2 = \sigma_q^2 \Delta t$), cumulative sampling error stays controlled only if the per-step KL approximation error decays faster than $O(\sigma^2)$.
+
+\begin{lemma}[Per-step KL approximation bound; Nakkiran et al.\ Sec.~2.1, Lemma~1 \& App.~B.1]\label{lem:ch02-kl}
+Let $p$ be a density on $\R$ with bounded 1st through 4th order derivatives, and let $x_0 \sim p$, $x_1 = x_0 + \eta$ with $\eta \sim \mathcal{N}(0, \sigma^2)$ independent of $x_0$. Then for any conditioning $z \in \R$ and score-shifted mean $\mu_z := z + \sigma^2 \nabla \log p(z)$:
+\[
+  \mathrm{KL}\!\Bigl(\mathcal{N}(\mu_z, \sigma^2) \,\Big\|\, p_{x_0 \mid x_1}(\cdot \mid x_1 = z)\Bigr) = O(\sigma^4).
+\]
+\end{lemma}
+
+By the chain rule for KL divergence, summing $T = O(1/\sigma^2)$ per-step errors of size $O(\sigma^4)$ yields total trajectory error $O(T \sigma^4) = O(\sigma^2) = O(\Delta t) \to 0$ as $\Delta t \to 0$.
+
+\subsection{Variance Reduction via Clean-Data Prediction}
+
+Predicting $x_{t-\Delta t}$ directly requires estimating a single noise step $\eta_{t-\Delta t} = x_t - x_{t-\Delta t}$, which has high variance when $\Delta t$ is small.
+
+\begin{proposition}[Symmetry of noise steps and $x_0$-prediction; Nakkiran et al.\ Sec.~2.3, Claim~2]\label{prop:ch02-x0}
+In the Gaussian forward process of Definition~\ref{def:ch01-fwd} (Section~1), for every $t \in \{\Delta t, \dots, 1\}$:
+\[
+  \E[x_{t-\Delta t} - x_t \mid x_t] = \frac{\Delta t}{t}\,\E[x_0 - x_t \mid x_t],
+\]
+or equivalently,
+\[
+  \E[x_{t-\Delta t} \mid x_t] = \frac{\Delta t}{t}\,\E[x_0 \mid x_t] + \left(1 - \frac{\Delta t}{t}\right) x_t.
+\]
+\end{proposition}
+
+Intuitively, given only $x_t = x_0 + \sum_{\tau < t} \eta_\tau$, all $t/\Delta t$ i.i.d.\ noise steps $\{\eta_\tau\}_{\tau < t}$ are exchangeable and share the same conditional expectation given $x_t$, so averaging all noise steps via $g_\theta(x_t, t) \approx \E[x_0 \mid x_t]$ reduces regression target variance. Training minimizes $\E\|g_\theta(x_t, t) - x_0\|_2^2$, and sampling takes $\hat{x}_{t-\Delta t} \leftarrow \hat{x}_t + \frac{\Delta t}{t}(g_\theta(\hat{x}_t, t) - \hat{x}_t) + \mathcal{N}(0, \sigma_q^2 \Delta t\, I_d)$.
+
+\subsection{Continuous-Time SDE Limit (Optional Overview)}
+
+As $\Delta t \to 0$, $x_{t+\Delta t} = x_t + \sigma_q \sqrt{\Delta t}\,\varepsilon_t$ approaches the zero-drift It\^o SDE $dx = \sigma_q\,dw$ (a special case of $dx = f(x, t)\,dt + g(t)\,dw$ with $f \equiv 0$, $g \equiv \sigma_q$). Under standard regularity conditions (Anderson, 1982), its exact time-reversal SDE running backward in time is
+\[
+  dx = \bigl[f(x, t) - g(t)^2 \nabla_x \log p_t(x)\bigr]dt + g(t)\,dw.
+\]
+Using Tweedie's formula $\sigma_q^2 \nabla_x \log p_t(x_t) = \frac{1}{t}\E[x_0 - x_t \mid x_t]$ (since $x_t \mid x_0 \sim \mathcal{N}(x_0, \sigma_q^2 t\, I_d)$), Euler--Maruyama discretization of $dx = -\frac{1}{t}\E[x_0 - x_t \mid x_t]dt + \sigma_q dw$ recovers the DDPM update above.
+
+\begin{example}[Exact Gaussian conjugate posterior and Tweedie score; Nakkiran et al.\ Secs.~2.1, 2.4]\label{ex:ch02-gauss}
+Suppose $x_0 \sim \mathcal{N}(0, \tau^2)$ in $d = 1$ with forward noise $x_t = x_0 + \eta$, $\eta \sim \mathcal{N}(0, \sigma_t^2)$ ($\sigma_t^2 = \sigma_q^2 t$). Then $p_t = \mathcal{N}(0, \tau^2 + \sigma_t^2)$, so $\nabla_z \log p_t(z) = -\frac{z}{\tau^2 + \sigma_t^2}$. Substituting into Tweedie's identity gives the exact optimal $x_0$-predictor
+\[
+  \E[x_0 \mid x_t = z] = z + \sigma_t^2 \left(-\frac{z}{\tau^2 + \sigma_t^2}\right) = \frac{\tau^2}{\tau^2 + \sigma_t^2}\,z,
+\]
+and Claim~2 gives $\E[x_{t-\Delta t} \mid x_t = z] = \frac{\tau^2 + \sigma_{t-\Delta t}^2}{\tau^2 + \sigma_t^2}\,z$.
+\end{example}
+
+\begin{example}[Failure modes: mistaking posterior mean for a sample and score shift omission]\label{ex:ch02-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Blurry posterior expectation}: Even an exact optimal denoiser $g_\theta^*(x_t, t) = \E[x_0 \mid x_t]$ outputs the posterior \emph{mean}, not a sample from $p(x_0 \mid x_t)$. At high noise $t \approx 1$, $g_\theta^*$ predicts a blurry average over modes rather than a sharp data point.
+  \item \emph{Dropping the score shift in Lemma~\ref{lem:ch02-kl}}: If one sets $\mu_z = z$ instead of $z + \sigma^2 \nabla \log p(z)$ in the KL expansion (Nakkiran et al.\ App.~B.1), the $\Omega(\sigma^2)$ error terms fail to cancel: summing $T = \Omega(1/\sigma^2)$ steps yields $\Omega(1)$ distributional error that does not vanish as $\Delta t \to 0$.
+\end{enumerate}
+\end{example}

@@ -1,0 +1,59 @@
+\section{Diffusion in Practice}
+
+Sections~1--4 used a single constant-rate variance-exploding diffusion schedule and raw $x_{t-\Delta t}$ regression for conceptual clarity.
+Practical diffusion and flow-matching models rely on fast ODE solvers, variance-preserving schedules, likelihood-motivated time weightings, and cleaner predictor parameterizations.
+Here we summarize the practical design choices, predictor equivalences, and error decompositions from Nakkiran et al.\ Section~5 and Appendix~B.10.
+
+\subsection{Fast Samplers and Noise Schedules}
+
+Evaluating a neural network $f_\theta(x_t, t)$ once per step makes $T = 1000$ DDPM steps costly. Converting the sampler into the PF-ODE (Proposition~\ref{prop:ch03-pfode}, Section~3) enables higher-order numerical ODE solvers (Heun, Runge--Kutta, and exponential integrators like DPM-Solver / DPM-Solver++), often achieving high sample quality in $\sim 10$--$20$ steps. Faster still, \emph{distillation} (consistency models or adversarial distillation) trains a 1-step student network to match teacher outputs—though the resulting student is no longer a multi-step diffusion sampler.
+
+Instead of the variance-exploding (VE) process $x_{t+\Delta t} = x_t + \sigma_q \sqrt{\Delta t}\,\varepsilon_t$ (variance $\sigma_t^2 \propto t$ growing with $t$), practical systems often choose bounded-variance schedules via general SDEs $dx = f(x, t)\,dt + g(t)\,dw$ (Section~2):
+\begin{itemize}
+  \item \textbf{Variance-Preserving (VP) DDPM} (Ho et al., 2020): Discrete update
+        \[
+          x_k = \sqrt{1 - \beta_k}\, x_{k-1} + \sqrt{\beta_k}\,\varepsilon_k, \qquad \varepsilon_k \sim \mathcal{N}(0, I_d),
+        \]
+        with $0 < \beta_k < 1$, keeping $\mathrm{Var}(x_k) \approx I_d$ (SDE drift $f = -\frac{1}{2}\beta(t)x$, diffusion $g(t) = \sqrt{\beta(t)}$).
+  \item \textbf{EDM parameterization} (Karras et al., 2022): Separates signal scale $s(t)$ and noise level $\sigma(t)$ ($x_t \sim \mathcal{N}(s(t)x_0, s(t)^2 \sigma(t)^2 I_d)$), e.g.\ $s(t)=1, \sigma(t)=t$.
+\end{itemize}
+
+\subsection{VAE/ELBO Interpretation and Predictor Equivalences}
+
+Viewed as a hierarchical Variational Autoencoder (VAE) whose fixed non-learned encoder is the forward noising chain $p(x_{\Delta t}, \dots, x_1 \mid x_0)$, the Evidence Lower Bound (ELBO) yields a variational maximum-likelihood objective whose terms decouple across timesteps and reduce precisely to weighted $L^2$ denoising regression—showing why uniform timestep weights in practice often yield sharper perceptual samples than strict likelihood weights.
+
+\begin{proposition}[Equivalence of $x_{t-\Delta t}$-, $x_0$-, and $\epsilon$-prediction; Nakkiran et al.\ Sec.~5 \& App.~B.10]\label{prop:ch05-param}
+Under the Gaussian diffusion $x_t = x_0 + \sigma_t \varepsilon_t$ with $\sigma_t = \sigma_q \sqrt{t}$ and $\varepsilon_t \sim \mathcal{N}(0, I_d)$ (Definition~\ref{def:ch01-fwd}, Section~1), let $\mu_{t-\Delta t}(x_t) = \E[x_{t-\Delta t} \mid x_t]$. By Proposition~\ref{prop:ch02-x0} (Section~2), the three regression targets satisfy
+\begin{align*}
+  \E[x_{t-\Delta t} - x_t \mid x_t] &= \frac{\Delta t}{t}\,\E[x_0 - x_t \mid x_t] \\
+                                      &= -\frac{\Delta t\,\sigma_t}{t}\,\E[\varepsilon_t \mid x_t].
+\end{align*}
+Consequently, up to positive time-dependent weights ($1/t$ for $x_0$-prediction and $\sigma_t / t$ in the loss norm for $\varepsilon$-prediction), the following regression objectives have the exact same Bayes-optimal predictor transformation:
+\begin{enumerate}
+  \item \textbf{$x_0$-prediction}: $\min_\theta \E\|f_\theta(x_t, t) - x_0\|_2^2 \implies f_\theta^*(x_t, t) = \E[x_0 \mid x_t]$.
+  \item \textbf{$\varepsilon$-prediction}: $\min_\theta \E\|f_\theta(x_t, t) - \varepsilon_t\|_2^2 \implies f_\theta^*(x_t, t) = \E[\varepsilon_t \mid x_t]$.
+  \item \textbf{$v$-prediction} (Salimans--Ho, 2022, in VP coordinates $(\alpha_t, \sigma_t)$): predicts $v_t := \alpha_t \varepsilon_t - \sigma_t x_0$, interpolating between clean data at high noise and noise at low noise.
+\end{enumerate}
+\end{proposition}
+
+Notice: in Appendix~B.10, Nakkiran et al.\ note the shorthand $\varepsilon_t = \frac{x_t - x_0}{\sigma_t}$, so $\E[x_{t-\Delta t} - x_t \mid x_t] = -\frac{\Delta t\,\sigma_t}{t}\E[\varepsilon_t \mid x_t]$; thus weighting $\|\E[\varepsilon_t \mid x_t] - f_\theta(x_t, t)\|_2^2$ by $(\Delta t\,\sigma_t / t)^2$ recovers the original step loss identically.
+
+\subsection{Sources of Error in Diffusion and Flow Models}
+
+Generated samples depart from the true distribution $p^*$ for two coupled reasons (Nakkiran et al.\ Sec.~5):
+\begin{enumerate}
+  \item \textbf{Training-time error}: Finite-sample statistical estimation error and neural-network approximation error between $f_\theta(\cdot, t)$ and the true conditional expectation ($\E[x_0 \mid x_t]$ or $v_t^*$).
+  \item \textbf{Sampling-time error}: Numerical discretization error from finite step sizes $\Delta t > 0$ (breaking Proposition~\ref{prop:ch01-fact1}'s Gaussian approximation in DDPM, or introducing ODE/SDE truncation error in DDIM and flow matching).
+\end{enumerate}
+
+\begin{example}[Converting $\varepsilon$-prediction to clean $x_0$ and DDPM step; Nakkiran et al.\ Sec.~5, App.~B.10]\label{ex:ch05-convert}
+Suppose a network $\hat{\varepsilon}_\theta(x_t, t)$ trained via $\varepsilon$-prediction predicts normalized noise at $t = 0.5$ with $\sigma_q = 2$ ($\sigma_t = 2\sqrt{0.5} = \sqrt{2}$). Then the implied clean-data estimate is $\hat{x}_0 = x_t - \sqrt{2}\,\hat{\varepsilon}_\theta(x_t, t)$, and for $\Delta t = 0.05$ Proposition~\ref{prop:ch02-x0} gives the DDPM drift step $\hat{x}_{t-\Delta t} = x_t - \frac{0.05}{0.5}\sqrt{2}\,\hat{\varepsilon}_\theta(x_t, t) + \eta$ with $\eta \sim \mathcal{N}(0, 0.2\,I_d)$.
+\end{example}
+
+\begin{example}[Failure modes: low-noise $x_0$ identity collapse and large-$\Delta t$ discretization drift]\label{ex:ch05-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Low-noise identity shortcut under $x_0$-prediction}: When $\sigma_t \approx 0$ ($t \ll 1$), $x_t \approx x_0$, so the trivial identity map $f_\theta(x_t, t) = x_t$ already achieves tiny $\|f_\theta(x_t, t) - x_0\|_2^2$ without learning the subtle score structure needed to denoise near the data manifold. Putting heavy training weight on small $t$ under $x_0$-prediction therefore degrades detail synthesis compared to $\varepsilon$- or $v$-prediction.
+  \item \emph{Coarse Euler steps in curved flows}: Running Pseudocode~5 or DDIM with only $T = 2$ or $3$ uniform Euler steps accumulates large sampling-time discretization error whenever trajectories bend sharply near multimodal data clusters.
+\end{enumerate}
+\end{example}
