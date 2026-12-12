@@ -1,0 +1,103 @@
+\section{Discrete Random Variables}
+
+\subsection{PMF, CDF, and Standard Discrete Families}
+
+\begin{motivation}
+To do algebra and calculus with random outcomes, we map outcomes $\omega \in
+\Omega$ to real numbers $X(\omega) \in \R$. For discrete random variables,
+the probability mass function (PMF) lists the weight at each value.
+\end{motivation}
+
+\begin{definition}[discrete random variable, PMF, and CDF; 18.05 Reading~4a]\label{def:ch03-drv}
+\leavevmode
+\begin{enumerate}
+  \item A \emph{discrete random variable} $X : \Omega \to \R$ is a function
+        whose range (set of possible values) is finite or countably infinite.
+  \item Its \emph{probability mass function (PMF)} is $p(x) = \P(X = x)$,
+        satisfying $p(x) \ge 0$ and $\sum_{x} p(x) = 1$.
+  \item Its \emph{cumulative distribution function (CDF)} is
+        $F(x) = \P(X \le x) = \sum_{t \le x} p(t)$ for $x \in \R$.
+\end{enumerate}
+\end{definition}
+
+Two discrete random variables $X$ and $Y$ are \emph{independent} if
+$\P(X = x,\; Y = y) = \P(X = x)\P(Y = y)$ for all $x, y$ (18.05 Reading~5a).
+
+\begin{definition}[standard discrete distributions; 18.05 Reading~4a]\label{def:ch03-families}
+\leavevmode
+\begin{enumerate}
+  \item $\operatorname{Bernoulli}(p)$ ($0 \le p \le 1$): $X \in \{0, 1\}$,
+        $p(1) = p$, $p(0) = 1 - p$.
+  \item $\operatorname{Binomial}(n, p)$ ($n \in \N$, $0 \le p \le 1$):
+        number of successes in $n$ independent $\operatorname{Bernoulli}(p)$
+        trials; $p(k) = \binom{n}{k}p^k(1-p)^{n-k}$ for $k = 0, \dots, n$.
+  \item $\operatorname{Geometric}(p)$ ($0 < p \le 1$): number of failures
+        before the first success in independent $\operatorname{Bernoulli}(p)$
+        trials; $p(k) = (1 - p)^k p$ for $k = 0, 1, 2, \dots$ (memoryless).
+  \item $\operatorname{Poisson}(\lambda)$ ($\lambda > 0$): counts of rare
+        events; $p(k) = e^{-\lambda}\frac{\lambda^k}{k!}$ for $k = 0, 1, 2, \dots$.
+  \item Discrete $\operatorname{Uniform}(a, \dots, b)$: equally likely
+        integers in $\{a, a+1, \dots, b\}$, each with PMF $\frac{1}{b - a + 1}$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Expected Value and Variance}
+
+\begin{motivation}
+The expected value $\E[X]$ is the probability-weighted center of mass of
+$X$, while the variance $\Var(X)$ measures its squared spread around $\E[X]$.
+\end{motivation}
+
+\begin{definition}[expected value and variance; 18.05 Reading~4b, 5a]\label{def:ch03-exp-var}
+\leavevmode
+Let $X$ be a discrete random variable with PMF $p(x)$.
+\begin{enumerate}
+  \item Provided $\sum_x |x|\,p(x) < \infty$, the \emph{expected value}
+        (mean) of $X$ is $\mu = \E[X] = \sum_x x\,p(x)$.
+  \item Provided $\E[X^2] < \infty$, the \emph{variance} of $X$ is
+        $\sigma^2 = \Var(X) = \E\bigl[(X - \mu)^2\bigr] = \E[X^2] - \mu^2$,
+        and the \emph{standard deviation} is $\sigma = \sqrt{\Var(X)}$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[properties of expectation and variance; 18.05 Reading~4b, 5a]\label{thm:ch03-exp-var}
+\leavevmode
+Assume all expectations and variances below exist (are finite).
+\begin{enumerate}
+  \item \emph{Linearity of expectation}: for any random variables $X, Y$
+        (independent or not) and constants $a, b \in \R$,
+        \begin{align*}
+          \E[aX + bY] &= a\E[X] + b\E[Y], \\
+          \E[X + b] &= \E[X] + b.
+        \end{align*}
+  \item \emph{LOTUS (Law of the Unconscious Statistician)}: for any function
+        $g : \R \to \R$, $\E[g(X)] = \sum_x g(x)\,p(x)$ (provided
+        $\sum_x |g(x)|\,p(x) < \infty$).
+  \item \emph{Scaling of variance}: for constants $a, b \in \R$,
+        $\Var(aX + b) = a^2\Var(X)$.
+  \item \emph{Sum of independent variances}: if $X$ and $Y$ are
+        \emph{independent}, then $\Var(X + Y) = \Var(X) + \Var(Y)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[means and variances of standard families; 18.05 Reading~4b, 5a]\label{ex:ch03-moments}
+If $X \sim \operatorname{Binomial}(n, p)$, writing $X = X_1 + \dots + X_n$
+as a sum of independent $\operatorname{Bernoulli}(p)$ variables gives
+$\E[X] = np$ and $\Var(X) = np(1-p)$. For $\operatorname{Geometric}(p)$,
+$\E[X] = \frac{1-p}{p}$ and $\Var(X) = \frac{1-p}{p^2}$; for
+$\operatorname{Poisson}(\lambda)$, $\E[X] = \lambda$ and $\Var(X) = \lambda$.
+\end{example}
+
+\begin{example}[non-existence of mean and failure of variance additivity]\label{ex:ch03-counter}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Infinite mean (18.05 Reading~4b Ex.~8)}: if $p(2^k) = 2^{-k}$
+        for $k = 1, 2, \dots$ (St.\ Petersburg payoff), $\sum_k p(2^k) = 1$,
+        yet $\sum_k 2^k \cdot 2^{-k} = \sum_k 1 = \infty$, so $\E[X]$ does
+        not exist as a finite number.
+  \item \emph{Nonlinear functions and dependent variances}: for a die roll
+        $X$ ($\E[X] = 3.5$), $\E[X^2] = \frac{91}{6} \ne (3.5)^2$. Also,
+        if $Y = -X$, then $\Var(X + Y) = \Var(0) = 0 \ne 2\Var(X)$, so
+        independence is essential in Theorem~\ref{thm:ch03-exp-var}(4).
+\end{enumerate}
+\end{example}

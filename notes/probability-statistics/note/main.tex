@@ -1,0 +1,62 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.7in, columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\usepackage{../../../tex/macros}
+
+\emergencystretch=1.5em
+\numberwithin{theorem}{section}
+
+\title{Probability \& Statistics Notes\\
+\large A Simple Guide to MIT 18.05 Reading Notes}
+\author{Yusei Shuto}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{center}
+    \small
+    \textit{A simple, intuition-first summary of Jeremy Orloff and Jonathan Bloom,
+    \href{https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/}{\emph{18.05 Introduction to Probability and Statistics (Reading Notes)}}
+    (MIT OpenCourseWare, Spring 2022, \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}).
+    Proofs and exercises are left out so you can focus on core ideas, definitions,
+    main theorems, and concrete examples.}
+
+    \end{center}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Motivation}
+\input{section/motivation}
+
+\input{section/ch01-counting-probability}
+
+\input{section/ch02-conditional-bayes}
+
+\input{section/ch03-discrete-random-variables}
+
+\input{section/ch04-continuous-random-variables}
+
+\input{section/ch05-joint-distributions}
+
+\input{section/ch06-likelihood-bayesian-inference}
+
+\input{section/ch07-hypothesis-testing}
+
+\input{section/ch08-confidence-intervals-regression}
+
+\end{document}

@@ -1,0 +1,96 @@
+\section{Null Hypothesis Significance Testing}
+
+\subsection{The Frequentist NHST Framework and \texorpdfstring{$p$}{p}-Values}
+
+\begin{motivation}
+Unlike Bayesian inference, frequentist statistics never assigns a
+probability to a fixed parameter or hypothesis $\theta$. Instead, Null
+Hypothesis Significance Testing (NHST) asks: if a baseline ``no-effect''
+null hypothesis $H_0$ were true, how surprising would our observed data be?
+\end{motivation}
+
+\begin{definition}[NHST components and $p$-value; 18.05 Reading~17--18]\label{def:ch07-nhst}
+\leavevmode
+Let data $x$ come from a model parameterized by $H_0$ (the \emph{null
+hypothesis}, often simple) vs.\ $H_A$ (the \emph{alternative hypothesis},
+one-sided or two-sided).
+\begin{enumerate}
+  \item A \emph{test statistic} $T(x)$ summarizes the data with a known
+        \emph{null distribution} under $H_0$.
+  \item The \emph{significance level} $\alpha \in (0, 1)$ (commonly $0.05$)
+        is the pre-chosen threshold for the \emph{rejection region}, such that
+        $\P(\text{reject } H_0 \mid H_0) \le \alpha$.
+  \item The \emph{$p$-value} is the probability, assuming $H_0$ is true, of
+        observing a test statistic at least as extreme (toward $H_A$) as the
+        observed value $t_{\mathrm{obs}}$. We reject $H_0$ at level $\alpha$
+        when $p \le \alpha$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Type I/II errors and statistical power; 18.05 Reading~18]\label{def:ch07-errors}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Type I error}: rejecting $H_0$ when $H_0$ is true (false
+        positive), with probability $\alpha$ under simple $H_0$.
+  \item \emph{Type II error}: failing to reject $H_0$ when $H_A$ is true
+        (false negative), with probability $\beta = \P(\text{fail to reject } H_0 \mid H_A)$.
+  \item \emph{Power}: $1 - \beta = \P(\text{reject } H_0 \mid H_A)$.
+\end{enumerate}
+\end{definition}
+
+\subsection{Standard Normal-Related Tests and Pitfalls}
+
+\begin{motivation}
+Depending on whether the variance is known, whether we compare one or two
+samples, or whether we test discrete category counts, we select a test
+statistic whose null distribution is standard normal, $t$, $F$, or $\chi^2$.
+\end{motivation}
+
+\begin{theorem}[standard parametric and $\chi^2$ tests; 18.05 Reading~19]\label{thm:ch07-tests}
+\leavevmode
+Assume i.i.d.\ draws from the stated distributions.
+\begin{enumerate}
+  \item \emph{One-sample $z$-test}: if $X_1, \dots, X_n \sim \operatorname{Normal}(\mu, \sigma^2)$
+        with known $\sigma > 0$, under $H_0: \mu = \mu_0$ the statistic
+        $Z = \frac{\overline{X}_n - \mu_0}{\sigma / \sqrt{n}}$ follows
+        $\operatorname{Normal}(0, 1)$.
+  \item \emph{One-sample $t$-test}: if $X_1, \dots, X_n \sim \operatorname{Normal}(\mu, \sigma^2)$
+        with unknown $\sigma$, using sample variance
+        $s^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i - \overline{X}_n)^2$, under
+        $H_0: \mu = \mu_0$ the statistic
+        $T = \frac{\overline{X}_n - \mu_0}{s / \sqrt{n}}$ follows Student's
+        $t(n - 1)$ distribution (with $n \ge 2$).
+  \item \emph{Two-sample pooled $t$-test and paired $t$-test}: for independent
+        normal samples with equal unknown variance, $t$ follows $t(n + m - 2)$;
+        for paired data $(X_i, Y_i)$, apply the one-sample $t$-test to $X_i - Y_i$.
+  \item \emph{One-way ANOVA ($F$-test)}: tests equal means across $k$
+        independent normal groups with common unknown variance via
+        $F = \mathrm{MS}_{\mathrm{between}} / \mathrm{MS}_{\mathrm{within}}$.
+  \item \emph{Chi-square goodness-of-fit and homogeneity}: for large discrete
+        counts $O_i$ vs.\ expected counts $E_i$ under $H_0$,
+        $X^2 = \sum_i \frac{(O_i - E_i)^2}{E_i}$ is approximately $\chi^2(\mathrm{df})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[$z$-test for mean shift; 18.05 Reading~19 Ex.~2]\label{ex:ch07-ztest}
+Suppose population scores follow $\operatorname{Normal}(100, 15^2)$ and
+$n = 9$ sampled units have mean $\bar{x} = 112$. Testing $H_0: \mu = 100$
+vs.\ $H_A: \mu > 100$ at $\alpha = 0.05$ gives
+$z = \frac{112 - 100}{15 / \sqrt{9}} = 2.4$ and right-tailed
+$p = \P(Z \ge 2.4) \approx 0.0082 \le 0.05$, so we reject $H_0$.
+\end{example}
+
+\begin{example}[misinterpreting $p$-values, optional stopping, and multiple testing; 18.05 Reading~20]\label{ex:ch07-pitfalls}
+\leavevmode
+\begin{enumerate}
+  \item A $p$-value is $\P(\text{data as extreme} \mid H_0)$, \emph{not}
+        $\P(H_0 \mid \text{data})$: when $H_0$ has high prior probability,
+        $p = 0.04$ can still correspond to $H_0$ being likely true (base-rate
+        fallacy, Example~\ref{ex:ch02-baserate}).
+  \item Testing $20$ independent true null hypotheses at $\alpha = 0.05$
+        gives $1 - 0.95^{20} \approx 64\%$ chance of at least one false
+        rejection; similarly, peeking at data and stopping only when $p < 0.05$
+        inflates the true Type~I error rate far above $\alpha$ (and violates
+        the likelihood principle).
+\end{enumerate}
+\end{example}

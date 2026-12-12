@@ -1,0 +1,106 @@
+\section{Confidence Intervals, Bootstrap, and Linear Regression}
+
+\subsection{Confidence Intervals and the Bootstrap}
+
+\begin{motivation}
+A point estimate like $\bar{x}$ says nothing about estimation precision. A
+frequentist $(1 - \alpha)$ confidence interval produces a random interval
+from the data that covers the true fixed parameter in at least $100(1-\alpha)\%$
+of repeated experiments.
+\end{motivation}
+
+\begin{definition}[confidence interval; 18.05 Reading~23]\label{def:ch08-ci}
+Given a model parameterized by $\theta$, a \emph{$(1 - \alpha)$ confidence
+interval} is a data-dependent interval $[L(X), U(X)]$ such that for every
+possible true value $\theta_0$,
+\[
+  \P\bigl(\theta_0 \in [L(X), U(X)] \;\big|\; \theta = \theta_0\bigr) = 1 - \alpha
+\]
+(or $\ge 1 - \alpha$). Equivalently, the $(1 - \alpha)$ confidence interval
+consists of all $\theta_0$ \emph{not} rejected by a two-sided level-$\alpha$
+test of $H_0: \theta = \theta_0$ (18.05 Reading~23).
+\end{definition}
+
+\begin{theorem}[$z$, $t$, $\chi^2$, and large-sample confidence intervals; 18.05 Reading~22, 23]\label{thm:ch08-cis}
+\leavevmode
+Assume $X_1, \dots, X_n$ are i.i.d.\ draws.
+\begin{enumerate}
+  \item \emph{Normal mean, known $\sigma$}: if $X_i \sim \operatorname{Normal}(\mu, \sigma^2)$,
+        the $(1 - \alpha)$ $z$-CI for $\mu$ is
+        $\bar{x} \pm z_{\alpha/2}\frac{\sigma}{\sqrt{n}}$, where
+        $\P(Z > z_{\alpha/2}) = \alpha/2$ for $Z \sim \operatorname{Normal}(0,1)$.
+  \item \emph{Normal mean, unknown $\sigma$ ($n \ge 2$)}: if $X_i \sim \operatorname{Normal}(\mu, \sigma^2)$,
+        the $(1 - \alpha)$ $t$-CI for $\mu$ is
+        $\bar{x} \pm t_{\alpha/2,\, n-1}\frac{s}{\sqrt{n}}$, using $t(n-1)$
+        critical values.
+  \item \emph{Normal variance ($n \ge 2$)}: under $X_i \sim \operatorname{Normal}(\mu, \sigma^2)$,
+        $\frac{(n-1)s^2}{\sigma^2} \sim \chi^2(n-1)$, giving the $(1-\alpha)$ CI
+        $\bigl[\frac{(n-1)s^2}{\chi^2_{\alpha/2,\,n-1}},\;
+        \frac{(n-1)s^2}{\chi^2_{1-\alpha/2,\,n-1}}\bigr]$ for $\sigma^2$.
+  \item \emph{Large-sample CLT interval}: when $n$ is large and $\Var(X_i) < \infty$,
+        by the CLT (Theorem~\ref{thm:ch04-clt}),
+        $\bar{x} \pm z_{\alpha/2}\frac{s}{\sqrt{n}}$ (or
+        $\hat{p} \pm z_{\alpha/2}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$ for
+        $\operatorname{Bernoulli}(p)$) is an approximate $(1-\alpha)$ CI.
+\end{enumerate}
+\end{theorem}
+
+When the sampling distribution of a statistic $\hat{\theta}$ (such as a sample
+median) has no closed form, the \emph{empirical bootstrap} (18.05 Reading~24)
+resamples $n$ points $x_1^*, \dots, x_n^*$ \emph{with replacement} from the
+observed sample $\{x_1, \dots, x_n\}$ many times (say $B = 1000$). The
+\emph{basic bootstrap} approximates the distribution of $\delta = \hat{\theta} - \theta$
+by $\delta^* = \hat{\theta}^* - \hat{\theta}$, yielding CI
+$[\hat{\theta} - \delta^*_{\alpha/2},\; \hat{\theta} - \delta^*_{1-\alpha/2}]$,
+while the \emph{percentile bootstrap} takes the $[\alpha/2,\, 1 - \alpha/2]$
+quantiles of $\hat{\theta}^*$.
+
+\begin{example}[misinterpreting CIs and bootstrap failure on extremes; 18.05 Reading~23, 24]\label{ex:ch08-ci-fail}
+\leavevmode
+\begin{enumerate}
+  \item A realized $95\%$ CI such as $[45, 55]$ does \emph{not} mean
+        $\P(45 \le \mu \le 55) = 0.95$ in frequentist statistics: $\mu$ is
+        fixed, so $[45, 55]$ either contains $\mu$ or does not; $95\%$ is
+        the probability over repeated random samples that the random
+        interval covers $\mu$ (unlike a Bayesian credible interval,
+        Definition~\ref{def:ch06-conj}).
+  \item The empirical bootstrap fails for extreme order statistics: if
+        $X_1, \dots, X_n \stackrel{\mathrm{iid}}{\sim} \operatorname{Uniform}(0, \theta)$
+        and $\hat{\theta} = \max_i X_i$, any bootstrap resample has
+        $\P(\hat{\theta}^* = \hat{\theta}) = 1 - (1 - \frac{1}{n})^n \to 1 - e^{-1}
+        \approx 0.632$, whereas $\P(\hat{\theta} = \theta) = 0$ in truth.
+\end{enumerate}
+\end{example}
+
+\subsection{Simple Linear Regression}
+
+\begin{motivation}
+Often a response $y_i$ depends linearly on a predictor $x_i$ up to random
+measurement noise. Ordinary least squares fits the line minimizing squared
+vertical prediction errors.
+\end{motivation}
+
+\begin{theorem}[ordinary least squares (OLS) simple linear regression; 18.05 Reading~26]\label{thm:ch08-ols}
+Given paired data $(x_1, y_1), \dots, (x_n, y_n)$ with $n \ge 2$ and
+sample variance $s_{xx} = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2 > 0$,
+the line $y = \hat{a}x + \hat{b}$ minimizing the sum of squared residuals
+$S(a, b) = \sum_{i=1}^n (y_i - ax_i - b)^2$ is uniquely given by
+\[
+  \hat{a} = \frac{s_{xy}}{s_{xx}}, \qquad
+  \hat{b} = \bar{y} - \hat{a}\bar{x},
+\]
+where $\bar{x}, \bar{y}$ are the sample means and
+$s_{xy} = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})$ is the
+sample covariance. Under the statistical model $Y_i = ax_i + b + \varepsilon_i$
+with i.i.d.\ $\varepsilon_i \sim \operatorname{Normal}(0, \sigma^2)$,
+$\hat{a}$ and $\hat{b}$ equal the MLEs and are unbiased ($\E[\hat{a}] = a$,
+$\E[\hat{b}] = b$).
+\end{theorem}
+
+\begin{example}[OLS line fit; 18.05 Reading~26 Ex.~5]\label{ex:ch08-ols}
+For the three points $(0, 1)$, $(2, 1)$, $(3, 4)$, we have $\bar{x} = \frac{5}{3}$,
+$\bar{y} = 2$, $s_{xx} = \frac{7}{3}$, and $s_{xy} = 2$. Thus
+$\hat{a} = \frac{2}{7/3} = \frac{6}{7}$ and
+$\hat{b} = 2 - \frac{6}{7}\cdot\frac{5}{3} = \frac{4}{7}$, giving the
+least-squares line $y = \frac{6}{7}x + \frac{4}{7}$.
+\end{example}

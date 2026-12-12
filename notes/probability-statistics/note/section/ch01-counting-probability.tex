@@ -1,0 +1,86 @@
+\section{Counting and Probability}
+
+\subsection{Sets, Permutations, and Combinations}
+
+\begin{motivation}
+When every outcome of a finite experiment is equally likely, computing
+probabilities reduces to counting outcomes accurately without double-counting.
+\end{motivation}
+
+For subsets $A, B$ of a universal set $\Omega$, standard set operations are
+union $A \cup B$, intersection $A \cap B$, complement $A^c = \Omega \setminus A$,
+and set difference $A \setminus B = A \cap B^c$; two sets are \emph{disjoint}
+if $A \cap B = \emptyset$ (18.05 Reading~1b). De~Morgan's laws state
+$(A \cup B)^c = A^c \cap B^c$ and $(A \cap B)^c = A^c \cup B^c$.
+
+\begin{theorem}[counting principles; 18.05 Reading~1b]\label{thm:ch01-counting}
+\leavevmode
+Let $A, B$ be finite sets and $|A|$ denote the number of elements in $A$.
+\begin{enumerate}
+  \item \emph{Inclusion--exclusion}: $|A \cup B| = |A| + |B| - |A \cap B|$.
+  \item \emph{Rule of product}: if a procedure has $k$ sequential steps with
+        $n_1$ choices in step~$1$, $n_2$ in step~$2$ (regardless of step~$1$),
+        \dots, and $n_k$ in step~$k$, there are $n_1 n_2 \cdots n_k$ total
+        outcomes.
+  \item \emph{Permutations vs.\ combinations}: the number of ordered lists
+        ($k$-permutations) of $k$ distinct elements from $n$ elements ($0 \le k \le n$)
+        is ${}_n P_k = \frac{n!}{(n-k)!}$, while the number of unordered
+        subsets ($k$-combinations) is
+        \[
+          \binom{n}{k} = \frac{n!}{k!\,(n-k)!}.
+        \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Sample Spaces, Events, and Probability Rules}
+
+\begin{motivation}
+Probability formalizes how weight $1$ is distributed across all possible
+outcomes of an experiment, whether finite, countably infinite, or continuous.
+\end{motivation}
+
+\begin{definition}[sample space, event, and probability function; 18.05 Reading~2]\label{def:ch01-prob}
+\leavevmode
+\begin{enumerate}
+  \item A \emph{sample space} $\Omega$ is the set of all possible outcomes
+        $\omega$ of an experiment ($\Omega$ is \emph{discrete} if its
+        elements can be listed, finite or countably infinite). An
+        \emph{event} is a subset $E \subseteq \Omega$.
+  \item A \emph{probability function} $\P$ assigns a number $\P(E) \in \R$
+        to each (measurable) event $E \subseteq \Omega$ such that:
+        \begin{itemize}
+          \item \emph{Nonnegativity}: $0 \le \P(E) \le 1$;
+          \item \emph{Normalization}: $\P(\Omega) = 1$;
+          \item \emph{Countable additivity}: for pairwise disjoint events
+                $E_1, E_2, \dots$ ($E_j \cap E_k = \emptyset$ for $j \ne k$),
+                $\P\bigl(\bigcup_{k=1}^\infty E_k\bigr) = \sum_{k=1}^\infty \P(E_k)$.
+        \end{itemize}
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[basic probability rules; 18.05 Reading~2]\label{thm:ch01-rules}
+\leavevmode
+For any events $A, B \subseteq \Omega$:
+\begin{enumerate}
+  \item \emph{Complement}: $\P(A^c) = 1 - \P(A)$, and $\P(\emptyset) = 0$.
+  \item \emph{Monotonicity}: if $A \subseteq B$, then $\P(A) \le \P(B)$.
+  \item \emph{Inclusion--exclusion}: $\P(A \cup B) = \P(A) + \P(B) - \P(A \cap B)$
+        (and $\P(A \cup B) \le \P(A) + \P(B)$, with equality when $A \cap B = \emptyset$).
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[uniform discrete probability; 18.05 Reading~1b, 2]\label{ex:ch01-coins}
+Flipping a fair coin $10$ times yields $|\Omega| = 2^{10} = 1024$ equally
+likely sequences. The event $E$ of getting exactly $3$ heads has size
+$|E| = \binom{10}{3} = 120$, so $\P(E) = \frac{120}{1024} \approx 0.117$.
+\end{example}
+
+\begin{example}[failure of naive counting on non-uniform sample spaces]\label{ex:ch01-nonuniform}
+Suppose you roll two fair $6$-sided dice and take the sample space of sums
+$\Omega_{\mathrm{sum}} = \{2, 3, \dots, 12\}$ ($11$ outcomes). Treating
+these $11$ outcomes as equally likely gives $\P(\text{sum} = 2) = \frac{1}{11}$,
+which is wrong: on the uniform $36$-outcome grid $\Omega = \{1,\dots,6\}^2$,
+only $(1,1)$ sums to $2$ ($\P = \frac{1}{36}$), whereas six pairs sum to $7$
+($\P = \frac{6}{36}$). Counting $|E|/|\Omega|$ is valid \emph{only} when
+every outcome $\omega \in \Omega$ is equally likely.
+\end{example}

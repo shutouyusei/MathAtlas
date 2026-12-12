@@ -1,0 +1,103 @@
+\section{Joint Distributions, Covariance, and Correlation}
+
+\subsection{Joint, Marginal, and Conditional Distributions}
+
+\begin{motivation}
+Real robotics problems track multiple coupled quantities at once—such as a
+robot's $(x, y)$ position, or a sensor reading $Y$ together with a hidden
+state $X$. Joint distributions encode how variables behave together, while
+marginals and conditionals extract one variable alone or conditioned on
+another.
+\end{motivation}
+
+\begin{definition}[joint PMF, joint PDF, and joint CDF; 18.05 Reading~7a]\label{def:ch05-joint}
+\leavevmode
+Let $X$ and $Y$ be random variables on the same sample space $\Omega$.
+\begin{enumerate}
+  \item Their \emph{joint CDF} is $F(x, y) = \P(X \le x,\; Y \le y)$.
+  \item If $X, Y$ are discrete, their \emph{joint PMF} is
+        $p(x, y) = \P(X = x,\; Y = y) \ge 0$ with $\sum_{x, y} p(x, y) = 1$,
+        and the \emph{marginal PMFs} are $p_X(x) = \sum_y p(x, y)$ and
+        $p_Y(y) = \sum_x p(x, y)$.
+  \item If $X, Y$ are jointly continuous, their \emph{joint PDF} is a
+        nonnegative function $f(x, y) \ge 0$ with $\iint_{\R^2} f(x, y)\,dx\,dy = 1$
+        such that $\P\bigl((X, Y) \in A\bigr) = \iint_A f(x, y)\,dx\,dy$.
+        The \emph{marginal PDFs} are
+        \begin{align*}
+          f_X(x) &= \int_{-\infty}^\infty f(x, y)\,dy, \\
+          f_Y(y) &= \int_{-\infty}^\infty f(x, y)\,dx.
+        \end{align*}
+\end{enumerate}
+\end{definition}
+
+For $p_X(x) > 0$ (discrete) or $f_X(x) > 0$ (continuous), the
+\emph{conditional PMF} or \emph{conditional PDF} of $Y$ given $X = x$ is
+$p_{Y \mid X}(y \mid x) = \frac{p(x, y)}{p_X(x)}$ or
+$f_{Y \mid X}(y \mid x) = \frac{f(x, y)}{f_X(x)}$ (18.05 Reading~7a).
+
+\begin{definition}[independence of jointly distributed random variables; 18.05 Reading~7a]\label{def:ch05-indep}
+Random variables $X$ and $Y$ are \emph{independent} if
+$F(x, y) = F_X(x)F_Y(y)$ for all $x, y \in \R$; equivalently,
+$p(x, y) = p_X(x)p_Y(y)$ (discrete) or $f(x, y) = f_X(x)f_Y(y)$
+(continuous) for all $x, y$.
+\end{definition}
+
+\subsection{Covariance and Correlation}
+
+\begin{motivation}
+To quantify whether two random variables move together (and to compute the
+variance of a sum of dependent variables), we define covariance and its
+dimensionless normalized version, correlation.
+\end{motivation}
+
+\begin{definition}[covariance and correlation; 18.05 Reading~7b]\label{def:ch05-cov}
+\leavevmode
+Suppose $X$ and $Y$ have finite variances (hence finite means $\mu_X = \E[X]$
+and $\mu_Y = \E[Y]$).
+\begin{enumerate}
+  \item The \emph{covariance} of $X$ and $Y$ is
+        \begin{align*}
+          \Cov(X, Y) &= \E\bigl[(X - \mu_X)(Y - \mu_Y)\bigr] \\
+          &= \E[XY] - \mu_X \mu_Y.
+        \end{align*}
+  \item When $\sigma_X > 0$ and $\sigma_Y > 0$, the \emph{correlation
+        coefficient} is
+        \[
+          \operatorname{Cor}(X, Y) = \rho = \frac{\Cov(X, Y)}{\sigma_X \sigma_Y}.
+        \]
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[properties of covariance and correlation; 18.05 Reading~7b]\label{thm:ch05-cov}
+\leavevmode
+Suppose all random variables below have finite variances.
+\begin{enumerate}
+  \item \emph{Bilinearity and variance}: for constants $a, b, c, d \in \R$,
+        $\Cov(aX + b, cY + d) = ac\Cov(X, Y)$,
+        $\Cov(X_1 + X_2, Y) = \Cov(X_1, Y) + \Cov(X_2, Y)$, and
+        $\Cov(X, X) = \Var(X)$.
+  \item \emph{General sum of variances}:
+        $\Var(X + Y) = \Var(X) + \Var(Y) + 2\Cov(X, Y)$.
+  \item \emph{Independence implies zero covariance}: if $X$ and $Y$ are
+        independent, then $\Cov(X, Y) = 0$ (and $\E[XY] = \E[X]\E[Y]$).
+  \item \emph{Correlation bounds}: $-1 \le \operatorname{Cor}(X, Y) \le 1$,
+        with $\operatorname{Cor}(X, Y) = +1$ (resp.\ $-1$) if and only if
+        $Y = aX + b$ with $a > 0$ (resp.\ $a < 0$) almost surely.
+\end{enumerate}
+\end{theorem}
+
+\begin{example}[positive correlation from shared noise; 18.05 Reading~7b Ex.~1, 4]\label{ex:ch05-shared}
+Toss a fair coin $3$ times; let $X$ be the number of heads on tosses $1$ and
+$2$, and $Y$ the number of heads on tosses $2$ and $3$. Each has
+$\Var(X) = \Var(Y) = \frac{1}{2}$, and because toss $2$ contributes variance
+$\frac{1}{4}$ to both, $\Cov(X, Y) = \frac{1}{4}$ and
+$\operatorname{Cor}(X, Y) = \frac{1/4}{1/2} = \frac{1}{2}$.
+\end{example}
+
+\begin{example}[zero covariance does not imply independence; 18.05 Reading~7b Warning]\label{ex:ch05-cov-zero}
+Let $X \sim \operatorname{Uniform}(-1, 1)$ and $Y = X^2$. Clearly $Y$ is
+completely determined by $X$ (strongly dependent!). Yet by symmetry
+$\E[X] = 0$ and $\E[XY] = \E[X^3] = 0$, so
+$\Cov(X, Y) = \E[XY] - \E[X]\E[Y] = 0$ and $\operatorname{Cor}(X, Y) = 0$.
+Correlation only detects \emph{linear} association, not nonlinear dependence.
+\end{example}

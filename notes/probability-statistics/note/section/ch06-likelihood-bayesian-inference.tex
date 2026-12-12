@@ -1,0 +1,110 @@
+\section{Likelihood and Bayesian Inference}
+
+\subsection{Statistical Models and Maximum Likelihood Estimation}
+
+\begin{motivation}
+In Chapters~1--5 we knew the model parameters and predicted the data. In
+statistics we reverse the direction: given observed data $x_1, \dots, x_n$,
+we estimate unknown parameters $\theta$. The likelihood function measures how
+probable the observed data is as a function of $\theta$.
+\end{motivation}
+
+\begin{definition}[statistic, likelihood, and MLE; 18.05 Reading~10]\label{def:ch06-mle}
+\leavevmode
+Let data $x = (x_1, \dots, x_n)$ be modeled by a family of distributions with
+parameter $\theta \in \Theta$, having joint PMF $p(x \mid \theta)$ (discrete)
+or joint PDF $f(x \mid \theta)$ (continuous).
+\begin{enumerate}
+  \item A \emph{statistic} is any quantity computed solely from the observed
+        data $x$ (no unknown parameters).
+  \item The \emph{likelihood function} is $L(\theta) = p(x \mid \theta)$
+        (or $f(x \mid \theta)$), viewed as a function of $\theta$ with data
+        $x$ held fixed; the \emph{log-likelihood} is $\ell(\theta) = \ln L(\theta)$.
+  \item A \emph{maximum likelihood estimate (MLE)} $\hat{\theta}_{\mathrm{MLE}}$
+        is a value of $\theta \in \Theta$ that maximizes $L(\theta)$ (or
+        equivalently $\ell(\theta)$).
+\end{enumerate}
+\end{definition}
+
+For i.i.d.\ samples $x_1, \dots, x_n$, $L(\theta) = \prod_{i=1}^n f(x_i \mid \theta)$
+and $\ell(\theta) = \sum_{i=1}^n \ln f(x_i \mid \theta)$. When $\ell$ is
+differentiable and the optimum lies in the interior of $\Theta$, we solve
+$\ell'(\theta) = 0$ and check it is a global maximum (18.05 Reading~10).
+
+\begin{example}[Bernoulli/Binomial MLE and small-sample overfitting]\label{ex:ch06-mle-bern}
+In $n$ independent $\operatorname{Bernoulli}(\theta)$ trials with $k$
+successes, $L(\theta) = \binom{n}{k}\theta^k(1-\theta)^{n-k}$ is maximized
+at $\hat{\theta}_{\mathrm{MLE}} = \frac{k}{n}$. However, if $n = 2$ and
+both flips are heads ($k = 2$), $\hat{\theta}_{\mathrm{MLE}} = 1$ predicts
+tails is impossible ($\P(T) = 0$)—an extreme small-sample failure that
+Bayesian priors mitigate.
+\end{example}
+
+\subsection{Bayesian Updating, Odds, and Conjugate Priors}
+
+\begin{motivation}
+Bayesian inference treats the unknown parameter $\theta$ (or hypothesis $H$)
+itself as random. Starting from a prior distribution reflecting initial
+beliefs, Bayes' Theorem updates that distribution into a posterior using the
+likelihood of observed data.
+\end{motivation}
+
+\begin{theorem}[Bayesian updating and predictive probability; 18.05 Reading~11--14]\label{thm:ch06-bayes-update}
+\leavevmode
+Let $H$ be a discrete hypothesis (or $\theta \in [a, b]$ a continuous
+parameter with prior PDF $f(\theta)$), and let data $x$ have positive
+marginal probability $p(x) > 0$ (or density $f(x) > 0$).
+\begin{enumerate}
+  \item \emph{Bayes' updating}: the \emph{posterior} is proportional to
+        $\text{prior} \times \text{likelihood}$:
+        \begin{align*}
+          \P(H \mid x) &= \frac{\P(H) p(x \mid H)}{\sum_{H'} \P(H') p(x \mid H')}, \\
+          f(\theta \mid x) &= \frac{f(\theta) f(x \mid \theta)}{\int_a^b f(u) f(x \mid u)\,du}.
+        \end{align*}
+  \item \emph{Posterior predictive}: the probability of future data $y$
+        (conditionally independent of $x$ given $\theta$) averages over the
+        posterior:
+        \[
+          p(y \mid x) = \int_a^b p(y \mid \theta) f(\theta \mid x)\,d\theta.
+        \]
+\end{enumerate}
+\end{theorem}
+
+For two hypotheses $H_1, H_2$ with $\P(H_2) > 0$ and $p(x \mid H_2) > 0$,
+the \emph{posterior odds} equal the \emph{prior odds} times the
+\emph{Bayes factor} (18.05 Reading~12b):
+\[
+  \frac{\P(H_1 \mid x)}{\P(H_2 \mid x)}
+  = \frac{\P(H_1)}{\P(H_2)} \cdot \frac{p(x \mid H_1)}{p(x \mid H_2)}.
+\]
+
+\begin{definition}[conjugate priors and credible intervals; 18.05 Reading~15, 16]\label{def:ch06-conj}
+\leavevmode
+\begin{enumerate}
+  \item A family of prior distributions is \emph{conjugate} to a likelihood
+        family if the posterior stays in the same family as the prior:
+        \begin{itemize}
+          \item \emph{Beta--Binomial}: if $\theta \sim \operatorname{Beta}(a, b)$
+                (PDF $\propto \theta^{a-1}(1-\theta)^{b-1}$ on $[0,1]$,
+                $a, b > 0$) and $x \mid \theta \sim \operatorname{Binomial}(N, \theta)$,
+                then $\theta \mid x \sim \operatorname{Beta}(a + x,\, b + N - x)$.
+          \item \emph{Normal--Normal}: if $\theta \sim \operatorname{Normal}(\mu_0, \sigma_0^2)$
+                and $x_1, \dots, x_n \mid \theta \stackrel{\mathrm{iid}}{\sim}
+                \operatorname{Normal}(\theta, \sigma^2)$ (known $\sigma > 0$),
+                then $\theta \mid x \sim \operatorname{Normal}(\mu_{\mathrm{post}}, \sigma_{\mathrm{post}}^2)$
+                with $\sigma_{\mathrm{post}}^{-2} = \sigma_0^{-2} + n\sigma^{-2}$
+                and $\mu_{\mathrm{post}} = \sigma_{\mathrm{post}}^2
+                \bigl(\frac{\mu_0}{\sigma_0^2} + \frac{n\bar{x}}{\sigma^2}\bigr)$.
+        \end{itemize}
+  \item A \emph{$p$-probability (credible) interval} for $\theta$ is an
+        interval $[a, b]$ with posterior probability $\P(a \le \theta \le b \mid x) = p$.
+\end{enumerate}
+\end{definition}
+
+\begin{example}[Cromwell's rule: zero prior cannot be overturned]\label{ex:ch06-zero-prior}
+If a prior assigns $\P(H) = 0$ (or $f(\theta) = 0$ on a region), then
+$\text{prior} \times \text{likelihood} = 0$ regardless of how strongly the
+data supports $H$. No finite amount of evidence can ever raise $\P(H \mid x)$
+above $0$, so non-impossible hypotheses should receive strictly positive
+prior probability.
+\end{example}
