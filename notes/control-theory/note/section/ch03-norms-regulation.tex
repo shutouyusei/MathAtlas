@@ -1,0 +1,84 @@
+\section{Performance Norms and Optimal Regulation}
+
+\subsection{Quadratic Cost, L2/H2 Norms, and H-infinity Gain}
+
+\begin{motivation}
+Saying ``small error and low energy'' is qualitative. Defining the $L^2$ signal
+energy, $\mathcal{H}_2$ average frequency amplification, and $\mathcal{H}_\infty$
+worst-case peak gain turns controller synthesis into convex or polynomial
+optimization problems.
+\end{motivation}
+
+\begin{definition}[Quadratic cost, $\mathcal{H}_2$ norm, and $\mathcal{H}_\infty$ norm; Frank Secs.~5.1--5.4]\label{def:ch03-norms}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Time-domain quadratic cost}: Balancing control power $u^2$ and
+        error $e^2$ with weight $\rho > 0$ over $[0, T]$ gives
+        $J = \int_0^T \bigl(u(t)^2 + \rho^2 e(t)^2\bigr)\,dt$ (with $T \to \infty$
+        giving $J = \|u\|_2^2 + \rho^2 \|e\|_2^2$ when signals have finite energy
+        $\|u\|_2^2 = \int_0^\infty |u(t)|^2\,dt$).
+  \item \emph{$\mathcal{H}_2$ norm (average frequency energy)}: For a strictly
+        proper stable transfer function $G(s)$ ($G(j\omega)$ finite for all $\omega$
+        and $G(j\omega) \to 0$ as $|\omega| \to \infty$),
+        \[
+          \|G\|_{\mathcal{H}_2} := \left(\frac{1}{2\pi}\int_{-\infty}^\infty |G(j\omega)|^2\,d\omega\right)^{1/2}.
+        \]
+        By Parseval's theorem, the $\mathcal{H}_2$ norm of a stable system
+        transfer function equals the $L^2$ energy of its impulse response.
+  \item \emph{$\mathcal{H}_\infty$ norm (worst-case peak gain)}: For a proper
+        stable transfer function $G(s)$,
+        \[
+          \|G\|_{\mathcal{H}_\infty} := \sup_{\omega \in \R} |G(j\omega)|,
+        \]
+        the maximum gain across all sinusoidal frequencies (the Bode peak).
+\end{enumerate}
+\end{definition}
+
+\subsection{Optimal Regulation and Frequency Weighting}
+
+\begin{theorem}[Four-block $\mathcal{H}_2$ regulation problem; Frank Secs.~6.1--6.4]\label{thm:ch03-reg}
+\leavevmode
+Consider the regulation loop ($r = 0$) with disturbance $d = \mu w_d$ ($\mu > 0$),
+sensor noise $n = w_n$, output $\eta$, control $u$, and open loop $L = CP$
+(Section~2). With sensitivities $S = (1+L)^{-1}$ and $T = L(1+L)^{-1}$, the
+closed-loop map from $(d, n)$ to $(u, \eta)$ consists of the ``Gang of Four''
+blocks:
+\begin{align*}
+  G_{ud} &= -T, & G_{\eta d} &= PS, \\
+  G_{un} &= -CS, & G_{\eta n} &= -T.
+\end{align*}
+Searching over all internally stabilizing controllers $C(s)$ (requiring all four
+blocks to be stable—all roots of $1 + P(s)C(s) = 0$ in $\operatorname{Re}(s) < 0$
+with no unstable pole-zero cancellations) minimizes the $\mathcal{H}_2$ cost
+\[
+  J = \|W_n C S\|_{\mathcal{H}_2}^2 + (\mu^2 + \rho^2)\|T\|_{\mathcal{H}_2}^2 + \mu^2\rho^2 \|W_d P S\|_{\mathcal{H}_2}^2
+\]
+when unweighted ($W_d = W_n = 1$) or shaped by stable frequency weights
+$W_d(s), W_n(s)$ emphasizing low-frequency disturbances and high-frequency noise.
+\end{theorem}
+
+\begin{example}[Double integrator $\mathcal{H}_2$ regulation trade-off; Frank Sec.~6.2]\label{ex:ch03-dblint}
+For $P(s) = 1/s^2$ and $\rho = 1$ in Theorem~\ref{thm:ch03-reg} with $W_d = W_n = 1$,
+the unique $\mathcal{H}_2$-optimal stabilizing controller is
+\[
+  C(s) = \frac{2\mu\sqrt{1+\mu}\,s + \mu\sqrt{\mu}}{s^2 + 2\sqrt{1+\mu}\,s + (1 + \mu)}.
+\]
+As disturbance weighting $\mu \to 0$ (noise dominates disturbances), $C(s)$
+shrinks gain to suppress sensor noise amplification $G_{un} = -CS$, tolerating
+larger load disturbance error $G_{\eta d} = PS$.
+\end{example}
+
+\begin{example}[Failure modes: infinite $\mathcal{H}_2$ norm and unstable cancellation]\label{ex:ch03-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Non-strictly-proper controller gives $J = \infty$}: If $C(s)S(s)$
+        approaches a nonzero constant as $\omega \to \infty$ (e.g., an improper
+        or bi-proper high-gain $C(s)$), then $\int_{-\infty}^\infty |C(j\omega)S(j\omega)|^2\,d\omega = \infty$,
+        making the $\mathcal{H}_2$ norm undefined even when $\|T\|_{\mathcal{H}_\infty}$
+        is minimized!
+  \item \emph{Forgetting internal stability}: Stabilizing $T = PC/(1+PC)$ alone
+        via an unstable pole-zero cancellation between $C$ and $P$ leaves
+        $G_{\eta d} = PS$ or $G_{un} = -CS$ unstable, blowing up under load
+        disturbances or sensor noise.
+\end{enumerate}
+\end{example}

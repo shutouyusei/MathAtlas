@@ -1,0 +1,40 @@
+\section*{Motivation}
+
+\begin{motivation}
+Feedback control is the mathematics of keeping a physical robot, drone, or
+biological system close to a desired behavior despite inaccurate models,
+external disturbances, noisy sensors, nonlinear dynamics, and communication
+delays. A faster response trades off against overshoot, actuator energy, noise
+amplification, and stability margins—and control theory turns those competing
+demands into exact design trade-offs.
+\end{motivation}
+
+These notes condense Steven A.\ Frank, \emph{Control Theory Tutorial: Basic
+Concepts Illustrated by Software Examples} (Springer Open, 2018), omitting
+Mathematica software listings and exercises into eight sections covering all
+fourteen chapters:
+
+\begin{enumerate}
+  \item \textbf{Dynamics, Transfer Functions, and Bode Plots (Chs.~1--2):}
+        Laplace transfer functions $P(s)$, poles and zeros, state-space models
+        $(A,B,C,D)$, and frequency-response gain and phase.
+  \item \textbf{Feedback Loops, PID Control, and Sensitivities (Chs.~3--4):}
+        Open-loop fragility, negative feedback, PID control, sensitivity $S$ and
+        complementary sensitivity $T$ ($S + T = 1$), and reference filtering.
+  \item \textbf{Performance Norms and Optimal Regulation (Chs.~5--6):}
+        Quadratic costs $J$, $L^2$/$\mathcal{H}_2$ and $\mathcal{H}_\infty$ norms,
+        four-block disturbance/noise trade-offs, and frequency weighting.
+  \item \textbf{Robust Stabilization and Tracking (Chs.~7--8):} Small Gain
+        Theorem ($\|G\|_\infty\|\Delta\|_\infty < 1$), Vinnicombe $\nu$-gap
+        distance $\delta_\nu$, stability margin $b_{P,C}$, and tracking vs.\ robustness.
+  \item \textbf{State-Space Feedback and LQR (Ch.~9):} Matrix Riccati optimal
+        state feedback $u^* = Kx$ and reference-augmented state tracking.
+  \item \textbf{Nonlinearity and Adaptive Control (Chs.~10--11):} Linearization,
+        gain scheduling, feedback linearization, and model reference adaptive
+        control (MRAC).
+  \item \textbf{Model Predictive Control (Ch.~12):} Receding-horizon finite-step
+        trajectory optimization and mixed feedforward/feedback execution.
+  \item \textbf{Time Delays and the Smith Predictor (Ch.~13):} Sensor vs.\
+        process delays $e^{-\delta s}$, delay-induced instability, and the Smith
+        predictor architecture (plus Ch.~14 synthesis).
+\end{enumerate}

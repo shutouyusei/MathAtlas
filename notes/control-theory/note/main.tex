@@ -1,0 +1,62 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.7in, columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true, linkcolor=blue!50!black, urlcolor=blue!50!black]{hyperref}
+\usepackage{../../../tex/macros}
+
+\emergencystretch=1.5em
+\numberwithin{theorem}{section}
+
+\title{Control Theory Notes\\
+\large A Simple Guide to Frank's Control Theory Tutorial}
+\author{Yusei Shuto}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{center}
+    \small
+    \textit{A simple, intuition-first summary of Steven A.\ Frank,
+    \href{https://doi.org/10.1007/978-3-319-91707-8}{\emph{Control Theory Tutorial: Basic Concepts Illustrated by Software Examples}}
+    (Springer Open, 2018, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}).
+    Software listings and exercises are left out so you can focus on core ideas, definitions,
+    robustness theorems, and concrete examples.}
+
+    \end{center}
+    \vspace{1em}
+  \end{@twocolumnfalse}
+]
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{section}{Motivation}
+\input{section/motivation}
+
+\input{section/ch01-dynamics-bode}
+
+\input{section/ch02-feedback-pid-sensitivities}
+
+\input{section/ch03-norms-regulation}
+
+\input{section/ch04-stabilization-tracking}
+
+\input{section/ch05-state-feedback-lqr}
+
+\input{section/ch06-nonlinearity-adaptive}
+
+\input{section/ch07-model-predictive-control}
+
+\input{section/ch08-time-delays-smith-predictor}
+
+\end{document}

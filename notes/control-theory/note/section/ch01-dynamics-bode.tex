@@ -1,0 +1,76 @@
+\section{Dynamics, Transfer Functions, and Bode Plots}
+
+\subsection{Transfer Functions and State-Space Representations}
+
+\begin{motivation}
+Cascading high-order differential equations directly in time is algebraically
+messy. For linear time-invariant (LTI) dynamics, the Laplace transform turns
+differentiation into multiplication by $s \in \C$, turning cascades of
+subsystems into rational transfer functions; state-space models keep the same
+dynamics in first-order vector form and generalize to MIMO and nonlinear systems.
+\end{motivation}
+
+\begin{definition}[Transfer function, poles, zeros, and state space; Frank Sec.~2.1]\label{def:ch01-tf}
+\leavevmode
+Consider a single-input, single-output LTI process with input $u(t)$, output
+$y(t)$, zero initial conditions, and complex Laplace variable $s = \sigma + j\omega \in \C$
+($j^2 = -1$):
+\begin{enumerate}
+  \item For the $n$-th order ODE $y^{(n)} + a_1 y^{(n-1)} + \dots + a_n y = b_0 u^{(m)} + \dots + b_m u$
+        ($m \le n$ for properness), the \emph{transfer function} is the rational
+        ratio $P(s) := Y(s)/U(s)$:
+        \[
+          P(s) = \frac{b_0 s^m + b_1 s^{m-1} + \dots + b_m}{s^n + a_1 s^{n-1} + \dots + a_n}.
+        \]
+  \item The roots of the denominator are the \emph{poles} (system eigenvalues),
+        and the roots of the numerator are the \emph{zeros}.
+  \item Any proper LTI ODE (including multi-input, multi-output systems) can be
+        written in \emph{state-space form}:
+        \[
+          \dot{x} = Ax + Bu, \qquad y = Cx + Du,
+        \]
+        where $x(t) \in \R^n$ is the internal state vector.
+\end{enumerate}
+\end{definition}
+
+\subsection{Time Responses, Exponential Decay, and Bode Plots}
+
+\begin{proposition}[Steady-state sinusoidal response and Bode plots; Frank Secs.~2.3--2.5]\label{prop:ch01-bode}
+\leavevmode
+Let $G(s)$ be a stable rational transfer function (all poles satisfy $\operatorname{Re}(s) < 0$):
+\begin{enumerate}
+  \item \emph{Sinusoidal steady state}: A unit sine input $u(t) = \sin(\omega t)$
+        produces steady-state output $y_{\text{ss}}(t) = M(\omega)\sin(\omega t + \phi(\omega))$,
+        where $M(\omega) = |G(j\omega)|$ is the \emph{gain} and
+        $\phi(\omega) = \angle G(j\omega)$ is the \emph{phase}.
+  \item \emph{Bode plots}: A Bode gain plot graphs $20\log_{10}|G(j\omega)|$ (decibels)
+        and $\phi(\omega)$ versus $\log \omega$. On log-gain plots, cascading
+        transfer functions $G_1(s)G_2(s)$ adds decibel gains and adds phases.
+  \item \emph{First-order low-pass filter}: $G(s) = \frac{a}{s+a}$ ($a > 0$,
+        corresponding to $\dot{x} + ax = au$) has gain $|G(j\omega)| = \frac{a}{\sqrt{\omega^2 + a^2}}$
+        and phase $-\tan^{-1}(\omega/a)$: fast filters (large $a$) respond quickly
+        to steps ($1 - e^{-at}$) but pass more high-frequency noise.
+\end{enumerate}
+\end{proposition}
+
+\begin{example}[Cascading decay and harmonic oscillation; Frank Sec.~2.3]\label{ex:ch01-cascade}
+Driving a first-order exponential process $P(s) = \frac{1}{s+a}$ with a
+sinusoidal oscillator $U(s) = \frac{\omega_0}{s^2 + \omega_0^2}$ immediately
+gives $Y(s) = U(s)P(s) = \frac{\omega_0}{(s+a)(s^2+\omega_0^2)}$ without
+eliminating intermediate variables in a 3rd-order ODE.
+\end{example}
+
+\begin{example}[Failure modes: RHP instability and nonlinearity]\label{ex:ch01-fail}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Unstable pole invalidates steady-state Bode response}: If $G(s) = \frac{1}{s-1}$
+        has a right-half-plane pole $s = +1$, its impulse response $y(t) = e^t$
+        diverges exponentially, so Proposition~\ref{prop:ch01-bode}(1) fails—there
+        is no bounded sinusoidal steady state even though $|G(j\omega)| = (1+\omega^2)^{-1/2}$
+        remains finite!
+  \item \emph{Transfer functions require linearity and time invariance}: A nonlinear
+        saturating actuator or time-varying gain has no single $P(s) = Y(s)/U(s)$
+        and must be modeled in state space $\dot{x} = f(x, u, t)$ (or linearized
+        locally).
+\end{enumerate}
+\end{example}
