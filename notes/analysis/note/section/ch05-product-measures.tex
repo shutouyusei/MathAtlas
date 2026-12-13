@@ -10,7 +10,7 @@ this cleanly, we build a product measure $\mu \times \nu$ on $X \times Y$ so
 that any rectangle $A \times B$ has size $\mu(A)\nu(B)$.
 \end{motivation}
 
-\begin{definition}[product $\sigma$-algebra and rectangles]\label{def:ch05-prod-sigma}
+\begin{definition}[product $\sigma$-algebra and rectangles; Axler~5.1--5.2]\label{def:ch05-prod-sigma}
 Let $(X, \mathcal{S})$ and $(Y, \mathcal{T})$ be measurable spaces. A
 \emph{measurable rectangle} is a set $A \times B$ with $A \in \mathcal{S}$ and
 $B \in \mathcal{T}$. The \emph{product $\sigma$-algebra}
@@ -19,15 +19,78 @@ $X \times Y$ containing all measurable rectangles.
 \end{definition}
 
 If you slice a measurable set $E \in \mathcal{S} \otimes \mathcal{T}$ at a
-fixed $a \in X$, the slice $[E]_a = \{y \in Y : (a,y) \in E\}$ stays in
-$\mathcal{T}$ (and similarly for $[E]_b \in \mathcal{S}$). The same holds for
-functions: slicing an $\mathcal{S} \otimes \mathcal{T}$-measurable function
-$f(x,y)$ at $x = a$ gives a $\mathcal{T}$-measurable function $y \mapsto f(a,y)$.
+fixed $a \in X$, the vertical slice $[E]_a = \{y \in Y : (a,y) \in E\}$ stays
+in $\mathcal{T}$, and the horizontal slice $[E]_b = \{x \in X : (x,b) \in E\}$
+stays in $\mathcal{S}$ (Figure~\ref{fig:ch05-slices}; Axler~5.3, 5.6). The
+same holds for functions: slicing an $\mathcal{S} \otimes \mathcal{T}$-measurable
+function $f(x,y)$ at $x = a$ gives a $\mathcal{T}$-measurable function
+$y \mapsto f(a,y)$ (Axler~5.9).
 
-To build a unique product measure, each space must avoid uncountably big
-infinite blocks.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.0cm, y=1.0cm, font=\footnotesize]
+  % Panel (a): Measurable rectangle A x B
+  \begin{scope}
+    \fill[blue!14] (0.65,0.55) rectangle (2.15,1.55);
+    \draw[blue!65!black, thick] (0.65,0.55) rectangle (2.15,1.55);
+    \draw[dashed, gray!70] (0.65,0) -- (0.65,0.55) (2.15,0) -- (2.15,0.55);
+    \draw[dashed, gray!70] (0,0.55) -- (0.65,0.55) (0,1.55) -- (0.65,1.55);
 
-\begin{definition}[finite and $\sigma$-finite measure]\label{def:ch05-sigma-finite}
+    \draw[->] (-0.1,0) -- (2.75,0) node[right] {$X$};
+    \draw[->] (0,-0.1) -- (0,2.10) node[left] {$Y$};
+
+    \draw[blue!65!black, line width=2pt] (0.65,0) -- (2.15,0);
+    \node[below, blue!65!black] at (1.40,-0.02) {$A$};
+    \draw[blue!65!black, line width=2pt] (0,0.55) -- (0,1.55);
+    \node[left, blue!65!black] at (-0.02,1.05) {$B$};
+    \node[blue!65!black] at (1.40,1.05) {$A \times B$};
+
+    \node[below] at (1.35,-0.45) {(a) Rectangle $A \times B$};
+  \end{scope}
+
+  % Panel (b): Slices [E]_a and [E]_b
+  \begin{scope}[xshift=4.15cm]
+    \def\blob{(0.45,1.05) plot[smooth cycle, tension=0.7] coordinates
+      {(0.45,1.05) (0.95,1.72) (1.90,1.68) (2.35,1.10) (1.95,0.48) (0.95,0.52)}}
+    \fill[blue!14] plot[smooth cycle, tension=0.7] coordinates
+      {(0.45,1.05) (0.95,1.72) (1.90,1.68) (2.35,1.10) (1.95,0.48) (0.95,0.52)};
+    \draw[blue!65!black, thick] plot[smooth cycle, tension=0.7] coordinates
+      {(0.45,1.05) (0.95,1.72) (1.90,1.68) (2.35,1.10) (1.95,0.48) (0.95,0.52)};
+
+    % Guide lines at x = a and y = b
+    \draw[dashed, orange!75!black] (1.05,0) -- (1.05,1.95);
+    \draw[dashed, blue!65!black] (0,0.92) -- (2.55,0.92);
+
+    % Exact clipped slice segments inside E
+    \begin{scope}
+      \clip plot[smooth cycle, tension=0.7] coordinates
+        {(0.45,1.05) (0.95,1.72) (1.90,1.68) (2.35,1.10) (1.95,0.48) (0.95,0.52)};
+      \draw[orange!75!black, line width=2.2pt] (1.05,0) -- (1.05,2.1);
+      \draw[blue!65!black, line width=2.2pt] (0,0.92) -- (2.7,0.92);
+    \end{scope}
+
+    \draw[->] (-0.1,0) -- (2.75,0) node[right] {$X$};
+    \draw[->] (0,-0.1) -- (0,2.10) node[left] {$Y$};
+
+    \node[below, orange!75!black] at (1.05,-0.02) {$a$};
+    \node[left, blue!65!black] at (-0.02,0.92) {$b$};
+    \node[blue!65!black] at (1.75,1.35) {$E$};
+    \node[above, orange!75!black] at (1.05,1.88) {$[E]_a$};
+    \node[right, blue!65!black] at (2.40,0.92) {$[E]_b$};
+
+    \node[below] at (1.35,-0.45) {(b) Slices $[E]_a$ and $[E]_b$};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) A measurable rectangle $A \times B$ has product measure
+$\mu(A)\nu(B)$. (b) Slicing $E \subset X \times Y$ at $x=a$ or $y=b$ gives
+measurable slices $[E]_a \in \mathcal{T}$ and $[E]_b \in \mathcal{S}$.}
+\label{fig:ch05-slices}
+\end{figure}
+
+To build a unique product measure, each space must split into countably many
+pieces of finite measure.
+
+\begin{definition}[finite and $\sigma$-finite measure; Axler~5.18]\label{def:ch05-sigma-finite}
 A measure $\mu$ on $(X, \mathcal{S})$ is \emph{finite} if $\mu(X) < \infty$,
 and \emph{$\sigma$-finite} if $X$ can be written as a countable union
 $X = \bigcup_{k=1}^{\infty} X_k$ with $X_k \in \mathcal{S}$ and
@@ -38,32 +101,38 @@ For example, Lebesgue measure on $\R$ is $\sigma$-finite (since $\R =
 \bigcup_{k=1}^{\infty} [-k, k]$), while counting measure on $\R$ is \emph{not}
 $\sigma$-finite.
 
-\begin{theorem}[product measure]\label{thm:ch05-prod-measure}
+\begin{theorem}[product measure; Axler~5.20, 5.25, 5.27]\label{thm:ch05-prod-measure}
 Let $(X, \mathcal{S}, \mu)$ and $(Y, \mathcal{T}, \nu)$ be $\sigma$-finite
 measure spaces. For each $E \in \mathcal{S} \otimes \mathcal{T}$, the slice
 measures $x \mapsto \nu([E]_x)$ and $y \mapsto \mu([E]_y)$ are measurable, and
-\[
-  (\mu \times \nu)(E) = \int_X \left(\int_Y \chi_E(x,y)\,d\nu(y)\right) d\mu(x)
-\]
-defines a measure $\mu \times \nu$ on $(X \times Y, \mathcal{S} \otimes \mathcal{T})$
-with $(\mu \times \nu)(A \times B) = \mu(A)\nu(B)$.
+\begin{align*}
+  (\mu \times \nu)(E)
+  &= \int_X \nu([E]_x)\,d\mu(x) \\
+  &= \int_X \left(\int_Y \chi_E(x,y)\,d\nu(y)\right) d\mu(x)
+\end{align*}
+defines the unique measure $\mu \times \nu$ on
+$(X \times Y, \mathcal{S} \otimes \mathcal{T})$ such that
+$(\mu \times \nu)(A \times B) = \mu(A)\nu(B)$ for all $A \in \mathcal{S}$ and
+$B \in \mathcal{T}$.
 \end{theorem}
 
-Uniqueness of $\mu \times \nu$ comes from the \emph{Monotone Class Theorem},
-which guarantees that the smallest collection closed under increasing unions
-and decreasing intersections containing an algebra of sets equals the smallest
-$\sigma$-algebra containing it.
+Think of $(\mu \times \nu)(E)$ as integrating the size $\nu([E]_x)$ of every
+vertical slice (Figure~\ref{fig:ch05-slices}(b)). Both the measurability of
+the slice functions and the uniqueness of $\mu \times \nu$ are proved using the
+\emph{Monotone Class Theorem} (Axler~5.17, 5.20).
 
 \subsection{Iterated Integrals: Tonelli and Fubini}
 
 \begin{motivation}
-When can you evaluate a double integral over $X \times Y$ as two $1$-D integrals
-one after the other, and when can you swap the order ($dx\,dy$ vs.\ $dy\,dx$)?
-Tonelli's Theorem handles nonnegative functions, and Fubini's Theorem handles
-functions whose absolute integral is finite.
+A double integral over $X \times Y$ is rarely computed directly; we turn it
+into two $1$-D integrals, and often one order ($dx\,dy$ vs.\ $dy\,dx$) is much
+easier than the other (for example, when marginalizing variables or swapping
+an expectation with another integral). Tonelli's Theorem allows this for
+nonnegative functions, and Fubini's Theorem allows it when the absolute
+integral is finite.
 \end{motivation}
 
-\begin{theorem}[Tonelli's Theorem]\label{thm:ch05-tonelli}
+\begin{theorem}[Tonelli's Theorem; Axler~5.28]\label{thm:ch05-tonelli}
 Let $(X, \mathcal{S}, \mu)$ and $(Y, \mathcal{T}, \nu)$ be $\sigma$-finite
 measure spaces. If $f : X \times Y \to [0, \infty]$ is
 $\mathcal{S} \otimes \mathcal{T}$-measurable, then $x \mapsto \int_Y f(x,y)\,d\nu(y)$
@@ -75,29 +144,23 @@ and $y \mapsto \int_X f(x,y)\,d\mu(x)$ are measurable, and
 \end{align*}
 \end{theorem}
 
-For nonnegative functions on $\sigma$-finite spaces, swapping the order of
-integration is \emph{always} valid---even if the answer is $\infty$ (and it
-also lets you swap double sums of nonnegative numbers
-$\sum_j \sum_k x_{j,k} = \sum_k \sum_j x_{j,k}$). Dropping $\sigma$-finiteness
-breaks Tonelli: on $[0,1]^2$ with Lebesgue measure $\lambda$ on one axis and
-counting measure $\mu$ on the other, the diagonal $D = \{(x,x)\}$ integrates
-to $1$ in one order and $0$ in the other.
+For nonnegative functions on $\sigma$-finite spaces, swapping is \emph{always}
+valid---even when the integral is $\infty$. Without $\sigma$-finiteness,
+Tonelli fails on the diagonal $D = \{(x,x)\}$ of $[0,1]^2$ with
+Lebesgue $\times$ counting measure, giving $1$ in one order and $0$ in the
+other (Axler~5.30).
 
-Tonelli's Theorem also shows that the integral of a nonnegative function $f$
-equals the product measure of the region $U_f = \{(x,t) : 0 < t < f(x)\}$
-under its graph, and equals the slice integral:
-\[
-  \int_X f\,d\mu = \int_{(0, \infty)} \mu(\{x \in X : f(x) > t\})\,d\lambda(t).
-\]
-
-\begin{theorem}[Fubini's Theorem]\label{thm:ch05-fubini}
+\begin{theorem}[Fubini's Theorem; Axler~5.32]\label{thm:ch05-fubini}
 Let $(X, \mathcal{S}, \mu)$ and $(Y, \mathcal{T}, \nu)$ be $\sigma$-finite
 measure spaces, and let $f : X \times Y \to [-\infty, \infty]$ be
 $\mathcal{S} \otimes \mathcal{T}$-measurable with
 \[
   \int_{X \times Y} |f|\,d(\mu \times \nu) < \infty.
 \]
-Then the inner integrals are finite a.e., and
+Then $\int_Y |f(x,y)|\,d\nu(y) < \infty$ for a.e.\ $x \in X$ and
+$\int_X |f(x,y)|\,d\mu(x) < \infty$ for a.e.\ $y \in Y$. The resulting inner
+integrals define a.e.-finite measurable functions (set to $0$ where undefined),
+and
 \begin{align*}
   \int_{X \times Y} f\,d(\mu \times \nu)
   &= \int_X \int_Y f(x,y)\,d\nu(y)\,d\mu(x) \\
@@ -105,63 +168,55 @@ Then the inner integrals are finite a.e., and
 \end{align*}
 \end{theorem}
 
-In practice, use Tonelli and Fubini together as a two-step rule: first apply
-Tonelli's Theorem to $|f|$ to see if one of the iterated integrals of $|f|$ is
-finite; if it is, then $\int |f|\,d(\mu \times \nu) < \infty$, so Fubini's
-Theorem lets you swap the integrals for $f$.
-
-\begin{example}[Fubini fails if $\int |f| = \infty$]\label{ex:ch05-fubini-fail}
-On $[0,1]^2$ with Lebesgue measure $\lambda$, let
-$f(x,y) = \frac{x^2 - y^2}{(x^2 + y^2)^2}$ (and $0$ at $(0,0)$). Then
-\begin{align*}
-  \int_0^1 \int_0^1 f(x,y)\,dy\,dx &= \frac{\pi}{4}, \\
-  \int_0^1 \int_0^1 f(x,y)\,dx\,dy &= -\frac{\pi}{4}.
-\end{align*}
-Both iterated integrals exist, yet they disagree because
-$\int_{[0,1]^2} |f|\,d(\lambda \times \lambda) = \infty$.
-\end{example}
+In practice, use Tonelli and Fubini together in two steps:
+\begin{enumerate}
+  \item Apply Tonelli's Theorem to $|f|$ and compute one iterated integral of $|f|$.
+  \item If that integral is finite, then $\int_{X \times Y} |f|\,d(\mu \times \nu) < \infty$, so Fubini's Theorem lets you swap the integrals for $f$.
+\end{enumerate}
 
 \subsection{Lebesgue Integration on \texorpdfstring{$\R^n$}{Rn}}
 
 \begin{motivation}
-Joint probability distributions, robot joint angles, and multivariable
-calculus all live in $\R^n$. Product measures give us $n$-dimensional volume
-$\lambda_n$ directly from $1$-D length $\lambda_1$.
+Problems across analysis, geometry, physics, and probability live in $\R^n$,
+where each point has $n$ real coordinates. Product measures extend $1$-D length
+$\lambda_1$ directly to $n$-dimensional volume $\lambda_n$ without rebuilding
+measure theory from scratch.
 \end{motivation}
 
-\begin{definition}[Borel sets and Lebesgue measure on $\R^n$]\label{def:ch05-lebesgue-rn}
+\begin{definition}[Borel sets on $\R^n$; Axler~5.37]\label{def:ch05-borel-rn}
 The \emph{Borel sets} $\mathcal{B}_n$ on $\R^n$ form the smallest
-$\sigma$-algebra containing all open subsets (or all open cubes) of $\R^n$.
-Identifying $\R^m \times \R^n$ with $\R^{m+n}$, we have
-$\mathcal{B}_m \otimes \mathcal{B}_n = \mathcal{B}_{m+n}$.
-\emph{Lebesgue measure} $\lambda_n$ on $(\R^n, \mathcal{B}_n)$ is defined
-step-by-step by $\lambda_n = \lambda_{n-1} \times \lambda_1$.
+$\sigma$-algebra containing all open subsets (equivalently, all open cubes) of
+$\R^n$.
 \end{definition}
 
-When no measure is written in an integral over $\R^n$, $\lambda_n$ is assumed.
-By Tonelli and Fubini, any nonnegative or integrable function on $\R^n$ can be
-integrated one coordinate at a time in any order.
-
-\begin{proposition}[scaling and volume of the unit ball]\label{prop:ch05-scaling-ball}
-For any $t > 0$ and $E \in \mathcal{B}_n$, scaling by $t$ multiplies volume by
-$t^n$: $\lambda_n(tE) = t^n \lambda_n(E)$. Using this scaling and Tonelli's
-Theorem, the open unit ball $B_n = \{x \in \R^n : x_1^2 + \dots + x_n^2 < 1\}$
-has volume
+When we identify $\R^m \times \R^n$ with $\R^{m+n}$, the product
+$\sigma$-algebra matches the Borel sets (Axler~5.39):
 \[
-  \lambda_n(B_n) =
-  \begin{cases}
-    \dfrac{\pi^{n/2}}{(n/2)!} & \text{if } n \text{ is even}, \\[1.2ex]
-    \dfrac{2^{(n+1)/2}\pi^{(n-1)/2}}{1 \cdot 3 \cdot 5 \cdots n} & \text{if } n \text{ is odd}.
-  \end{cases}
+  \mathcal{B}_m \otimes \mathcal{B}_n = \mathcal{B}_{m+n}.
 \]
-\end{proposition}
+In particular, $\mathcal{B}_n = \mathcal{B}_{n-1} \otimes \mathcal{B}_1$.
+Since $\lambda_1$ is $\sigma$-finite, each $\lambda_{n-1}$ stays
+$\sigma$-finite, so Theorem~\ref{thm:ch05-prod-measure} lets us add one
+dimension at a time.
 
-Interestingly, $\lambda_n(B_n)$ reaches its peak at $n = 5$ ($\approx 5.26$)
-and then drops toward $0$ as $n \to \infty$, while the surrounding cube
-$[-1,1]^n$ has volume $2^n \to \infty$. In high dimensions, almost all volume
-sits in the corners outside the unit ball.
+\begin{definition}[Lebesgue measure on $\R^n$; Axler~5.40]\label{def:ch05-lebesgue-rn}
+Starting from $1$-D Lebesgue measure $\lambda_1$ on $(\R, \mathcal{B}_1)$,
+\emph{Lebesgue measure} $\lambda_n$ on $(\R^n, \mathcal{B}_n)$ is defined
+inductively for $n \ge 2$ by
+\[
+  \lambda_n = \lambda_{n-1} \times \lambda_1.
+\]
+\end{definition}
 
-Finally, Fubini's Theorem proves the classic calculus rule on mixed partial
-derivatives: if $f : G \to \R$ on an open set $G \subset \R^2$ has continuous
-partial derivatives $D_1 f$, $D_2 f$, $D_1(D_2 f)$, and $D_2(D_1 f)$, then
-$D_1(D_2 f) = D_2(D_1 f)$ everywhere on $G$.
+On a box $(a_1, b_1) \times \dots \times (a_n, b_n)$ with $a_j < b_j$, this
+gives the usual volume $(b_1 - a_1)\cdots(b_n - a_n)$. Unlabeled integrals over
+$\R^n$ use $\lambda_n$. By Tonelli and Fubini, we can integrate any nonnegative
+Borel or integrable function on $\R^n$ one coordinate at a time, in any order.
+
+As a classic payoff, Fubini's Theorem proves that mixed partial derivatives
+commute (Axler~5.48): if $G \subset \R^2$ is open and $f : G \to \R$ has
+continuous partial derivatives $D_1 f$, $D_2 f$, $D_1(D_2 f)$, and
+$D_2(D_1 f)$, then
+\[
+  D_1(D_2 f) = D_2(D_1 f) \qquad \text{on } G.
+\]
