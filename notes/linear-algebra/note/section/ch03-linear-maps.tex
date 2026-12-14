@@ -3,13 +3,13 @@
 \subsection{Linear Maps, Null Spaces, and Ranges}
 
 \begin{motivation}
-Linear maps are the functions between vector spaces that respect addition and
-scalar multiplication. Understanding a linear map means answering two
-questions: which inputs get crushed to zero (the null space), and which
-outputs can actually be reached (the range).
+Arbitrary functions between vector spaces destroy addition and scaling.
+Restricting to functions that preserve them lets us answer the two core
+questions of $Tx = b$: whether solutions are unique (what $T$ collapses to $0$)
+and whether a solution exists at all (what outputs $T$ can reach).
 \end{motivation}
 
-\begin{definition}[linear map; Axler~3.1, 3.2]\label{def:ch03-lin-map}
+\begin{definition}[linear map; Axler~3.1, 3.2, 3.10]\label{def:ch03-lin-map}
 \leavevmode
 Let $V$ and $W$ be vector spaces over $\F$. A function $T : V \to W$ is a
 \emph{linear map} if for all $u, v \in V$ and $\lambda \in \F$:
@@ -17,31 +17,104 @@ Let $V$ and $W$ be vector spaces over $\F$. A function $T : V \to W$ is a
   \item \emph{Additivity}: $T(u + v) = Tu + Tv$;
   \item \emph{Homogeneity}: $T(\lambda v) = \lambda (Tv)$.
 \end{enumerate}
-The vector space of all linear maps from $V$ to $W$ is $\mathcal{L}(V, W)$,
-and $\mathcal{L}(V) = \mathcal{L}(V, V)$. Every linear map satisfies
-$T(0) = 0$ (Axler~3.10).
+The space of all linear maps from $V$ to $W$ is $\mathcal{L}(V, W)$, and
+$\mathcal{L}(V) = \mathcal{L}(V, V)$. Every linear map satisfies $T(0) = 0$.
 \end{definition}
 
 For $T \in \mathcal{L}(U, V)$ and $S \in \mathcal{L}(V, W)$, the product
 $ST \in \mathcal{L}(U, W)$ is composition $(ST)(u) = S(Tu)$ (Axler~3.7).
-Composition distributes over addition and is associative, though $ST$ and
-$TS$ need not be equal (Axler~3.8, 3.9).
+Composition is associative and distributes over addition, though $ST$ and $TS$
+need not be equal (Axler~3.8, 3.9).
 
-\begin{definition}[null space, range, injective, surjective; Axler~3.11, 3.14, 3.16, 3.19]\label{def:ch03-null-range}
+\begin{definition}[null space, range, injective, surjective; Axler~3.11, 3.14--3.16, 3.18, 3.19]\label{def:ch03-null-range}
 \leavevmode
 Let $T \in \mathcal{L}(V, W)$.
 \begin{enumerate}
   \item The \emph{null space} (kernel) of $T$ is
-        $\operatorname{null} T = \{v \in V : Tv = 0\}$, a subspace of $V$
-        (Axler~3.13).
+        $\operatorname{null} T = \{v \in V : Tv = 0\}$, a subspace of $V$.
   \item The \emph{range} of $T$ is
-        $\operatorname{range} T = \{Tv : v \in V\}$, a subspace of $W$
-        (Axler~3.18).
-  \item $T$ is \emph{injective} if $Tu = Tv \implies u = v$, which holds if
-        and only if $\operatorname{null} T = \{0\}$ (Axler~3.15).
+        $\operatorname{range} T = \{Tv : v \in V\}$, a subspace of $W$.
+  \item $T$ is \emph{injective} if $Tu = Tv \implies u = v$, equivalently
+        $\operatorname{null} T = \{0\}$.
   \item $T$ is \emph{surjective} if $\operatorname{range} T = W$.
 \end{enumerate}
 \end{definition}
+
+Figure~\ref{fig:ch03-inj-surj} illustrates these four notions.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize, >=Stealth]
+  % Panel (a): Injective, not surjective
+  \begin{scope}
+    \draw[blue!70!black, thick, fill=blue!5] (0.65,1.05) ellipse (0.60 and 0.95);
+    \node[blue!70!black, above] at (0.65,2.04) {$V$};
+    \draw[orange!80!black, thick, fill=orange!5] (2.75,1.05) ellipse (0.68 and 0.95);
+    \node[orange!80!black, above] at (2.75,2.04) {$W$};
+    \draw[orange!80!black, fill=orange!18] (2.75,0.78) ellipse (0.50 and 0.58);
+    \node[orange!80!black, font=\scriptsize] at (2.75,1.48) {$\operatorname{range} T$};
+
+    % Dots in V
+    \fill[blue!70!black] (0.65,1.55) circle (1.4pt);
+    \fill[blue!70!black] (0.65,1.05) circle (1.4pt);
+    \fill[blue!70!black] (0.65,0.45) circle (1.4pt)
+      node[left, font=\scriptsize, inner sep=2pt] {$0$};
+
+    % Dots in W (one unhit hollow dot)
+    \draw[orange!80!black, thick, fill=white] (2.75,1.78) circle (1.6pt);
+    \fill[orange!80!black] (2.75,1.15) circle (1.4pt);
+    \fill[orange!80!black] (2.75,0.78) circle (1.4pt);
+    \fill[orange!80!black] (2.75,0.38) circle (1.4pt)
+      node[right, font=\scriptsize, inner sep=2pt] {$0$};
+
+    % Arrows
+    \draw[gray!75!black, ->] (0.71,1.54) -- (2.69,1.16);
+    \draw[gray!75!black, ->] (0.71,1.04) -- (2.69,0.79);
+    \draw[gray!75!black, ->] (0.71,0.45) -- (2.69,0.38);
+
+    \node[align=center, font=\scriptsize] at (1.70,-0.32)
+      {(a) Injective ($\operatorname{null} T = \{0\}$)\\
+       not surjective ($\operatorname{range} T \subsetneq W$)};
+  \end{scope}
+
+  % Panel (b): Surjective, not injective
+  \begin{scope}[xshift=4.25cm]
+    \draw[blue!70!black, thick, fill=blue!5] (0.65,1.05) ellipse (0.62 and 0.95);
+    \node[blue!70!black, above] at (0.65,2.04) {$V$};
+    \draw[blue!70!black, fill=blue!18] (0.65,0.55) ellipse (0.46 and 0.36);
+    \node[blue!70!black, font=\scriptsize] at (0.65,1.03) {$\operatorname{null} T$};
+
+    \draw[orange!80!black, thick, fill=orange!18] (2.75,1.05) ellipse (0.68 and 0.95);
+    \node[orange!80!black, above] at (2.75,2.04) {$W = \operatorname{range} T$};
+
+    % Dots in V
+    \fill[blue!70!black] (0.65,1.72) circle (1.4pt);
+    \fill[blue!70!black] (0.65,1.32) circle (1.4pt);
+    \fill[blue!70!black] (0.65,0.70) circle (1.4pt);
+    \fill[blue!70!black] (0.65,0.38) circle (1.4pt)
+      node[left, font=\scriptsize, inner sep=2pt] {$0$};
+
+    % Dots in W
+    \fill[orange!80!black] (2.75,1.62) circle (1.4pt);
+    \fill[orange!80!black] (2.75,1.12) circle (1.4pt);
+    \fill[orange!80!black] (2.75,0.50) circle (1.4pt)
+      node[right, font=\scriptsize, inner sep=2pt] {$0$};
+
+    % Arrows
+    \draw[gray!75!black, ->] (0.71,1.71) -- (2.69,1.62);
+    \draw[gray!75!black, ->] (0.71,1.31) -- (2.69,1.13);
+    \draw[gray!75!black, ->] (0.71,0.69) -- (2.69,0.52);
+    \draw[gray!75!black, ->] (0.71,0.38) -- (2.69,0.49);
+
+    \node[align=center, font=\scriptsize] at (1.70,-0.32)
+      {(b) Surjective ($\operatorname{range} T = W$)\\
+       not injective ($\operatorname{null} T \ne \{0\}$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Visualizing $\operatorname{null} T$, $\operatorname{range} T$, injectivity
+(no collisions), and surjectivity (every output hit).}
+\label{fig:ch03-inj-surj}
+\end{figure}
 
 \begin{theorem}[Fundamental Theorem of Linear Maps; Axler~3.21]\label{thm:ch03-rank-nullity}
 Suppose $V$ is finite-dimensional and $T \in \mathcal{L}(V, W)$. Then
@@ -51,83 +124,121 @@ $\operatorname{range} T$ is finite-dimensional and
 \]
 \end{theorem}
 
-Theorem~\ref{thm:ch03-rank-nullity} (the rank-nullity theorem) says input
-dimension splits cleanly into directions collapsed to $0$ plus independent
-output directions. Consequently, if $V$ and $W$ are finite-dimensional, no
-linear map from $V$ to $W$ can be injective when $\dim V > \dim W$
-(Axler~3.22), and none can be surjective when $\dim V < \dim W$ (Axler~3.24).
-In particular, a homogeneous linear system with more variables than equations
-always has a nonzero solution (Axler~3.26), and an inhomogeneous system with
-more equations than variables fails to have a solution for some right-hand
-sides (Axler~3.28).
+Figure~\ref{fig:ch03-rank-nullity} illustrates how
+Theorem~\ref{thm:ch03-rank-nullity} splits the input dimension.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize, >=Stealth]
+  % Input space V
+  \draw[blue!70!black, thick, rounded corners=4pt, fill=blue!5] (0,0) rectangle (2.6,1.85);
+  \draw[blue!70!black, dashed] (0,0.85) -- (2.6,0.85);
+  \node[blue!70!black, above] at (1.3,1.88) {$V$ ($\dim V$)};
+  \node[align=center, font=\scriptsize] at (1.3,1.35) {surviving\\directions};
+  \node[align=center, font=\scriptsize] at (1.3,0.42) {$\operatorname{null} T$};
+
+  % Output space W
+  \draw[orange!80!black, thick, rounded corners=4pt, fill=orange!5] (4.3,0) rectangle (6.9,1.85);
+  \draw[orange!80!black, fill=orange!15, rounded corners=3pt] (4.5,0.92) rectangle (6.7,1.72);
+  \node[orange!80!black, above] at (5.6,1.88) {$W$};
+  \node[align=center, font=\scriptsize] at (5.6,1.32) {$\operatorname{range} T$};
+  \fill[black] (5.6,0.42) circle (1.5pt) node[right, font=\scriptsize] {$0$};
+
+  % Mapping arrows
+  \draw[orange!80!black, thick, ->] (2.65,1.35) -- node[above, font=\scriptsize] {$T$} (4.45,1.35);
+  \draw[gray!75!black, thick, ->] (2.65,0.42) -- node[above, font=\scriptsize] {crushed} (5.50,0.42);
+\end{tikzpicture}
+\caption{Rank--nullity splits $V$ into directions mapped into $\operatorname{range} T$
+and $\operatorname{null} T$ crushed to $0$.}
+\label{fig:ch03-rank-nullity}
+\end{figure}
 
 \subsection{Matrices, Invertibility, and Change of Basis}
 
 \begin{motivation}
-Once bases are fixed for $V$ and $W$, every linear map becomes a matrix, and
-composition becomes matrix multiplication. Separating the linear map from its
-matrix makes change-of-basis formulas transparent.
+Abstract maps are hard to compute with directly, while raw number tables hide
+what happens when coordinates change. Connecting maps to matrices through
+chosen bases lets us calculate with arrays, test when a map can be undone, and
+translate cleanly between coordinate frames.
 \end{motivation}
 
 \begin{definition}[matrix of a linear map; Axler~3.29, 3.31]\label{def:ch03-matrix}
 Suppose $T \in \mathcal{L}(V, W)$, $v_1, \dots, v_n$ is a basis of $V$, and
-$w_1, \dots, w_m$ is a basis of $W$. The \emph{matrix of $T$} with respect
-to these bases, written $\mathcal{M}(T) \in \F^{m,n}$, has $(j, k)$-entry
-$A_{j,k}$ defined by
+$w_1, \dots, w_m$ is a basis of $W$. The \emph{matrix of $T$} in these bases,
+written $\mathcal{M}(T) \in \F^{m,n}$, has $(j, k)$-entry $A_{j,k}$ defined by
 \[
   Tv_k = A_{1,k} w_1 + \dots + A_{m,k} w_m \quad (k = 1, \dots, n).
 \]
 \end{definition}
 
-Matrix addition and scalar multiplication match linear-map operations:
-$\mathcal{M}(S + T) = \mathcal{M}(S) + \mathcal{M}(T)$ and
-$\mathcal{M}(\lambda T) = \lambda \mathcal{M}(T)$ (Axler~3.35, 3.38), so
-$\dim \F^{m,n} = mn$ (Axler~3.40). Matrix multiplication $(AB)_{j,k} =
-\sum_{r=1}^n A_{j,r} B_{r,k}$ is defined precisely so that
-$\mathcal{M}(ST) = \mathcal{M}(S)\mathcal{M}(T)$ (Axler~3.41, 3.43). Also,
-representing $v = b_1 v_1 + \dots + b_n v_n$ as a column vector
-$\mathcal{M}(v) \in \F^{n,1}$ gives $\mathcal{M}(Tv) = \mathcal{M}(T)\mathcal{M}(v)$
-(Axler~3.73, 3.76).
+Table~\ref{tab:ch03-matrix-ops} summarizes how matrix operations match linear
+maps; $\dim \F^{m,n} = mn$ (Axler~3.40).
 
-\begin{definition}[rank and transpose; Axler~3.52, 3.54, 3.58]\label{def:ch03-rank}
-For $A \in \F^{m,n}$, the \emph{column rank} of $A$ is the dimension of the
-span of its columns in $\F^{m,1}$, and the \emph{row rank} is the dimension
-of the span of its rows in $\F^{1,n}$. The \emph{transpose} $A^{\mathrm{t}} \in
-\F^{n,m}$ satisfies $(A^{\mathrm{t}})_{k,j} = A_{j,k}$. Always, column rank
-equals row rank (Axler~3.57), and this common number is $\operatorname{rank} A =
-\dim \operatorname{range} T$ when $A = \mathcal{M}(T)$ (Axler~3.78).
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}
+  >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}p{0.24\linewidth}@{}}
+\toprule
+\textbf{Operation} & \textbf{Matrix rule} & \textbf{Axler} \\
+\midrule
+Addition, scaling & $\mathcal{M}(S+T) = \mathcal{M}(S)+\mathcal{M}(T)$, $\mathcal{M}(\lambda T) = \lambda \mathcal{M}(T)$ & 3.35, 3.38 \\
+Composition $ST$ & $\mathcal{M}(ST) = \mathcal{M}(S)\mathcal{M}(T)$, $(AB)_{j,k} = \sum_r A_{j,r}B_{r,k}$ & 3.41, 3.43 \\
+Evaluation $Tv$ & $\mathcal{M}(Tv) = \mathcal{M}(T)\mathcal{M}(v)$ for $\mathcal{M}(v) \in \F^{n,1}$ & 3.73, 3.76 \\
+\bottomrule
+\end{tabularx}
+\caption{Dictionary between linear maps and matrices.}
+\label{tab:ch03-matrix-ops}
+\end{table}
+
+\begin{definition}[rank and transpose; Axler~3.52, 3.54, 3.57, 3.58, 3.78]\label{def:ch03-rank}
+\leavevmode
+Let $A \in \F^{m,n}$.
+\begin{enumerate}
+  \item The \emph{rank} of $A$ is
+        \begin{align*}
+          \operatorname{rank} A &= \dim\operatorname{span}(\text{columns of } A) \\
+                                &= \dim\operatorname{span}(\text{rows of } A).
+        \end{align*}
+        If $A = \mathcal{M}(T)$, then $\operatorname{rank} A = \dim\operatorname{range} T$.
+  \item The \emph{transpose} $A^{\mathrm{t}} \in \F^{n,m}$ swaps rows and
+        columns: $(A^{\mathrm{t}})_{k,j} = A_{j,k}$.
+\end{enumerate}
 \end{definition}
 
-\begin{definition}[invertibility and isomorphism; Axler~3.59, 3.69]\label{def:ch03-invertible}
-A linear map $T \in \mathcal{L}(V, W)$ is \emph{invertible} (an
-\emph{isomorphism}) if there exists $S \in \mathcal{L}(W, V)$ with $ST = I_V$
-and $TS = I_W$; this inverse $S = T^{-1}$ is unique (Axler~3.60). Two vector
-spaces are \emph{isomorphic} if an isomorphism exists between them.
+\begin{definition}[invertibility and isomorphism; Axler~3.59, 3.60, 3.69]\label{def:ch03-invertible}
+\leavevmode
+Let $T \in \mathcal{L}(V, W)$.
+\begin{enumerate}
+  \item $T$ is \emph{invertible} (an \emph{isomorphism}) if some
+        $S \in \mathcal{L}(W, V)$ satisfies
+        \[
+          ST = I_V \quad \text{and} \quad TS = I_W.
+        \]
+        This inverse $S = T^{-1}$ is unique.
+  \item $V$ and $W$ are \emph{isomorphic} ($V \cong W$) if an isomorphism
+        exists between them.
+\end{enumerate}
 \end{definition}
 
 \begin{theorem}[invertibility and dimension; Axler~3.63, 3.65, 3.70, 3.72]\label{thm:ch03-invertible}
 \leavevmode
+Let $T \in \mathcal{L}(V, W)$ over $\F$.
 \begin{enumerate}
-  \item A linear map $T \in \mathcal{L}(V, W)$ is invertible if and only if
-        $T$ is both injective and surjective.
-  \item Suppose $V$ and $W$ are finite-dimensional with $\dim V = \dim W$,
-        and $T \in \mathcal{L}(V, W)$. Then $T$ is invertible $\iff$ $T$ is
-        injective $\iff$ $T$ is surjective.
-  \item Two finite-dimensional vector spaces over $\F$ are isomorphic if and
-        only if they have the same dimension. Moreover,
+  \item \emph{General test}: $T$ is invertible $\iff$ $T$ is injective and
+        surjective.
+  \item \emph{Equal finite dimensions}: if $V, W$ are finite-dimensional with
+        $\dim V = \dim W$, then
+        \[
+          T \text{ invertible} \iff \text{injective} \iff \text{surjective}.
+        \]
+  \item \emph{Isomorphism \& space size}: if $V, W$ are finite-dimensional,
+        then $V \cong W \iff \dim V = \dim W$, and
         $\dim \mathcal{L}(V, W) = (\dim V)(\dim W)$.
 \end{enumerate}
 \end{theorem}
-
-\begin{example}[failure of equivalence on infinite-dimensional spaces; Axler~3.64]\label{ex:ch03-shift}
-On the infinite-dimensional space $\mathcal{P}(\R)$ (or $\R^\infty$), the
-multiplication map $Tp = x^2 p$ is injective ($\operatorname{null} T = \{0\}$)
-but not surjective ($1 \notin \operatorname{range} T$), hence not invertible.
-Conversely, the differentiation map $Dp = p'$ is surjective onto
-$\mathcal{P}(\R)$ but not injective ($D(1) = 0$), hence not invertible.
-Finite dimensionality in Theorem~\ref{thm:ch03-invertible}(2) cannot be
-dropped.
-\end{example}
 
 \begin{theorem}[change-of-basis formula; Axler~3.84, 3.86]\label{thm:ch03-cob}
 Suppose $V$ is finite-dimensional, $T \in \mathcal{L}(V)$, and
@@ -141,28 +252,125 @@ Furthermore, if $T$ is invertible, then $\mathcal{M}(T^{-1}) =
 (\mathcal{M}(T))^{-1}$.
 \end{theorem}
 
-\subsection{Products, Quotients, and Duality}
+Figure~\ref{fig:ch03-cob} shows how $A = C^{-1} B C$ acts on coordinate vectors.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+  \node[draw=blue!70!black, fill=blue!6, rounded corners=3pt,
+        align=center, minimum width=1.45cm, inner sep=4pt]
+    (u1) at (0, 2.0) {$[x]_u$\\[-1pt]{\scriptsize $u$-basis}};
+  \node[draw=blue!70!black, fill=blue!6, rounded corners=3pt,
+        align=center, minimum width=1.45cm, inner sep=4pt]
+    (u2) at (4.2, 2.0) {$[Tx]_u$\\[-1pt]{\scriptsize $u$-basis}};
+  \node[draw=orange!80!black, fill=orange!8, rounded corners=3pt,
+        align=center, minimum width=1.45cm, inner sep=4pt]
+    (v1) at (0, 0) {$[x]_v$\\[-1pt]{\scriptsize $v$-basis}};
+  \node[draw=orange!80!black, fill=orange!8, rounded corners=3pt,
+        align=center, minimum width=1.45cm, inner sep=4pt]
+    (v2) at (4.2, 0) {$[Tx]_v$\\[-1pt]{\scriptsize $v$-basis}};
+
+  \draw[blue!70!black, thick, ->] (u1) -- node[above] {$A = C^{-1} B C$} (u2);
+  \draw[gray!75!black, thick, ->] (u1) -- node[left] {1.\ $C$} (v1);
+  \draw[orange!80!black, thick, ->] (v1) -- node[below] {2.\ $B$} (v2);
+  \draw[gray!75!black, thick, ->] (v2) -- node[right] {3.\ $C^{-1}$} (u2);
+\end{tikzpicture}
+\caption{Change of basis: applying $A$ in the $u$-basis equals converting to the
+$v$-basis ($C$), applying $B$, and converting back ($C^{-1}$).}
+\label{fig:ch03-cob}
+\end{figure}
+
+\subsection{Quotients and Duality}
 
 \begin{motivation}
-Quotient spaces mod out a subspace of irrelevant or collapsed directions (such
-as $\operatorname{null} T$), turning any linear map into an isomorphism onto
-its range. Duality studies linear measurements $\varphi : V \to \F$, giving
-geometric meaning to rows, transposes, and linear constraints.
+When a map $T$ is not injective, many inputs collapse to the same output; we
+want a clean way to mod out those collapsed directions. To ignore differences
+inside a subspace $U \subseteq V$, we treat two vectors $v$ and $w$ as the
+same whenever $v - w \in U$, grouping them into one object $v + U$ to build a
+smaller vector space.
 \end{motivation}
 
-For vector spaces $V_1, \dots, V_m$ over $\F$, the product $V_1 \times \dots
-\times V_m$ is a vector space with componentwise operations and dimension
-$\sum_{k=1}^m \dim V_k$ when finite-dimensional (Axler~3.87, 3.89, 3.92).
-Subspaces $V_1, \dots, V_m$ of a finite-dimensional space $V$ form a direct
-sum $V_1 \oplus \dots \oplus V_m$ if and only if
-$\dim(V_1 + \dots + V_m) = \dim V_1 + \dots + \dim V_m$ (Axler~3.94).
-
 \begin{definition}[quotient space and quotient map; Axler~3.97, 3.99, 3.102, 3.104]\label{def:ch03-quotient}
-Let $U$ be a subspace of $V$. A \emph{translate} of $U$ is $v + U = \{v + u :
-u \in U\}$. The \emph{quotient space} $V/U = \{v + U : v \in V\}$ is a vector
-space with $(v + U) + (w + U) = (v + w) + U$ and $\lambda(v + U) =
-(\lambda v) + U$. The \emph{quotient map} $\pi : V \to V/U$ is $\pi(v) = v + U$.
+\leavevmode
+Let $U$ be a subspace of $V$.
+\begin{enumerate}
+  \item A \emph{translate} of $U$ is $v + U = \{v + u : u \in U\}$.
+  \item The \emph{quotient space} $V/U = \{v + U : v \in V\}$ is a vector space
+        with $(v + U) + (w + U) = (v + w) + U$ and $\lambda(v + U) =
+        (\lambda v) + U$.
+  \item The \emph{quotient map} $\pi : V \to V/U$ is $\pi(v) = v + U$.
+\end{enumerate}
 \end{definition}
+
+Figure~\ref{fig:ch03-quotient} visualizes $V/U$ as collapsing parallel
+translates of $U$ into points.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize, >=Stealth]
+  % Left: V = R^2 with parallel translates
+  \draw[gray!50, thick, rounded corners=4pt, fill=gray!5] (0.1,0.1) rectangle (3.1,2.3);
+  \node[above] at (1.6,2.34) {$V = \R^2$};
+
+  % Parallel lines of slope 0.32
+  \draw[orange!80!black, thick] (0.3,1.364) -- (2.9,2.196);
+  \node[orange!80!black, font=\scriptsize, above left, inner sep=1.5pt] at (0.98,1.58) {$v + U$};
+
+  \draw[blue!70!black, thick] (0.3,0.784) -- (2.9,1.616);
+  \node[blue!70!black, font=\scriptsize, below right, inner sep=1.5pt] at (2.35,1.44) {$U$};
+
+  \draw[teal!80!black, thick] (0.3,0.204) -- (2.9,1.036);
+  \node[teal!80!black, font=\scriptsize, below right, inner sep=1.5pt] at (2.15,0.79) {$w + U$};
+
+  % Points 0, v, w
+  \fill[blue!70!black] (1.6,1.20) circle (1.4pt)
+    node[below right, font=\scriptsize, inner sep=1.5pt] {$0$};
+  \draw[orange!80!black, ->] (1.6,1.20) -- (1.35,1.70);
+  \fill[orange!80!black] (1.35,1.70) circle (1.4pt)
+    node[above left, font=\scriptsize, inner sep=1pt] {$v$};
+  \fill[teal!80!black] (1.85,0.70) circle (1.4pt)
+    node[below right, font=\scriptsize, inner sep=1pt] {$w$};
+
+  % Quotient map arrow
+  \draw[gray!75!black, thick, ->] (3.28,1.20) --
+    node[above, font=\scriptsize] {$\pi$}
+    node[below, font=\scriptsize, align=center] {collapse\\lines}
+    (4.72,1.20);
+
+  % Right: 1D quotient space V/U
+  \draw[gray!70, thick] (5.45,0.28) -- (5.45,2.12);
+  \node[above] at (5.45,2.34) {$V/U$};
+  \fill[orange!80!black] (5.45,1.78) circle (1.7pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$v + U$};
+  \fill[blue!70!black] (5.45,1.20) circle (1.7pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$0 + U$};
+  \fill[teal!80!black] (5.45,0.62) circle (1.7pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$w + U$};
+\end{tikzpicture}
+\caption{Quotient space $V/U$ for a line $U \subset \R^2$: $\pi$ collapses each
+parallel translate ($v + U$, $U$, $w + U$) to a single point.}
+\label{fig:ch03-quotient}
+\end{figure}
+
+\begin{motivation}
+One translate $v + U$ has infinitely many names: if two names $v + U = w + U$
+produced different outputs, a rule written using a representative $v$ would
+assign two values to the same input and fail to be a function at all.
+\end{motivation}
+
+\begin{definition}[well-defined map on $V/U$; Axler~3.100, 3.106]\label{def:ch03-welldef}
+Two vectors $v, w \in V$ represent the same translate ($v + U = w + U$) if and
+only if $v - w \in U$. A rule $f : V/U \to W$ defined using a representative
+$v$ is \emph{well-defined} if its output does not depend on which
+representative is chosen:
+\[
+  v + U = w + U \implies f(v + U) = f(w + U).
+\]
+\end{definition}
+
+For $\widetilde{T}(v + U) = Tv$, setting $U = \operatorname{null} T$ guarantees
+$T(v + u) = Tv + 0 = Tv$ for every $u \in U$, so $\widetilde{T}$ is
+well-defined.
 
 \begin{theorem}[quotient dimension and induced isomorphism; Axler~3.105, 3.107]\label{thm:ch03-quotient}
 \leavevmode
@@ -177,22 +385,92 @@ space with $(v + U) + (w + U) = (v + w) + U$ and $\lambda(v + U) =
 \end{enumerate}
 \end{theorem}
 
-\begin{definition}[dual space, dual map, and annihilator; Axler~3.108, 3.110, 3.118, 3.121]\label{def:ch03-dual}
+Collapsing each translate $v + \operatorname{null} T$ to one point removes all
+collisions, turning $T$ into an injective map $\widetilde{T}$ onto
+$\operatorname{range} T$ (Figure~\ref{fig:ch03-first-iso}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize, >=Stealth]
+  % Top-left: V
+  \draw[gray!50, thick, rounded corners=4pt, fill=gray!5] (0,1.8) rectangle (2.5,3.3);
+  \node[above] at (1.25,3.33) {$V$};
+  \draw[orange!80!black, thick] (0.2,2.78) -- (2.3,2.78);
+  \fill[orange!80!black] (0.65,2.78) circle (1.4pt)
+    node[above, font=\scriptsize, inner sep=2pt] {$v$};
+  \fill[orange!80!black] (1.70,2.78) circle (1.4pt)
+    node[above, font=\scriptsize, inner sep=2pt] {$v + u$};
+  \draw[blue!70!black, thick] (0.2,2.14) -- (2.3,2.14);
+  \fill[blue!70!black] (0.65,2.14) circle (1.4pt)
+    node[below, font=\scriptsize, inner sep=2pt] {$0$};
+  \node[blue!70!black, font=\scriptsize, below, inner sep=2pt] at (1.65,2.12) {$\operatorname{null} T$};
+
+  % Top-right: W and range T
+  \draw[gray!50, thick, rounded corners=4pt, fill=gray!5] (4.9,1.8) rectangle (7.4,3.3);
+  \node[above] at (6.15,3.33) {$W$};
+  \draw[orange!80!black, fill=orange!14, rounded corners=3pt] (5.1,1.92) rectangle (7.2,3.12);
+  \fill[orange!80!black] (5.65,2.82) circle (1.5pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$Tv$};
+  \fill[blue!70!black] (5.65,2.42) circle (1.5pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$0$};
+  \node[orange!80!black, font=\scriptsize] at (6.15,2.08) {$\operatorname{range} T$};
+
+  % Bottom-left: V/(null T)
+  \draw[blue!70!black, thick, rounded corners=4pt, fill=blue!5] (0.1,0.0) rectangle (2.4,1.0);
+  \node[below] at (1.25,-0.04) {$V/(\operatorname{null} T)$};
+  \draw[gray!70, thick] (0.55,0.16) -- (0.55,0.84);
+  \fill[orange!80!black] (0.55,0.70) circle (1.6pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$v + \operatorname{null} T$};
+  \fill[blue!70!black] (0.55,0.30) circle (1.6pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$0 + \operatorname{null} T$};
+
+  % Arrows
+  \draw[gray!75!black, thick, ->] (2.56,2.55) --
+    node[above, font=\scriptsize] {$T$}
+    node[below, font=\scriptsize, align=center] {collapses\\translates}
+    (4.84,2.55);
+  \draw[gray!75!black, thick, ->] (1.25,1.74) --
+    node[left, font=\scriptsize] {$\pi$}
+    node[right, font=\scriptsize] {collapse $\operatorname{null} T$}
+    (1.25,1.06);
+  \draw[blue!70!black, thick, ->] (2.46,0.55) --
+    node[midway, below right, align=left, font=\scriptsize, inner sep=2pt]
+      {$\widetilde{T}$\\(injective, $\cong \operatorname{range} T$)}
+    (5.05,1.90);
+\end{tikzpicture}
+\caption{Factoring $T = \widetilde{T} \circ \pi$: collapsing each translate
+$v + \operatorname{null} T$ into one point removes all collisions, making
+$\widetilde{T}$ an isomorphism from $V/(\operatorname{null} T)$ onto
+$\operatorname{range} T$.}
+\label{fig:ch03-first-iso}
+\end{figure}
+
+\begin{motivation}
+Many problems turn a vector into a single scalar measurement---such as a
+coordinate readout, sensor reading, or linear cost---while preserving addition
+and scaling. Collecting all such scalar-valued linear maps gives the dual
+space of $V$.
+\end{motivation}
+
+\begin{definition}[linear functional, dual space, dual map, and annihilator; Axler~3.108, 3.110, 3.118, 3.121]\label{def:ch03-dual}
 \leavevmode
 \begin{enumerate}
-  \item A \emph{linear functional} on $V$ is an element of the \emph{dual
-        space} $V' = \mathcal{L}(V, \F)$.
+  \item A \emph{linear functional} on $V$ is a linear map $\varphi : V \to \F$
+        (returning a single scalar while preserving addition and scalar
+        multiplication).
+  \item The \emph{dual space} of $V$ is the vector space
+        $V' = \mathcal{L}(V, \F)$ of all linear functionals on $V$.
   \item For $T \in \mathcal{L}(V, W)$, the \emph{dual map}
-        $T' \in \mathcal{L}(W', V')$ is defined by $T'(\varphi) = \varphi \circ T$
-        for $\varphi \in W'$.
-  \item For a subset $U \subseteq V$, its \emph{annihilator} is
+        $T' \in \mathcal{L}(W', V')$ is $T'(\varphi) = \varphi \circ T$ for
+        $\varphi \in W'$.
+  \item For $U \subseteq V$, its \emph{annihilator} is
         $U^0 = \{\varphi \in V' : \varphi(u) = 0 \text{ for all } u \in U\}$.
 \end{enumerate}
 \end{definition}
 
-If $V$ is finite-dimensional with basis $v_1, \dots, v_n$, the \emph{dual
-basis} $\varphi_1, \dots, \varphi_n \in V'$ defined by $\varphi_j(v_k) = 1$
-if $j = k$ and $0$ otherwise is a basis of $V'$, so $\dim V' = \dim V$
+If $V$ has finite basis $v_1, \dots, v_n$, the \emph{dual basis}
+$\varphi_1, \dots, \varphi_n \in V'$ defined by $\varphi_j(v_k) = 1$ if
+$j = k$ and $0$ otherwise is a basis of $V'$, so $\dim V' = \dim V$
 (Axler~3.111, 3.112, 3.116).
 
 \begin{theorem}[duality, annihilators, and transpose; Axler~3.125, 3.128--3.132]\label{thm:ch03-duality}
@@ -211,9 +489,47 @@ $T \in \mathcal{L}(V, W)$. Then:
 \end{enumerate}
 \end{theorem}
 
-\begin{example}[evaluating duality on $\R^3 \to \R^2$]\label{ex:ch03-dual-matrix}
-Let $T : \R^3 \to \R^2$ be $T(x, y, z) = (2x + y, 3y - z)$, with standard
-matrix $A = \bigl[\begin{smallmatrix} 2 & 1 & 0 \\ 0 & 3 & -1 \end{smallmatrix}\bigr]$.
-For $\varphi(u, v) = u$ on $\R^2$, $(T'\varphi)(x, y, z) = 2x + y$, which
-is the first row of $A$—matching $\mathcal{M}(T') = A^{\mathrm{t}}$.
-\end{example}
+Figure~\ref{fig:ch03-annihilator} visualizes how a functional in the
+annihilator $U^0$ acts on a line $U \subset \R^2$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize, >=Stealth]
+  \draw[blue!70!black, thick, rounded corners=4pt, fill=blue!4]
+    (0.0,0.0) rectangle (2.35,2.05);
+  \node[blue!70!black, above] at (1.175,2.08) {$V = \R^2$};
+
+  % Parallel level lines of phi in U^0 (vanishing on U)
+  \draw[orange!65!black, thin] (0.18,1.72) -- (2.17,1.72);
+  \draw[orange!65!black, thin] (0.18,1.24) -- (2.17,1.24);
+  \draw[blue!70!black, thick] (0.18,0.76) -- (2.17,0.76);
+  \node[blue!70!black, font=\scriptsize, below, inner sep=2pt] at (2.02,0.76) {$U$};
+  \node[orange!85!black, font=\scriptsize] at (1.76,0.96) {$\varphi=0$};
+
+  % Origin, u in U, and v not in U
+  \fill[blue!70!black] (0.52,0.76) circle (1.4pt)
+    node[below, font=\scriptsize, inner sep=2.5pt] {$0$};
+  \draw[blue!85!black, very thick, ->] (0.52,0.76) -- (1.45,0.76);
+  \fill[blue!85!black] (1.45,0.76) circle (1.4pt)
+    node[below, font=\scriptsize, inner sep=2.5pt] {$u$};
+  \draw[orange!85!black, thick, ->] (0.52,0.76) -- (1.05,1.72);
+  \fill[orange!85!black] (1.05,1.72) circle (1.4pt)
+    node[above left, font=\scriptsize, inner sep=1.5pt] {$v$};
+
+  % Map arrow phi in U^0
+  \draw[orange!85!black, thick, ->] (2.43,1.05) --
+    node[above, font=\scriptsize] {$\varphi \in U^0$} (3.55,1.05);
+
+  % Scalar line F
+  \draw[gray!70, thick, ->] (3.70,0.15) -- (3.70,1.98);
+  \node[orange!85!black, above] at (3.70,2.08) {$\F$};
+  \fill[blue!70!black] (3.70,0.76) circle (1.5pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$\varphi(u)=0$};
+  \fill[orange!85!black] (3.70,1.72) circle (1.5pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$\varphi(v)$};
+\end{tikzpicture}
+\caption{Visualizing the annihilator $U^0$ of a line $U \subset \R^2$: every
+$\varphi \in U^0$ has level lines parallel to $U$ and maps all of $U$ to
+$0 \in \F$.}
+\label{fig:ch03-annihilator}
+\end{figure}
