@@ -3,22 +3,18 @@
 \subsection{Span and Linear Independence}
 
 \begin{motivation}
-A subspace contains infinitely many vectors (unless it is $\{0\}$), so we
-cannot store it as a raw set. Instead, we generate it as all linear
-combinations of a small finite list of vectors, and we avoid redundant vectors
-via linear independence.
+A vector space holds infinitely many vectors, so we cannot store or compute
+with them individually. To represent an entire space with a finite list of
+building blocks---and strip away redundant ones---we define span and linear
+independence.
 \end{motivation}
 
 \begin{definition}[linear combination and span; Axler~2.2, 2.4, 2.7]\label{def:ch02-span}
 Let $v_1, \dots, v_m$ be a list of vectors in $V$. A \emph{linear combination}
-of $v_1, \dots, v_m$ is any vector of the form
-\[
-  a_1 v_1 + \dots + a_m v_m, \quad a_1, \dots, a_m \in \F.
-\]
-The \emph{span} of this list, denoted $\operatorname{span}(v_1, \dots, v_m)$,
-is the set of all linear combinations of $v_1, \dots, v_m$ (with
-$\operatorname{span}() = \{0\}$). If $\operatorname{span}(v_1, \dots, v_m) = V$,
-we say the list \emph{spans} $V$.
+of $v_1, \dots, v_m$ is any vector $a_1 v_1 + \dots + a_m v_m$ with
+$a_1, \dots, a_m \in \F$. The \emph{span} $\operatorname{span}(v_1, \dots, v_m)$
+is the set of all such linear combinations (with $\operatorname{span}() = \{0\}$).
+If $\operatorname{span}(v_1, \dots, v_m) = V$, the list \emph{spans} $V$.
 \end{definition}
 
 For any list $v_1, \dots, v_m$ in $V$, $\operatorname{span}(v_1, \dots, v_m)$
@@ -29,63 +25,34 @@ A vector space $V$ is \emph{finite-dimensional} if some finite list of
 vectors in $V$ spans $V$. Otherwise, $V$ is \emph{infinite-dimensional}.
 \end{definition}
 
-\begin{example}[polynomials $\mathcal{P}(\F)$ and $\mathcal{P}_m(\F)$; Axler~2.10--2.14]\label{ex:ch02-poly}
-Let $\mathcal{P}(\F)$ be the space of all polynomials $p : \F \to \F$ of the
-form $p(z) = a_0 + a_1 z + \dots + a_m z^m$, and let $\mathcal{P}_m(\F)$
-denote polynomials of degree at most $m$. Each $\mathcal{P}_m(\F)$ is
-finite-dimensional (spanned by $1, z, \dots, z^m$), whereas $\mathcal{P}(\F)$
-is infinite-dimensional: any finite list of polynomials has a maximum degree
-$d$, so $z^{d+1}$ cannot lie in its span.
-\end{example}
-
 \begin{definition}[linearly independent and dependent; Axler~2.15, 2.17]\label{def:ch02-lin-indep}
 A list $v_1, \dots, v_m$ of vectors in $V$ is \emph{linearly independent} if
-the only scalars $a_1, \dots, a_m \in \F$ satisfying
 \[
-  a_1 v_1 + \dots + a_m v_m = 0
+  a_1 v_1 + \dots + a_m v_m = 0 \implies a_1 = \dots = a_m = 0
 \]
-are $a_1 = \dots = a_m = 0$ (the empty list is linearly independent).
+for $a_1, \dots, a_m \in \F$ (the empty list is linearly independent).
 Otherwise, the list is \emph{linearly dependent}.
 \end{definition}
 
-\begin{lemma}[Linear Dependence Lemma; Axler~2.19]\label{lem:ch02-ldl}
-Suppose $v_1, \dots, v_m$ is a linearly dependent list in $V$. Then there
-exists an index $k \in \{1, \dots, m\}$ such that
-\[
-  v_k \in \operatorname{span}(v_1, \dots, v_{k-1}).
-\]
-Furthermore, removing $v_k$ from the list does not change its span:
-$\operatorname{span}(v_1, \dots, v_{k-1}, v_{k+1}, \dots, v_m) =
-\operatorname{span}(v_1, \dots, v_m)$.
-\end{lemma}
-
-If $k = 1$, then $v_1 \in \operatorname{span}() = \{0\}$, meaning $v_1 = 0$.
-The Linear Dependence Lemma immediately bounds the size of any independent set.
-
 \begin{theorem}[independence vs.\ spanning length; Axler~2.22, 2.25]\label{thm:ch02-len-ineq}
 \leavevmode
+Suppose $V$ is finite-dimensional.
 \begin{enumerate}
-  \item In a finite-dimensional vector space $V$, the length of every
-        linearly independent list is less than or equal to the length of every
-        spanning list.
-  \item Every subspace of a finite-dimensional vector space is
-        finite-dimensional.
+  \item If $u_1, \dots, u_m$ is linearly independent in $V$ and
+        $\operatorname{span}(w_1, \dots, w_n) = V$, then
+        \[
+          m \le n.
+        \]
+  \item If $U \subseteq V$ is a subspace, then $U$ is finite-dimensional.
 \end{enumerate}
 \end{theorem}
-
-\begin{example}[dimension counting without solving systems; Axler~2.23, 2.24]\label{ex:ch02-len}
-Because the standard list $(1,0,0), (0,1,0), (0,0,1)$ spans $\R^3$, no list of
-$4$ or more vectors in $\R^3$ can be linearly independent. Conversely, because
-the $4$ standard basis vectors in $\R^4$ are linearly independent, no list of
-$3$ vectors can span $\R^4$.
-\end{example}
 
 \subsection{Bases and Dimension}
 
 \begin{motivation}
-A basis is the sweet spot between spanning and independence: just enough
-vectors to reach every point in $V$, with zero redundancy. Because there is no
-redundancy, coordinates in a basis are unique.
+Extra spanning vectors give the same point multiple coordinate recipes, making
+computation ambiguous. A minimal spanning list assigns every vector one unique
+coordinate address and reveals the space's true degrees of freedom.
 \end{motivation}
 
 \begin{definition}[basis; Axler~2.26]\label{def:ch02-basis}
@@ -93,36 +60,74 @@ A \emph{basis} of $V$ is a list of vectors in $V$ that is linearly independent
 and spans $V$.
 \end{definition}
 
-\begin{theorem}[unique coordinates and existence of bases; Axler~2.28, 2.30--2.33]\label{thm:ch02-bases}
+Figure~\ref{fig:ch02-basis} contrasts unique coordinates in a basis with
+ambiguous coordinates in a redundant spanning list.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.85cm, y=0.85cm, font=\footnotesize, >=Stealth]
+  % Panel (a): Basis of R^2
+  \begin{scope}
+    \draw[gray!45, ->] (-0.25,0) -- (1.65,0);
+    \draw[gray!45, ->] (0,-0.25) -- (0,1.55);
+    \draw[blue!70!black, thick, ->] (0,0) -- (1,0)
+      node[below, font=\scriptsize] {$e_1$};
+    \draw[blue!70!black, thick, ->] (0,0) -- (0,1)
+      node[left, font=\scriptsize] {$e_2$};
+    \draw[blue!45, dashed] (1,0) -- (1,1) -- (0,1);
+    \fill[blue!70!black] (1,1) circle (1.6pt)
+      node[above right, font=\scriptsize, inner sep=1.5pt] {$v = e_1 + e_2$};
+    \node[align=center, font=\scriptsize] at (0.85,-0.62)
+      {(a) Basis: unique recipe};
+  \end{scope}
+
+  % Panel (b): Redundant spanning list
+  \begin{scope}[xshift=3.85cm]
+    \draw[gray!45, ->] (-0.25,0) -- (1.65,0);
+    \draw[gray!45, ->] (0,-0.25) -- (0,1.55);
+    \draw[blue!70!black, thick, ->] (0,0) -- (1,0)
+      node[below, font=\scriptsize] {$e_1$};
+    \draw[blue!70!black, thick, ->] (0,0) -- (0,1)
+      node[left, font=\scriptsize] {$e_2$};
+    \draw[blue!45, dashed] (1,0) -- (1,1) -- (0,1);
+    \draw[orange!85!black, thick, ->] (0,0) -- (1,1);
+    \fill[orange!85!black] (1,1) circle (1.6pt)
+      node[above right, font=\scriptsize, inner sep=1.5pt] {$v = v_3$};
+    \node[orange!85!black, font=\scriptsize, below right, inner sep=1pt] at (0.48,0.48) {$v_3$};
+    \node[align=center, font=\scriptsize] at (0.85,-0.62)
+      {(b) Redundant: $e_1+e_2 = v_3$};
+  \end{scope}
+\end{tikzpicture}
+\caption{In $\R^2$, (a)~the basis $(e_1, e_2)$ gives $v = (1,1)$ a unique
+representation, while (b)~adding $v_3 = (1,1)$ creates redundant recipes.}
+\label{fig:ch02-basis}
+\end{figure}
+
+\begin{theorem}[bases: coordinates, reduction, extension, complements; Axler~2.28, 2.30--2.33]\label{thm:ch02-bases}
 \leavevmode
+Suppose $V$ is finite-dimensional.
 \begin{enumerate}
-  \item A list $v_1, \dots, v_n$ in $V$ is a basis of $V$ if and only if every
-        $v \in V$ can be written uniquely as $v = a_1 v_1 + \dots + a_n v_n$
-        with $a_1, \dots, a_n \in \F$.
-  \item Every spanning list in $V$ can be reduced to a basis of $V$. In
-        particular, every finite-dimensional vector space has a basis.
-  \item Every linearly independent list in a finite-dimensional vector space
-        $V$ can be extended to a basis of $V$.
-  \item If $V$ is finite-dimensional and $U$ is a subspace of $V$, then there
-        exists a subspace $W$ of $V$ such that $V = U \oplus W$.
+  \item \emph{Unique coordinates}: $v_1, \dots, v_n$ is a basis of $V \iff$
+        every $v \in V$ has unique scalars $a_1, \dots, a_n \in \F$ with
+        \[
+          v = a_1 v_1 + \dots + a_n v_n.
+        \]
+  \item \emph{Reduce to a basis}: any spanning list of $V$ can be trimmed
+        (by dropping vectors) to a basis; hence $V$ has a basis.
+  \item \emph{Extend to a basis}: any linearly independent list in $V$ can be
+        extended (by adding vectors) to a basis of $V$.
+  \item \emph{Complement subspace}: for every subspace $U \subseteq V$, there
+        exists a subspace $W \subseteq V$ such that $V = U \oplus W$.
 \end{enumerate}
 \end{theorem}
 
-By Theorem~\ref{thm:ch02-len-ineq}, any two bases of a finite-dimensional
-vector space have the same length (Axler~2.34). That invariant length is the
-dimension.
+By Theorem~\ref{thm:ch02-len-ineq}, every basis of a finite-dimensional vector
+space has the same length (Axler~2.34).
 
 \begin{definition}[dimension; Axler~2.35]\label{def:ch02-dim}
 The \emph{dimension} of a finite-dimensional vector space $V$, denoted
 $\dim V$, is the length of any basis of $V$.
 \end{definition}
-
-\begin{example}[dimensions depend on the scalar field $\F$; Axler~2.36, 2.38]\label{ex:ch02-field-dim}
-We have $\dim \F^n = n$ and $\dim \mathcal{P}_m(\F) = m + 1$. However,
-$\C$ as a \emph{complex} vector space has $\dim_\C \C = 1$ (basis $1$),
-whereas $\C$ viewed as a \emph{real} vector space (identified with $\R^2$)
-has $\dim_\R \C = 2$ (basis $1, i$). Always keep track of the scalar field $\F$.
-\end{example}
 
 \begin{theorem}[dimension properties; Axler~2.37, 2.38, 2.39, 2.42, 2.43]\label{thm:ch02-dim-props}
 \leavevmode
@@ -138,12 +143,3 @@ Suppose $V$ is finite-dimensional.
         \]
 \end{enumerate}
 \end{theorem}
-
-\begin{example}[failure when $V$ is infinite-dimensional]\label{ex:ch02-inf-dim-fail}
-In Theorem~\ref{thm:ch02-dim-props}(1), finite-dimensionality is essential for
-identifying $U$ with $V$ from size alone. In $V = \mathcal{P}(\R)$ (or
-$\R^\infty$), the subspace $U = \{z p(z) : p \in \mathcal{P}(\R)\}$ of
-polynomials with zero constant term is a proper subspace ($1 \notin U$), yet
-$U$ is also infinite-dimensional and contains an infinite linearly
-independent list $z, z^2, z^3, \dots$.
-\end{example}

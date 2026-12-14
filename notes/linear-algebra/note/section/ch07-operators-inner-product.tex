@@ -6,11 +6,10 @@ product spaces over $\F \in \{\R, \C\}$.
 \subsection{Adjoints, Self-Adjoint and Normal Operators, and Spectral Theorems}
 
 \begin{motivation}
-In an inner product space, every linear map $T : V \to W$ has a natural
-partner $T^* : W \to V$ called its adjoint. Operators that equal their
-adjoint (self-adjoint) or commute with it (normal) generalize symmetric and
-normal matrices, and the Spectral Theorem guarantees an orthonormal basis
-of eigenvectors for them.
+Ordinary diagonalization can require a skewed basis that distorts lengths and
+angles. The Spectral Theorem pinpoints exactly which operators diagonalize in
+an \emph{orthonormal} basis---giving perpendicular principal axes for
+symmetric systems like covariances and inertia tensors.
 \end{motivation}
 
 \begin{definition}[adjoint; Axler~7.1]\label{def:ch07-adjoint}
@@ -22,10 +21,9 @@ map $T^* \in \mathcal{L}(W, V)$ uniquely defined by
 \]
 \end{definition}
 
-With respect to orthonormal bases of $V$ and $W$, $\mathcal{M}(T^*) =
-(\mathcal{M}(T))^*$, the conjugate transpose of $\mathcal{M}(T)$ (Axler~7.7,
-7.9). Moreover, $(S + T)^* = S^* + T^*$, $(\lambda T)^* =
-\overline{\lambda}\,T^*$, $(T^*)^* = T$, $(ST)^* = T^* S^*$,
+In orthonormal bases, $\mathcal{M}(T^*) = (\mathcal{M}(T))^*$ (conjugate
+transpose; Axler~7.7, 7.9). Basic rules are $(S + T)^* = S^* + T^*$,
+$(\lambda T)^* = \overline{\lambda}\,T^*$, $(T^*)^* = T$, $(ST)^* = T^* S^*$,
 $\operatorname{null} T^* = (\operatorname{range} T)^\perp$, and
 $\operatorname{range} T^* = (\operatorname{null} T)^\perp$ (Axler~7.5, 7.6).
 
@@ -38,18 +36,10 @@ Let $T \in \mathcal{L}(V)$.
 \end{enumerate}
 \end{definition}
 
-Every self-adjoint operator is normal, and every eigenvalue of a
-self-adjoint operator is real (Axler~7.12). Furthermore:
-\begin{itemize}
-  \item On a complex inner product space $V$, $\langle Tv, v \rangle = 0$
-        for all $v \in V$ implies $T = 0$ (Axler~7.13). On a real inner
-        product space this fails (e.g., $90^\circ$ rotation on $\R^2$ satisfies
-        $\langle Tv, v \rangle = 0$ for all $v$); adding that $T$ is
-        self-adjoint restores $T = 0$ over both $\R$ and $\C$ (Axler~7.16).
-  \item $T \in \mathcal{L}(V)$ is normal if and only if $\|Tv\| = \|T^* v\|$
-        for all $v \in V$; eigenvectors of a normal operator for distinct
-        eigenvalues are orthogonal (Axler~7.20, 7.22).
-\end{itemize}
+Every self-adjoint operator is normal and has only real eigenvalues
+(Axler~7.12). For any normal operator, $\|Tv\| = \|T^* v\|$ for all $v \in V$
+(Axler~7.20), and eigenvectors for distinct eigenvalues are orthogonal
+(Axler~7.22).
 
 \begin{theorem}[Real and Complex Spectral Theorems; Axler~7.29, 7.31]\label{thm:ch07-spectral}
 \leavevmode
@@ -64,47 +54,114 @@ product space over $\F$.
 \end{enumerate}
 \end{theorem}
 
-\begin{example}[Real Spectral Theorem fails for non-self-adjoint normal operators]\label{ex:ch07-rot-fail}
-On $\R^2$, the $90^\circ$ rotation $T(x, y) = (-y, x)$ has $T^* = -T$, so
-$TT^* = I = T^* T$: $T$ is normal. Yet $T$ has no real eigenvalues
-(Example~\ref{ex:ch05-rotation}), so it has no diagonal matrix in any real
-basis. Symmetry ($T = T^*$) is essential in the Real Spectral Theorem.
-\end{example}
+Figure~\ref{fig:ch07-spectral} contrasts the perpendicular eigenaxes of a
+self-adjoint operator with the skewed eigenaxes of a non-self-adjoint one.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.82cm, y=0.82cm, font=\footnotesize, >=Stealth]
+  % Panel (a): Self-adjoint T = T* (orthonormal eigenbasis at 30 deg & 120 deg)
+  \begin{scope}
+    \draw[gray!40] (210:1.62) -- (30:1.68);
+    \draw[gray!40] (300:1.12) -- (120:1.22);
+    \draw[blue!60!black, dashed] (0,0) circle (0.75);
+    \draw[orange!85!black, thick, rotate=30] (0,0) ellipse (1.55 and 1.05);
+    \draw[gray!75!black] (0.191,0.110) -- (0.081,0.301) -- (-0.110,0.191);
+
+    % Axis 1 (30 deg): lambda_1 e_1 and e_1
+    \draw[orange!85!black, thick, ->] (0,0) -- (30:1.55);
+    \node[orange!85!black, font=\scriptsize, above right, inner sep=1pt] at (30:1.52) {$\lambda_1 e_1$};
+    \draw[blue!70!black, thick, ->] (0,0) -- (30:0.75);
+    \node[blue!70!black, font=\scriptsize, below right, inner sep=1.5pt] at (30:0.46) {$e_1$};
+
+    % Axis 2 (120 deg): lambda_2 e_2 and e_2
+    \draw[orange!85!black, thick, ->] (0,0) -- (120:1.05);
+    \node[orange!85!black, font=\scriptsize, above left, inner sep=1pt] at (120:1.05) {$\lambda_2 e_2$};
+    \draw[blue!70!black, thick, ->] (0,0) -- (120:0.75);
+    \node[blue!70!black, font=\scriptsize, left, inner sep=2pt] at (120:0.48) {$e_2$};
+
+    \fill[black] (0,0) circle (1.2pt);
+    \node[align=center, font=\scriptsize] at (0.05,-1.48)
+      {(a) $T = T^*$: orthonormal\\eigenaxes ($e_1 \perp e_2$)};
+  \end{scope}
+
+  % Panel (b): Non-self-adjoint diagonalizable operator (skewed eigenaxes)
+  \begin{scope}[xshift=4.05cm]
+    \draw[gray!40] (192:0.95) -- (12:1.65);
+    \draw[gray!40] (238:0.85) -- (58:1.50);
+    \draw[gray!75!black] (12:0.44) arc[start angle=12, end angle=58, radius=0.44];
+
+    \draw[orange!85!black, thick, ->] (0,0) -- (12:1.50);
+    \node[orange!85!black, font=\scriptsize, right, inner sep=1.5pt] at (12:1.50) {$\lambda_1 v_1$};
+    \draw[blue!70!black, thick, ->] (0,0) -- (12:0.85);
+    \node[blue!70!black, font=\scriptsize, below, inner sep=2pt] at (12:0.82) {$v_1$};
+
+    \draw[orange!85!black, thick, ->] (0,0) -- (58:1.35);
+    \node[orange!85!black, font=\scriptsize, above, inner sep=1.5pt] at (58:1.35) {$\lambda_2 v_2$};
+    \draw[blue!70!black, thick, ->] (0,0) -- (58:0.78);
+    \node[blue!70!black, font=\scriptsize, left, inner sep=2pt] at (58:0.75) {$v_2$};
+
+    \fill[black] (0,0) circle (1.2pt);
+    \node[align=center, font=\scriptsize] at (0.35,-1.48)
+      {(b) $T \ne T^*$: skewed\\eigenaxes ($v_1 \not\perp v_2$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometry of the Real Spectral Theorem in $\R^2$: (a)~a self-adjoint
+operator $T = T^*$ stretches the unit circle (dashed) along perpendicular unit
+eigenvectors $e_1 \perp e_2$; (b)~without $T = T^*$, eigenaxes can be skewed.}
+\label{fig:ch07-spectral}
+\end{figure}
+
+In the Real Spectral Theorem, self-adjointness cannot be relaxed to normality:
+the $90^\circ$ rotation $T(x, y) = (-y, x)$ on $\R^2$ is normal ($T^* = -T$,
+$TT^* = I$) yet has no real eigenbasis (Figure~\ref{fig:ch05-rotation}).
+
+\begin{motivation}
+Theorem~\ref{thm:ch07-spectral} is one of the most important results in linear
+algebra because symmetry ($A = A^{\mathrm{t}}$) alone guarantees real
+eigenvalues and an orthonormal eigenbasis ($A = Q \Lambda Q^{\mathrm{t}}$, a
+rigid rotation with $Q^{-1} = Q^{\mathrm{t}}$ that never distorts lengths or
+angles). This drives PCA (orthogonal principal directions of covariance
+matrices), optimization (principal curvatures of Hessians), physics (inertia
+tensors and normal modes), and---by applying it to the self-adjoint operator
+$T^* T$---the SVD for every rectangular matrix.
+\end{motivation}
 
 \subsection{Positive Operators, Isometries, QR, and Cholesky}
 
 \begin{motivation}
-Positive operators generalize nonnegative real numbers and covariance
-matrices; unitary operators generalize rotations and reflections. Together
-they yield two workhorse matrix factorizations in numerical robotics: QR and
-Cholesky.
+Optimization, statistics, and robotics rely on two fundamental operator types:
+positive operators (energy, Hessians, covariances that never flip sign) and
+unitary operators (rigid rotations and reflections that preserve all lengths).
+Combining them produces QR and Cholesky factorizations for fast, stable
+computation.
 \end{motivation}
 
 \begin{definition}[positive operator and square root; Axler~7.34, 7.36, 7.39, 7.40]\label{def:ch07-pos}
-An operator $T \in \mathcal{L}(V)$ is \emph{positive} (positive
-semidefinite) if $T$ is self-adjoint and $\langle Tv, v \rangle \ge 0$ for
-all $v \in V$. (Note: over $\C$, $\langle Tv, v \rangle \ge 0$ for all $v$
-automatically implies $T = T^*$.) Every positive operator $T$ has a unique
-positive square root $\sqrt{T}$ satisfying $(\sqrt{T})^2 = T$.
+An operator $T \in \mathcal{L}(V)$ is \emph{positive} (positive semidefinite)
+if $T = T^*$ and $\langle Tv, v \rangle \ge 0$ for all $v \in V$. (Over $\C$,
+$\langle Tv, v \rangle \ge 0$ for all $v$ already implies $T = T^*$.) Every
+positive operator $T$ has a unique positive square root $\sqrt{T}$ with
+$(\sqrt{T})^2 = T$.
 \end{definition}
 
-A self-adjoint operator $T \in \mathcal{L}(V)$ is positive and
-invertible (positive definite) if and only if $\langle Tv, v \rangle > 0$
-for all $v \ne 0$ (Axler~7.61). For positive $T$, $\langle Tv, v \rangle = 0$
-implies $Tv = 0$ (Axler~7.43).
+A self-adjoint operator $T \in \mathcal{L}(V)$ is positive definite (positive
+and invertible) $\iff \langle Tv, v \rangle > 0$ for all $v \ne 0$
+(Axler~7.61). For positive $T$, $\langle Tv, v \rangle = 0 \implies Tv = 0$
+(Axler~7.43).
 
-\begin{definition}[isometry and unitary operator; Axler~7.44, 7.51, 7.56]\label{def:ch07-unitary}
+\begin{definition}[isometry and unitary operator; Axler~7.44, 7.49, 7.51, 7.54, 7.56, 7.57]\label{def:ch07-unitary}
 \leavevmode
 \begin{enumerate}
   \item A linear map $S \in \mathcal{L}(V, W)$ is an \emph{isometry} if
         $\|Sv\| = \|v\|$ for all $v \in V$ (equivalently, $\langle Su, Sv \rangle
-        = \langle u, v \rangle$, or $S^* S = I_V$; Axler~7.49).
+        = \langle u, v \rangle$, or $S^* S = I_V$).
   \item An operator $S \in \mathcal{L}(V)$ is \emph{unitary} if it is an
         invertible isometry (equivalently, $S^* S = SS^* = I$, or $S$ maps
         an orthonormal basis to an orthonormal basis). Every eigenvalue
-        $\lambda$ of a unitary operator satisfies $|\lambda| = 1$ (Axler~7.54).
+        $\lambda$ of a unitary operator satisfies $|\lambda| = 1$.
   \item A square matrix $Q \in \F^{n,n}$ is \emph{unitary} (orthogonal when
-        $\F = \R$) if $Q^* Q = I$ (Axler~7.57).
+        $\F = \R$) if $Q^* Q = I$.
 \end{enumerate}
 \end{definition}
 
@@ -122,19 +179,27 @@ implies $Tv = 0$ (Axler~7.43).
 \end{enumerate}
 \end{theorem}
 
+\begin{motivation}
+In numerical computing, forming $A^{-1}$ directly is slow and amplifies
+rounding error. \emph{QR} ($A = QR$) turns $Ax = b$ and least squares into
+$Rx = Q^* b$, where unitary $Q^*$ never magnifies noise and triangular $R$
+solves instantly by back-substitution. \emph{Cholesky} ($B = R^* R$) is the
+fastest, most stable solver for positive-definite systems---driving Newton's
+method, Kalman filters, Gaussian processes, and sampling correlated noise via
+$R^* z$.
+\end{motivation}
+
 \subsection{Singular Value Decomposition and Its Consequences}
 
 \begin{motivation}
-The Spectral Theorem only diagonalizes normal operators on a single space
-$V$. What about an arbitrary rectangular linear map $T : V \to W$? Allowing
-different orthonormal bases in the input space $V$ and output space $W$, the
-Singular Value Decomposition (SVD) diagonalizes \emph{every} linear map,
-explaining operator norms, best low-rank approximations, polar
-decomposition, and volume distortion.
+Most matrices in machine learning and robotics are rectangular ($V \to W$) or
+non-symmetric, so eigenvalues do not even apply. Allowing separate orthonormal
+bases for inputs and outputs yields the SVD---the universal factorization
+behind PCA, low-rank compression, and pseudoinverses.
 \end{motivation}
 
-For any $T \in \mathcal{L}(V, W)$, $T^* T \in \mathcal{L}(V)$ is positive
-with $\operatorname{null}(T^* T) = \operatorname{null} T$,
+For any $T \in \mathcal{L}(V, W)$, $T^* T \in \mathcal{L}(V)$ is positive with
+$\operatorname{null}(T^* T) = \operatorname{null} T$,
 $\operatorname{range}(T^* T) = \operatorname{range} T^*$, and
 $\dim \operatorname{range} T^* = \dim \operatorname{range} T =
 \dim \operatorname{range}(T^* T)$ (Axler~7.64).
@@ -145,6 +210,47 @@ square roots $s_1 \ge s_2 \ge \dots \ge s_n \ge 0$ ($n = \dim V$) of the
 eigenvalues of $T^* T$, repeated according to multiplicity. The number of
 positive singular values equals $\dim \operatorname{range} T$.
 \end{definition}
+
+Figure~\ref{fig:ch07-sv} shows why the singular value $s_k$ is the square root
+of an eigenvalue of $T^* T$: the round trip $T^* T$ applies the stretch $s_k$
+twice.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize, >=Stealth]
+  % Input space V
+  \draw[blue!70!black, thick, rounded corners=4pt, fill=blue!4]
+    (0.0,0.0) rectangle (2.65,2.05);
+  \node[blue!70!black, above] at (1.325,2.08) {$V$};
+
+  \draw[blue!70!black, thick, ->] (0.35,1.48) -- (1.30,1.48);
+  \node[blue!70!black, font=\scriptsize, above] at (1.20,1.52) {$e_k$ ($\|e_k\|=1$)};
+
+  \draw[teal!80!black, very thick, ->] (0.35,0.52) -- (2.30,0.52);
+  \node[teal!80!black, font=\scriptsize, above] at (1.325,0.56) {$T^* T e_k = s_k^2 e_k$};
+  \node[gray!75!black, font=\scriptsize] at (1.325,0.22) {eigenvalue $\lambda_k = s_k^2$};
+
+  % Output space W
+  \draw[orange!80!black, thick, rounded corners=4pt, fill=orange!4]
+    (4.55,0.0) rectangle (7.25,2.05);
+  \node[orange!80!black, above] at (5.90,2.08) {$W$};
+
+  \draw[orange!85!black, very thick, ->] (4.90,1.02) -- (6.75,1.02);
+  \node[orange!85!black, font=\scriptsize, above] at (5.825,1.08) {$T e_k$};
+  \node[orange!85!black, font=\scriptsize] at (5.825,0.72) {length $\|Te_k\| = s_k$};
+
+  % Forward T and return T* arrows
+  \draw[orange!85!black, thick, ->] (2.72,1.48) to[bend left=12]
+    node[above, font=\scriptsize] {$T$ ($\times s_k$)} (4.48,1.18);
+  \draw[teal!80!black, thick, ->] (4.48,0.86) to[bend left=12]
+    node[below, font=\scriptsize] {$T^*$ ($\times s_k$)} (2.72,0.52);
+\end{tikzpicture}
+\caption{Why singular values are $\sqrt{\lambda_k(T^* T)}$: $T$ stretches a
+unit eigenvector $e_k$ of $T^* T$ by $s_k = \|Te_k\|$, and $T^*$ stretches it
+by $s_k$ again back into $V$ ($T^* T e_k = s_k^2 e_k$). Directions in
+$\operatorname{null} T$ have $s_k = 0$.}
+\label{fig:ch07-sv}
+\end{figure}
 
 \begin{theorem}[Singular Value Decomposition (SVD); Axler~7.70, 7.75, 7.80]\label{thm:ch07-svd}
 \leavevmode
@@ -166,13 +272,69 @@ $s_1 \ge \dots \ge s_m > 0$ ($m = \dim \operatorname{range} T$).
 \end{enumerate}
 \end{theorem}
 
-\begin{example}[computing SVD explicitly; Axler~7.79]\label{ex:ch07-svd}
-For $T(x_1, x_2, x_3, x_4) = (-5x_4, 0, x_1 + x_2)$ from $\F^4$ to $\F^3$,
-$T^* T$ has nonzero eigenvalues $25$ and $2$, giving singular values
-$s_1 = 5$, $s_2 = \sqrt{2}$, $s_3 = s_4 = 0$, input directions
-$e_1 = (0,0,0,-1)$, $e_2 = \tfrac{1}{\sqrt{2}}(1,1,0,0)$, and output
-directions $f_1 = (1,0,0)$, $f_2 = (0,0,1)$.
-\end{example}
+Geometrically, SVD factors any linear map $A = U\Sigma V^*$ into three steps:
+rotate inputs into an orthonormal frame $e_k$ ($V^*$), stretch each axis by
+$s_k \ge 0$ ($\Sigma$), and rotate into an orthonormal output frame $f_k$ ($U$)
+(Figure~\ref{fig:ch07-svd}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.82cm, y=0.82cm, font=\footnotesize, >=Stealth]
+  % Input space V
+  \begin{scope}
+    \draw[blue!70!black, thick] (0,0) circle (0.85);
+    \draw[black!80, thick, ->] (0,0) -- (30:0.85)
+      node[pos=0.52, below right, font=\scriptsize, inner sep=1pt] {$e_1$};
+    \draw[black!80, thick, ->] (0,0) -- (120:0.85)
+      node[pos=0.55, left, font=\scriptsize, inner sep=1.5pt] {$e_2$};
+    \node at (0,-1.30) {(a) Unit circle in $V$};
+  \end{scope}
+
+  \draw[gray!75!black, thick, ->] (1.25,0.1) -- node[above, font=\scriptsize] {$T$} (2.45,0.1);
+
+  % Output space W
+  \begin{scope}[xshift=4.4cm]
+    \draw[orange!80!black, thick, rotate=-25] (0,0) ellipse (1.55 and 0.65);
+    \draw[black!80, thick, ->] (0,0) -- (-25:1.55)
+      node[pos=0.55, below left, font=\scriptsize, inner sep=1.5pt] {$s_1 f_1$};
+    \draw[black!80, thick, ->] (0,0) -- (65:0.65)
+      node[above, font=\scriptsize, inner sep=3pt] {$s_2 f_2$};
+    \node at (0,-1.30) {(b) Image ellipse in $W$};
+  \end{scope}
+\end{tikzpicture}
+\caption{SVD maps an orthonormal frame $e_1, e_2$ on the unit sphere to
+orthogonal semi-axes $s_1 f_1, s_2 f_2$ of the image ellipsoid.}
+\label{fig:ch07-svd}
+\end{figure}
+
+Table~\ref{tab:ch07-eig-vs-sv} contrasts ordinary eigenvalues with singular
+values.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}
+  >{\raggedright\arraybackslash}p{0.37\linewidth}
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Property} & \textbf{Eigenvalue $\lambda$} & \textbf{Singular value $s_k$} \\
+\midrule
+Applies to & Square operators ($V \to V$) & Any linear map ($V \to W$) \\
+Action & Same axis: $Tv = \lambda v$ & Rotated axis: $Te_k = s_k f_k$ \\
+Bases & May not exist or be orthogonal & Always orthonormal ($e_k, f_k$) \\
+Values & Real, negative, or complex & Always real, $s_k \ge 0$ \\
+\bottomrule
+\end{tabularx}
+\caption{Eigenvalues vs.\ singular values.}
+\label{tab:ch07-eig-vs-sv}
+\end{table}
+
+When $T$ is normal (such as $T = T^*$ over $\R$), singular values reduce to
+$s_k = |\lambda_k|$. For non-normal maps they differ: the shear
+$\bigl[\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr]$ has only
+$\lambda = 1$, yet $s_1 > 1 > s_2$ captures its true maximum and minimum
+stretch.
 
 \begin{theorem}[norms, best low-rank approximation, polar decomposition, and volume; Axler~7.86, 7.88, 7.91--7.93, 7.99, 7.111]\label{thm:ch07-svd-conseq}
 \leavevmode

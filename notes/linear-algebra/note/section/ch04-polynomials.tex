@@ -3,27 +3,46 @@
 \subsection{Complex Arithmetic, Zeros, and the Division Algorithm}
 
 \begin{motivation}
-Polynomials $p(z) = a_0 + a_1 z + \dots + a_m z^m$ are the simplest algebraic
-functions on $\F$. Knowing how they divide and factor—completely into linear
-factors over $\C$, and into linear and irreducible quadratic factors over
-$\R$—provides the algebraic toolkit for studying linear operators.
+Eigenvalues and operator equations reduce to finding zeros of polynomials
+$p(z) = 0$. Defining complex arithmetic, polynomial degree, and roots gives us
+the exact algebraic toolkit needed to count and factor solutions of $p(z) = 0$.
 \end{motivation}
 
 \begin{definition}[complex conjugate and absolute value; Axler~4.1, 4.2]\label{def:ch04-complex}
-For $z = a + bi \in \C$ ($a, b \in \R$), the \emph{real part} is
-$\operatorname{Re} z = a$, the \emph{imaginary part} is $\operatorname{Im} z = b$,
-the \emph{complex conjugate} is $\overline{z} = a - bi$, and the \emph{absolute
-value} is $|z| = \sqrt{a^2 + b^2}$.
+For $z = a + bi \in \C$ with $a, b \in \R$:
+\[
+  \operatorname{Re} z = a, \quad
+  \operatorname{Im} z = b, \quad
+  \overline{z} = a - bi, \quad
+  |z| = \sqrt{a^2 + b^2},
+\]
+called the \emph{real part}, \emph{imaginary part}, \emph{complex conjugate},
+and \emph{absolute value} of $z$.
 \end{definition}
 
-Basic properties (Axler~4.4) include $z + \overline{z} = 2\operatorname{Re} z$,
+Basic identities (Axler~4.4) include $z + \overline{z} = 2\operatorname{Re} z$,
 $z\overline{z} = |z|^2$, $\overline{w + z} = \overline{w} + \overline{z}$,
 $\overline{wz} = \overline{w}\,\overline{z}$, and $|wz| = |w|\,|z|$.
 
+\begin{definition}[polynomial and degree; Axler~2.10, 2.11]\label{def:ch04-poly-deg}
+\leavevmode
+\begin{enumerate}
+  \item A function $p : \F \to \F$ is a \emph{polynomial} with coefficients in
+        $\F$ if there exist $a_0, \dots, a_m \in \F$ such that
+        \[
+          p(z) = a_0 + a_1 z + \dots + a_m z^m \quad (z \in \F).
+        \]
+        The vector space of all such polynomials is denoted $\mathcal{P}(\F)$.
+  \item A nonzero polynomial $p \in \mathcal{P}(\F)$ has \emph{degree} $m$,
+        written $\deg p = m$, if it can be written as above with $a_m \ne 0$.
+        The zero polynomial $0$ has $\deg 0 = -\infty$ (with $-\infty < m$ for
+        every integer $m$).
+\end{enumerate}
+\end{definition}
+
 \begin{definition}[zero of a polynomial; Axler~4.5]\label{def:ch04-zero}
-A scalar $\lambda \in \F$ is a \emph{zero} (or \emph{root}) of a polynomial
-$p \in \mathcal{P}(\F)$ if $p(\lambda) = 0$. (The zero polynomial $0$ is
-assigned degree $-\infty$.)
+A scalar $\lambda \in \F$ is a \emph{zero} (or \emph{root}) of $p \in
+\mathcal{P}(\F)$ if $p(\lambda) = 0$.
 \end{definition}
 
 \begin{theorem}[roots and degree bound; Axler~4.6, 4.8]\label{thm:ch04-roots}
@@ -39,27 +58,13 @@ Let $m$ be a positive integer and $p \in \mathcal{P}(\F)$ have $\deg p = m$.
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Division Algorithm for Polynomials; Axler~4.9]\label{thm:ch04-div-alg}
-Suppose $p, s \in \mathcal{P}(\F)$ with $s \ne 0$. Then there exist unique
-polynomials $q, r \in \mathcal{P}(\F)$ such that
-\[
-  p = sq + r \quad \text{and} \quad \deg r < \deg s.
-\]
-\end{theorem}
-
-\begin{example}[polynomial division over $\R$]\label{ex:ch04-div}
-Dividing $p(x) = x^3 + 2x + 1$ by $s(x) = x^2 + 1$ gives
-$p(x) = (x^2 + 1)(x) + (x + 1)$, so $q(x) = x$ and $r(x) = x + 1$ with
-$\deg r = 1 < 2 = \deg s$.
-\end{example}
-
 \subsection{Factorization over \texorpdfstring{$\C$}{C} and over \texorpdfstring{$\R$}{R}}
 
 \begin{motivation}
-The Fundamental Theorem of Algebra guarantees that complex polynomials always
-split into degree-one factors. This algebraic completeness is the single
-reason complex vector spaces always admit eigenvalues and upper-triangular
-matrices, while real vector spaces may not.
+Even $x^2 + 1 = 0$ has no real root, so factoring gets stuck over $\R$.
+Knowing that every polynomial splits completely over $\C$---and splits into
+linear and quadratic pieces over $\R$---explains why complex spaces behave so
+cleanly while real spaces can lack roots.
 \end{motivation}
 
 \begin{theorem}[Fundamental Theorem of Algebra; Axler~4.12, 4.13]\label{thm:ch04-fta}
@@ -76,19 +81,34 @@ Let $p \in \mathcal{P}(\C)$ be a nonconstant polynomial of degree $m \ge 1$.
 \end{enumerate}
 \end{theorem}
 
-\begin{example}[failure over $\R$ and over $\Q$]\label{ex:ch04-no-real-root}
-The polynomial $p(x) = x^2 + 1 \in \mathcal{P}(\R)$ has no zero in $\R$ because
-$x^2 + 1 \ge 1 > 0$ for all $x \in \R$. Over $\C$, it factors as
-$(x - i)(x + i)$. Likewise, Theorem~\ref{thm:ch04-fta} relies on the
-completeness of $\C$ and fails if $\C$ is replaced by $\Q + i\Q$ (for
-example, $z^2 - 2$ has no zero in $\Q + i\Q$).
-\end{example}
+Figure~\ref{fig:ch04-complex-roots} shows why $x^2 + 1$ fails to split over
+$\R$ yet factors completely as $(z - i)(z + i)$ over $\C$.
 
-When a polynomial has real coefficients, its nonreal complex zeros occur in
-conjugate pairs: if $p(\lambda) = 0$, then $p(\overline{\lambda}) = 0$
-(Axler~4.14). Multiplying $(x - \lambda)(x - \overline{\lambda})$ gives the
-real quadratic $x^2 - 2(\operatorname{Re}\lambda)x + |\lambda|^2$, whose
-discriminant satisfies $b^2 - 4c < 0$ (Axler~4.15).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.85cm, y=0.85cm, font=\footnotesize, >=Stealth]
+  \draw[blue!70!black, thick, ->] (-1.65,0) -- (1.65,0)
+    node[right, font=\scriptsize] {$\R$};
+  \draw[gray!50, ->] (0,-1.30) -- (0,1.35)
+    node[above, font=\scriptsize, gray!75!black] {$\operatorname{Im}$};
+  \draw[orange!70!black, dashed] (0,-0.92) -- (0,0.92);
+  \fill[orange!85!black] (0,0.92) circle (1.7pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$+i$};
+  \fill[orange!85!black] (0,-0.92) circle (1.7pt)
+    node[right, font=\scriptsize, inner sep=3pt] {$-i$};
+  \fill[blue!70!black] (0,0) circle (1.3pt)
+    node[below left, font=\scriptsize, inner sep=1.5pt] {$0$};
+\end{tikzpicture}
+\caption{The zeros $\pm i$ of $z^2 + 1 = 0$ lie off the real line $\R$ as a
+conjugate pair, so $x^2 + 1$ has no real root but splits over $\C$.}
+\label{fig:ch04-complex-roots}
+\end{figure}
+
+For a real polynomial $p \in \mathcal{P}(\R)$, nonreal zeros come in
+conjugate pairs: $p(\lambda) = 0 \implies p(\overline{\lambda}) = 0$
+(Axler~4.14). Each pair forms a real quadratic $(x - \lambda)(x -
+\overline{\lambda}) = x^2 - 2(\operatorname{Re}\lambda)x + |\lambda|^2$ with
+$b^2 - 4c < 0$ (Axler~4.15).
 
 \begin{theorem}[factorization over $\R$; Axler~4.16]\label{thm:ch04-factor-real}
 Suppose $p \in \mathcal{P}(\R)$ is a nonconstant polynomial. Then $p$ has a
