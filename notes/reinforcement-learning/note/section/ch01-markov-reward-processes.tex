@@ -1,71 +1,204 @@
 \section{Markov Reward Processes}
 
-A Markov Reward Process (MRP) models an autonomous stochastic system without control inputs, attaching a numerical reward to every visited state.
-It establishes the matrix algebra, discounted return definition, and contraction framework that every Markov decision and RL algorithm builds on later.
-Here we fix the state-space, transition-matrix, and discounted-value notation used throughout these notes.
+\begin{motivation}
+Before asking which actions are best, we ask an easier question.
+If the agent's behavior is fixed, how much reward does it collect in the long run?
+With no choices left, states just change at random and pay rewards.
+This model is a Markov Reward Process (MRP).
+\end{motivation}
 
 \subsection{States, Transitions, and Rewards}
 
 \begin{definition}[Finite Markov reward process; Vidyasagar Sec.~2]\label{def:ch01-mrp}
 \leavevmode
-A \emph{discounted Markov reward process} is a tuple $(X, A, R, \gamma)$ where:
-\begin{enumerate}
-  \item $X = \{x_1, \dots, x_n\}$ is a finite state space of size $n = |X|$ (with index set $[n] := \{1, \dots, n\}$).
-  \item $A = [a_{ij}] \in [0, 1]^{n \times n}$ is a stationary, row-stochastic transition matrix for a Markov chain $\{X_t\}_{t \ge 0}$:
-        \[
-          a_{ij} := \P(X_{t+1} = x_j \mid X_t = x_i), \qquad A\mathbf{1}_n = \mathbf{1}_n,
-        \]
-        where $\mathbf{1}_n \in \R^n$ is the all-ones vector, so $\|A\|_{\infty \to \infty} := \max_{v \neq 0} \frac{\|Av\|_\infty}{\|v\|_\infty} = 1$.
-  \item $R_t$ is the reward paid at time $t$: either deterministic $R_t = R(X_t)$ with $r_i := R(x_i)$, or a bounded random variable given $X_t = x_i$ with finite expected reward $r_i := \E[R_t \mid X_t = x_i]$, collected into $r = [r_1, \dots, r_n]^\top \in \R^n$.
-  \item $\gamma \in (0, 1)$ is the \emph{discount factor}.
-\end{enumerate}
+A \emph{discounted Markov reward process} is a tuple $(X, A, R, \gamma)$:
+
+\smallskip
+\noindent
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+$X$ & \textbf{States.} A finite set $\{x_1, \dots, x_n\}$. \\
+\midrule
+$A$ & \textbf{Transition matrix} of a Markov chain $\{X_t\}_{t \ge 0}$:
+      $A = [a_{ij}] \in [0,1]^{n \times n}$ with
+      $a_{ij} := \P(X_{t+1} = x_j \mid X_t = x_i)$.
+      Each row sums to $1$.
+      $A$ does not depend on $t$ (\emph{stationary}). \\
+\midrule
+$R$ & \textbf{Reward.} $R_t$ is paid at time $t$.
+      It is a fixed number $R_t = R(X_t)$, or a random variable that depends on $X_t$.
+      In both cases it is bounded. \\
+\midrule
+$\gamma$ & \textbf{Discount factor,} $\gamma \in (0,1)$. \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent
+\emph{Notation:} $[n] := \{1, \dots, n\}$.
+The expected reward in state $x_i$ is $r_i := \E[R_t \mid X_t = x_i]$,
+and $r := [r_1, \dots, r_n]^\top \in \R^n$.
 \end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize, >={Stealth[length=2mm]},
+  st/.style={circle, draw, thick, minimum size=7mm, inner sep=0pt}]
+  \node[st] (x1) at (0,0) {$x_1$};
+  \node[st] (x2) at (2.4,0) {$x_2$};
+  \node[st] (x3) at (1.2,-1.8) {$x_3$};
+  \draw[->] (x1) to[loop above, looseness=6] node[above] {$0.5$} (x1);
+  \draw[->] (x1) to[bend left=20] node[above] {$0.5$} (x2);
+  \draw[->] (x2) to[bend left=20] node[below] {$0.3$} (x1);
+  \draw[->] (x2) -- node[right] {$0.7$} (x3);
+  \draw[->] (x3) -- node[left] {$1$} (x1);
+  \node[blue!70!black, left] at (x1.west) {$r_1 = 0$};
+  \node[blue!70!black, right] at (x2.east) {$r_2 = 1$};
+  \node[blue!70!black, right] at (x3.east) {$r_3 = 5$};
+  \node at (5.2,-0.9) {$A = \begin{bmatrix} 0.5 & 0.5 & 0 \\ 0.3 & 0 & 0.7 \\ 1 & 0 & 0 \end{bmatrix}$};
+\end{tikzpicture}
+\caption{A 3-state MRP. Arrow labels are the transition probabilities $a_{ij}$; row $i$ of $A$ lists the arrows leaving $x_i$, so each row sums to $1$. Blue numbers are the expected rewards $r_i$.}
+\label{fig:ch01-mrp}
+\end{figure}
+
+Figure~\ref{fig:ch01-mrp} shows a small example.
+The discount $\gamma$ says that a reward $t$ steps away is worth $\gamma^t$ times a reward now.
 
 \begin{definition}[Discounted value function and vector; Vidyasagar Sec.~2]\label{def:ch01-val}
-For a discounted MRP $(X, A, R, \gamma)$ with bounded rewards and $\gamma \in (0, 1)$, the \emph{value function} $V : X \to \R$ is
+Let $(X, A, R, \gamma)$ be a discounted MRP with bounded rewards and $\gamma \in (0, 1)$.
+The \emph{value function} $V : X \to \R$ is the expected total discounted reward when we start in $x_i$:
 \[
-  V(x_i) := \E\!\left[\sum_{t=0}^\infty \gamma^t R_t \,\middle|\, X_0 = x_i\right], \qquad i \in [n],
+  V(x_i) := \E\!\left[\sum_{t=0}^\infty \gamma^t R_t \,\middle|\, X_0 = x_i\right], \qquad i \in [n].
 \]
-and $v := [V(x_1), \dots, V(x_n)]^\top \in \R^n$ is the \emph{value vector}.
-(By contrast, an average-reward MRP defines $V_{\mathrm{avg}}(x_i) := \lim_{T \to \infty} \frac{1}{T+1}\E\bigl[\sum_{t=0}^T R_t \mid X_0 = x_i\bigr]$ when the limit exists.)
+The \emph{value vector} is $v := [V(x_1), \dots, V(x_n)]^\top \in \R^n$.
 \end{definition}
 
-Because $|R_t|$ is uniformly bounded and $\gamma \in (0, 1)$, the infinite geometric series converges absolutely, so $V(x_i)$ is finite and well-defined for every $x_i \in X$.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.15cm, y=1cm, font=\footnotesize, >={Stealth[length=2mm]},
+  st/.style={circle, draw, thick, minimum size=6.5mm, inner sep=0pt}]
+  % one sample path in the MRP of Figure 1, gamma = 0.8
+  \foreach \t/\s/\r/\w/\c in {0/x_1/0/1/0, 1/x_2/1/0.8/0.8, 2/x_3/5/0.64/3.2, 3/x_1/0/0.512/0} {
+    \node[st] (s\t) at (\t,0) {$\s$};
+    \node at (\t,-0.65) {$\r$};
+    \fill[blue!25] (\t-0.2,-2.35) rectangle (\t+0.2,-2.35+\w);
+    \node[above] at (\t,-2.35+\w) {$\w$};
+    \node[blue!70!black] at (\t,-2.75) {$\c$};
+  }
+  \foreach \a/\b in {0/1, 1/2, 2/3} \draw[->] (s\a) -- (s\b);
+  \draw[->, dashed] (s3) -- (3.7,0) node[right] {$\cdots$};
+  \node[left] at (-0.4,0) {$X_t$};
+  \node[left] at (-0.4,-0.65) {$R_t$};
+  \node[left] at (-0.4,-1.85) {$\gamma^t$};
+  \node[left, blue!70!black] at (-0.4,-2.75) {$\gamma^t R_t$};
+  \node[left] at (-0.4,0.6) {$t$};
+  \foreach \t in {0,1,2,3} \node at (\t,0.6) {$\t$};
+\end{tikzpicture}
+\caption{One random path from $X_0 = x_1$ in Figure~\ref{fig:ch01-mrp}, with $\gamma = 0.8$. Bars show the weight $\gamma^t$: later rewards count less. This path's discounted return is $0 + 0.8 + 3.2 + 0 + \cdots$. $V(x_1)$ is the average of this sum over all random paths that start at $x_1$.}
+\label{fig:ch01-value}
+\end{figure}
+
+Figure~\ref{fig:ch01-value} shows one term of this average.
+$V(x_i)$ is finite: if $|R_t| \le M$, then $|V(x_i)| \le M/(1-\gamma)$.
 
 \subsection{The MRP Bellman Equation and Contraction}
 
+\begin{motivation}
+$V$ averages over endless random paths, so we cannot compute it directly.
+But there is a shortcut:
+\[
+  \text{value now} = \text{reward now} + \gamma \times \text{average value next}.
+\]
+Writing this for each state gives $n$ equations for $n$ unknowns.
+We can solve them.
+\end{motivation}
+
+Below, $I_n$ denotes the $n \times n$ identity matrix, so $I_n y = y$ for every $y \in \R^n$.
+
 \begin{theorem}[MRP Bellman equation; Vidyasagar Sec.~2, Thm.~1]\label{thm:ch01-mrp-bellman}
-Let $(X, A, R, \gamma)$ be a finite discounted MRP with stationary transition matrix $A$, expected reward vector $r \in \R^n$, and $\gamma \in (0, 1)$. Then the value vector $v \in \R^n$ satisfies
-\begin{align*}
-  v &= r + \gamma A v, \\
-  V(x_i) &= r_i + \gamma \sum_{j=1}^n a_{ij} V(x_j) \qquad \forall i \in [n].
-\end{align*}
-Moreover, since $\gamma \|A\|_{\infty \to \infty} = \gamma < 1$, the matrix $I_n - \gamma A$ is invertible and $v = (I_n - \gamma A)^{-1} r$ is its unique solution.
+\leavevmode
+\textbf{Assume:}
+\begin{itemize}
+  \item $(X, A, R, \gamma)$ is a finite discounted MRP,
+  \item the transition matrix $A$ is stationary,
+  \item rewards are bounded, with expected reward vector $r \in \R^n$,
+  \item $\gamma \in (0, 1)$.
+\end{itemize}
+\textbf{Then} the value vector $v \in \R^n$ satisfies:
+
+\smallskip
+\noindent\textbf{1. Bellman equation.} For each state $i \in [n]$,
+\[
+  \underbrace{V(x_i)}_{\text{value now}}
+  = \underbrace{r_i}_{\text{reward now}}
+  + \gamma \underbrace{\sum_{j=1}^n a_{ij} V(x_j)}_{\text{average value next}} .
+\]
+For all states at once: $v = r + \gamma A v$.
+
+\smallskip
+\noindent\textbf{2. Exactly one solution.} $I_n - \gamma A$ is invertible, and
+\[
+  v = (I_n - \gamma A)^{-1} r
+\]
+is the unique solution.
 \end{theorem}
 
-Computing $(I_n - \gamma A)^{-1}r$ directly costs $O(n^3)$ time, which is prohibitive when $|X| = n$ is large. Fixed-point iteration avoids matrix inversion.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\footnotesize, >={Stealth[length=2mm]},
+  st/.style={circle, draw, thick, minimum size=7mm, inner sep=0pt}]
+  \node[st] (x2) at (0,0) {$x_2$};
+  \node[above] at (x2.north) {$V(x_2) \approx 7.02$};
+  \node[right, blue!70!black] at (0.45,0) {reward now: $r_2 = 1$};
+  \node[st] (x1) at (-1.3,-1.6) {$x_1$};
+  \node[st] (x3) at (1.3,-1.6) {$x_3$};
+  \draw[->, orange!80!black] (x2) -- node[above left] {$0.3$} (x1);
+  \draw[->, orange!80!black] (x2) -- node[above right] {$0.7$} (x3);
+  \node[below] at (x1.south) {$V(x_1) \approx 4.68$};
+  \node[below] at (x3.south) {$V(x_3) \approx 8.74$};
+  \node at (0,-3.05) {$V(x_2) = {\color{blue!70!black} r_2} + \gamma\,{\color{orange!80!black}\bigl(0.3\,V(x_1) + 0.7\,V(x_3)\bigr)}$};
+  \node at (0,-3.65) {$7.02 \approx {\color{blue!70!black} 1} + 0.8\,{\color{orange!80!black}\bigl(0.3 \cdot 4.68 + 0.7 \cdot 8.74\bigr)}$};
+\end{tikzpicture}
+\caption{The Bellman equation at $x_2$ in Figure~\ref{fig:ch01-mrp}, with $\gamma = 0.8$. Value $=$ reward now (blue) $+$ $\gamma \times$ average value of the next state (orange). The same holds at every state.}
+\label{fig:ch01-bellman}
+\end{figure}
+
+Figure~\ref{fig:ch01-bellman} shows the equation at one state.
+Moving $\gamma A v$ to the left gives $(I_n - \gamma A)v = r$.
+This matrix is invertible: averaging never makes a vector bigger, so $\|\gamma A y\|_\infty \le \gamma \|y\|_\infty < \|y\|_\infty$ for $y \ne 0$, and thus $(I_n - \gamma A)y \ne 0$.
+
+\begin{motivation}
+Inverting an $n \times n$ matrix costs $O(n^3)$ time.
+This is too slow when $n$ is large.
+The next theorem gives a cheaper way: start from any guess and apply $y \mapsto r + \gamma A y$ again and again.
+\end{motivation}
+
+Below, for vectors $w, z \in \R^n$, writing $w \le z$ \emph{componentwise} means $w_i \le z_i$ for every $i \in [n]$ (each entry of $w$ is at most the matching entry of $z$).
 
 \begin{theorem}[Monotonicity and contraction of value iteration; Vidyasagar Sec.~2, Thm.~2]\label{thm:ch01-mrp-contraction}
-Let $(X, A, R, \gamma)$ be a finite discounted MRP with $\gamma \in (0, 1)$, and define $T : \R^n \to \R^n$ by $Ty := r + \gamma A y$. Then:
-\begin{enumerate}
-  \item \textbf{Monotonicity}: If $y_1 \le y_2$ componentwise, then $T y_1 \le T y_2$ componentwise.
-  \item \textbf{Contraction}: For all $y_1, y_2 \in \R^n$,
-        \[
-          \|T y_1 - T y_2\|_\infty = \|\gamma A(y_1 - y_2)\|_\infty \le \gamma \|y_1 - y_2\|_\infty.
-        \]
-\end{enumerate}
-Consequently, for any initial vector $y_0 \in \R^n$, the sequence $y_{t+1} := r + \gamma A y_t$ converges geometrically to the unique value vector $v$ as $t \to \infty$.
+\leavevmode
+\textbf{Assume:}
+\begin{itemize}
+  \item $(X, A, R, \gamma)$ is a finite discounted MRP,
+  \item $\gamma \in (0, 1)$,
+  \item $T : \R^n \to \R^n$ is the one-step update $Ty := r + \gamma A y$.
+\end{itemize}
+\textbf{Then:}
+
+\smallskip
+\noindent\textbf{1. Monotonicity} (order is kept).
+If $y_1 \le y_2$ componentwise, then $T y_1 \le T y_2$ componentwise.
+
+\smallskip
+\noindent\textbf{2. Contraction} (guesses get closer).
+For all $y_1, y_2 \in \R^n$,
+\[
+  \|T y_1 - T y_2\|_\infty = \|\gamma A(y_1 - y_2)\|_\infty \le \gamma \|y_1 - y_2\|_\infty.
+\]
+
+\smallskip
+\noindent\textbf{3. Convergence.}
+For any initial vector $y_0 \in \R^n$, the sequence $y_{t+1} := r + \gamma A y_t$ converges geometrically to the unique value vector $v$ as $t \to \infty$.
 \end{theorem}
 
-\begin{example}[Toy Snakes and Ladders MRP; Vidyasagar Sec.~2, Ex.~1]\label{ex:ch01-snakes}
-Consider a board with $n = 9$ active states $\{S, 1, 4, 5, 6, 7, 8, W, L\}$ and a fair 4-sided die, where landing strictly past win $W$ or lose $L$ keeps the token in place (so from state $8$, outcomes $1, W, L, 8$ each occur with probability $1/4$; $W$ and $L$ are absorbing with $a_{WW}=a_{LL}=1$).
-Assign transition-dependent reward $R_t = f(X_{t+1})$ with $f(W)=5$, $f(L)=-2$, and $f(x)=0$ elsewhere: then $r_6 = \E[R_t \mid X_t = 6] = 5/4$ and $r_7 = r_8 = \frac{1}{4}(5 - 2) = 3/4$. For any $\gamma \in (0,1)$, Theorem~\ref{thm:ch01-mrp-contraction} guarantees $y_{t+1} = r + \gamma A y_t \to v$ from any $y_0 \in \R^9$.
-\end{example}
-
-\begin{example}[Failure modes: $\gamma = 1$ divergence and unknown $A$]\label{ex:ch01-fail}
-\leavevmode
-\begin{enumerate}
-  \item \emph{Undiscounted absorbing reward}: In Example~\ref{ex:ch01-snakes}, if we keep $R_t = R(X_t)$ with $R(W) = 5$ at every step in the absorbing win state ($a_{WW} = 1$) and set $\gamma = 1$, then $V(W) = \sum_{t=0}^\infty 5 = +\infty$, and $I_9 - A$ is singular because $\mathbf{1}_9$ lies in $\ker(I_9 - A)$. Discounting $\gamma < 1$ is essential for $I_n - \gamma A$ to be nonsingular.
-  \item \emph{Unknown transition dynamics}: Theorem~\ref{thm:ch01-mrp-contraction} requires knowing every row of $A$ explicitly. In reinforcement learning, $A$ is unknown and only a sample trajectory $\{X_t\}$ is observed, preventing direct matrix-vector updates $r + \gamma A y_t$.
-\end{enumerate}
-\end{example}
+In words: each step shrinks the error by at least a factor $\gamma$, so $\|y_t - v\|_\infty \le \gamma^t \|y_0 - v\|_\infty$.
