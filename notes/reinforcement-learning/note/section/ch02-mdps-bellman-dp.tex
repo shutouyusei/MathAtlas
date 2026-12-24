@@ -1,43 +1,199 @@
 \section{Markov Decision Processes and Dynamic Programming}
 
-A Markov Decision Process (MDP) extends an MRP (Section~1) by letting an agent choose actions that alter both immediate rewards and transition probabilities.
-Once a policy is fixed, an MDP collapses back into an MRP, allowing policy evaluation via linear contraction.
-Finding the best policy, however, introduces a nonlinear maximization over actions—captured either in state values $V^*$ or action values $Q^*$.
+\begin{motivation}
+An MRP has no choices.
+A \emph{Markov Decision Process} (MDP) adds them.
+In each state the agent picks an action.
+The action changes the reward and the next state.
+We ask two questions:
+\begin{itemize}
+  \item How good is a given policy (way of choosing)?
+  \item Which policy is best?
+\end{itemize}
+\end{motivation}
 
 \subsection{MDP Formulation and Policies}
 
-\begin{definition}[Finite MDP and policies; Vidyasagar Sec.~3.1]\label{def:ch02-mdp}
+\begin{definition}[Finite MDP; Vidyasagar Sec.~3.1]\label{def:ch02-mdp}
 \leavevmode
-A \emph{finite discounted MDP} is a tuple $(X, U, \{A^{u_k}\}_{k=1}^m, R, \gamma)$ where:
-\begin{enumerate}
-  \item $X = \{x_1, \dots, x_n\}$ is a finite state space and $U = \{u_1, \dots, u_m\}$ is a finite action space ($|X| = n$, $|U| = m$).
-  \item For each action $u_k \in U$, $A^{u_k} = [a_{ij}^{u_k}] \in [0, 1]^{n \times n}$ is a row-stochastic transition matrix:
-        \[
-          a_{ij}^{u_k} := \P(X_{t+1} = x_j \mid X_t = x_i, U_t = u_k).
-        \]
-  \item $R : X \times U \to \R$ is a deterministic (or bounded random) reward paid at time $t$, with $R(x_i, u_k)$ denoting its value (or expectation).
-  \item $\gamma \in (0, 1)$ is the discount factor.
-\end{enumerate}
-A \emph{deterministic policy} is a map $\pi : X \to U$ (set $\Pi_d$, $|\Pi_d| = m^n$).
-A \emph{probabilistic policy} is a map $\pi : X \to \mathcal{S}(U)$ into probability distributions $\pi(x_i) = [\phi_{i1}, \dots, \phi_{im}]$ on $U$ (set $\Pi_p$).
+A \emph{finite discounted MDP} is a tuple $(X, U, \{A^{u_k}\}_{k=1}^m, R, \gamma)$.
+It is the MRP of Definition~\ref{def:ch01-mrp} plus \textbf{actions}:
+
+\smallskip
+\noindent
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+ & MRP & MDP \\
+\midrule
+States & $X$ & same: a finite set $\{x_1, \dots, x_n\}$ \\
+\midrule
+Actions & none & \textbf{new:} a finite set $U = \{u_1, \dots, u_m\}$ \\
+\midrule
+Transitions & one $A$ & \textbf{one $A^{u_k}$ per action} \\
+\midrule
+Reward & $R_t$ & \textbf{depends on the action too} \\
+\midrule
+Discount & $\gamma$ & same: $\gamma \in (0,1)$ \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent
+\textbf{Transitions:}
+$A^{u_k} = [a_{ij}^{u_k}] \in [0,1]^{n \times n}$ with
+\[
+  a_{ij}^{u_k} := \P(X_{t+1} = x_j \mid X_t = x_i, U_t = u_k).
+\]
+Each row sums to $1$.
+
+\smallskip
+\noindent
+\textbf{Reward:}
+$R : X \times U \to \R$ is the reward for taking action $u_k$ in state $x_i$.
+It is a fixed number or a bounded random variable.
+$R(x_i, u_k)$ denotes its value or expected value.
 \end{definition}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize, >={Stealth[length=1.8mm]},
+  st/.style={circle, draw, thick, minimum size=6mm, inner sep=0pt},
+  act/.style={circle, fill=black, minimum size=1.6mm, inner sep=0pt}]
+  \begin{scope}[xshift=0cm]
+    \node[st] (x) at (0,0) {$x_1$};
+    \node[act] (u1) at (-0.75,-1.3) {};
+    \node[act] (u2) at (0.75,-1.3) {};
+    \node[left] at (u1.west) {$u_1$};
+    \node[right] at (u2.east) {$u_2$};
+    \draw[->, very thick, orange!80!black] (x) -- (u1);
+    \draw[->, dashed, gray!60] (x) -- (u2);
+    \node[orange!80!black, left] at (-0.4,-0.5) {$\pi(x_1) = u_1$};
+    \node[st] (y1) at (-1.3,-2.8) {$x_1$};
+    \node[st] (y2) at (0,-2.8) {$x_2$};
+    \node[st] (y3) at (1.3,-2.8) {$x_3$};
+    \draw[->, gray] (u1) -- node[left] {$0.5$} (y1);
+    \draw[->, gray] (u1) -- node[pos=0.55, right, xshift=-1pt] {$0.5$} (y2);
+    \draw[->, gray] (u2) -- node[right] {$1$} (y3);
+    \node at (0,0.75) {(a) deterministic};
+  \end{scope}
+  \begin{scope}[xshift=3.9cm]
+    \node[st] (x) at (0,0) {$x_1$};
+    \node[act] (u1) at (-0.75,-1.3) {};
+    \node[act] (u2) at (0.75,-1.3) {};
+    \node[left] at (u1.west) {$u_1$};
+    \node[right] at (u2.east) {$u_2$};
+    \draw[->, line width=1.2pt, orange!80!black] (x) -- node[left] {$\phi_{11} = 0.7$} (u1);
+    \draw[->, line width=0.6pt, orange!80!black] (x) -- node[right] {$\phi_{12} = 0.3$} (u2);
+    \node[st] (y1) at (-1.3,-2.8) {$x_1$};
+    \node[st] (y2) at (0,-2.8) {$x_2$};
+    \node[st] (y3) at (1.3,-2.8) {$x_3$};
+    \draw[->, gray] (u1) -- node[left] {$0.5$} (y1);
+    \draw[->, gray] (u1) -- node[pos=0.55, right, xshift=-1pt] {$0.5$} (y2);
+    \draw[->, gray] (u2) -- node[right] {$1$} (y3);
+    \node at (0,0.75) {(b) probabilistic};
+  \end{scope}
+\end{tikzpicture}
+\caption{One state of an MDP. Each action (dot) has its own transition probabilities (gray). A \emph{policy} (orange) picks the action. (a) \emph{Deterministic}: a map $\pi : X \to U$. Their set is $\Pi_d$. (b) \emph{Probabilistic}: in state $x_i$, pick $u_k$ with probability $\phi_{ik}$, where $\sum_{k=1}^m \phi_{ik} = 1$. Their set is $\Pi_p$.}
+\label{fig:ch02-mdp}
+\end{figure}
+
+An agent chooses actions with a \emph{policy}; Figure~\ref{fig:ch02-mdp} defines the two kinds used below.
+
+\begin{motivation}
+To find a good policy, we must first score one.
+This needs nothing new.
+Once the policy is fixed, no choices are left, so the MDP becomes an MRP.
+We already know how to compute an MRP's value.
+\end{motivation}
+
 \begin{proposition}[Policy-induced MRP; Vidyasagar Sec.~3.1]\label{prop:ch02-induced-mrp}
-Fixing any stationary policy $\pi \in \Pi_p$ yields an MRP $(X, A^\pi, R_\pi, \gamma)$ with row-stochastic matrix $A^\pi$ and expected reward vector $r_\pi \in \R^n$ given by
-\[
-  (A^\pi)_{ij} = \sum_{k=1}^m \phi_{ik} a_{ij}^{u_k}, \qquad
-  (r_\pi)_i = \sum_{k=1}^m \phi_{ik} R(x_i, u_k),
-\]
-where $\phi_{ik} = I_{\{\pi(x_i) = u_k\}}$ when $\pi \in \Pi_d$.
-Consequently, by Theorem~\ref{thm:ch01-mrp-bellman} and Theorem~\ref{thm:ch01-mrp-contraction} (Section~1), the value vector $v_\pi \in \R^n$ of policy $\pi$ uniquely solves $v_\pi = r_\pi + \gamma A^\pi v_\pi$, and $y \mapsto r_\pi + \gamma A^\pi y$ is a $\gamma$-contraction in $\|\cdot\|_\infty$.
+\leavevmode
+\textbf{Assume:}
+\begin{itemize}
+  \item $(X, U, \{A^{u_k}\}, R, \gamma)$ is a finite discounted MDP with bounded rewards and $\gamma \in (0, 1)$,
+  \item $\pi \in \Pi_p$ is a fixed policy that uses the same rule at every time $t$ (it is \emph{stationary}).
+\end{itemize}
+\textbf{Then} the states form an MRP $(X, A^\pi, R_\pi, \gamma)$.
+Both parts are averages over the actions:
+\begin{align*}
+  (A^\pi)_{ij} &= \sum_{k=1}^m \phi_{ik}\, a_{ij}^{u_k} && \text{(transitions)}, \\
+  (r_\pi)_i &= \sum_{k=1}^m \phi_{ik}\, R(x_i, u_k) && \text{(rewards)}.
+\end{align*}
 \end{proposition}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.9cm, y=1cm, font=\scriptsize, >={Stealth[length=1.8mm]},
+  st/.style={circle, draw, thick, minimum size=6mm, inner sep=0pt},
+  act/.style={circle, fill=black, minimum size=1.6mm, inner sep=0pt}]
+  % left: MDP at x1 under policy (b) of Figure 5
+  \node at (0,0.75) {MDP $+$ policy $\pi$};
+  \node[st] (x) at (0,0) {$x_1$};
+  \node[act] (u1) at (-0.8,-1.3) {};
+  \node[act] (u2) at (0.8,-1.3) {};
+  \node[left] at (u1.west) {$u_1$};
+  \node[right] at (u2.east) {$u_2$};
+  \draw[->, line width=1.2pt, orange!80!black] (x) -- node[left] {$0.7$} (u1);
+  \draw[->, line width=0.6pt, orange!80!black] (x) -- node[right] {$0.3$} (u2);
+  \node[blue!70!black, below left] at (u1.south west) {$R = 2$};
+  \node[blue!70!black, below right] at (u2.south east) {$R = -1$};
+  \node[st] (y1) at (-1.3,-2.9) {$x_1$};
+  \node[st] (y2) at (0,-2.9) {$x_2$};
+  \node[st] (y3) at (1.3,-2.9) {$x_3$};
+  \draw[->, gray] (u1) -- node[left, pos=0.6] {$0.5$} (y1);
+  \draw[->, gray] (u1) -- node[right, pos=0.6] {$0.5$} (y2);
+  \draw[->, gray] (u2) -- node[right, pos=0.6] {$1$} (y3);
+  % arrow between panels
+  \draw[->, very thick] (2.0,-1.4) -- node[above] {fix $\pi$} (3.0,-1.4);
+  % right: induced MRP at x1
+  \begin{scope}[xshift=4.6cm]
+    \node at (0,0.75) {MRP};
+    \node[st] (z) at (0,0) {$x_1$};
+    \node[blue!70!black, right] at (z.east) {$r_\pi = 1.1$};
+    \node[st] (w1) at (-1.1,-2.9) {$x_1$};
+    \node[st] (w2) at (0,-2.9) {$x_2$};
+    \node[st] (w3) at (1.1,-2.9) {$x_3$};
+    \draw[->] (z) -- node[left, pos=0.45] {$0.35$} (w1);
+    \draw[->] (z) -- node[fill=white, inner sep=1pt, pos=0.7] {$0.35$} (w2);
+    \draw[->] (z) -- node[right, pos=0.45] {$0.3$} (w3);
+  \end{scope}
+\end{tikzpicture}
+\caption{Fixing the policy of Figure~\ref{fig:ch02-mdp}(b) turns the MDP (left) into an MRP (right). Each arrow and reward is a $0.7/0.3$ average over the two actions.}
+\label{fig:ch02-induced}
+\end{figure}
+
+Figure~\ref{fig:ch02-induced} shows this at one state.
+Each row of $A^\pi$ is an average of the actions' rows, weighted by how often $\pi$ picks each action.
+So each row of $A^\pi$ still sums to $1$.
+$r_\pi$ is averaged the same way.
+For a deterministic policy, $\phi_{ik} = 1$ for the chosen action and $0$ for the others.
+
+Since this is an MRP, Section~1 applies.
+The value vector $v_\pi$ is the unique solution of $v_\pi = r_\pi + \gamma A^\pi v_\pi$ (Theorem~\ref{thm:ch01-mrp-bellman}).
+Repeating $y \mapsto r_\pi + \gamma A^\pi y$ from any start converges to $v_\pi$ (Theorem~\ref{thm:ch01-mrp-contraction}).
+
 An MDP poses three core problems (Vidyasagar Sec.~3.1):
-(1) \emph{Policy evaluation}: compute $v_\pi$ for a given $\pi$;
-(2) \emph{Optimal value determination}: compute $V^*(x_i) := \max_{\pi \in \Pi_p} V_\pi(x_i)$ for all $x_i \in X$;
-(3) \emph{Optimal policy determination}: find one deterministic policy $\pi^* \in \Pi_d$ maximizing $V_\pi(x_i)$ simultaneously for every $x_i \in X$.
+\begin{itemize}
+  \item \emph{Policy evaluation}: compute $v_\pi$ for a given $\pi$.
+  \item \emph{Optimal value}: compute $V^*(x_i) := \max_{\pi \in \Pi_p} V_\pi(x_i)$ for every $x_i \in X$.
+  \item \emph{Optimal policy}: find one deterministic policy $\pi^* \in \Pi_d$ that maximizes $V_\pi(x_i)$ at every $x_i \in X$ at once.
+\end{itemize}
 
 \subsection{Bellman Optimality for State Values}
+
+\begin{motivation}
+We can now score any one policy.
+But there are $m^n$ deterministic policies, too many to try one by one.
+There is a shortcut:
+\[
+  \begin{aligned}
+    \text{best value} = \max_{\text{action}} \bigl[\, & \text{reward now} \\
+    & {} + \gamma \times \text{average best value next} \,\bigr].
+  \end{aligned}
+\]
+The operator $B$ below applies the right-hand side.
+Repeating $B$ finds the best values.
+\end{motivation}
 
 \begin{definition}[Bellman optimality operator; Vidyasagar Sec.~3.2.2]\label{def:ch02-bellman-op}
 For a finite discounted MDP, define $B : \R^n \to \R^n$ componentwise by
@@ -46,63 +202,195 @@ For a finite discounted MDP, define $B : \R^n \to \R^n$ componentwise by
 \]
 \end{definition}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize, >={Stealth[length=1.8mm]},
+  st/.style={circle, draw, thick, minimum size=6mm, inner sep=0pt},
+  act/.style={circle, fill=black, minimum size=1.6mm, inner sep=0pt}]
+  \node[st] (x) at (0,0) {$x_1$};
+  \node[above] at (x.north) {$(Bv)_1 = \max(6,\ 0.6) = 6$};
+  \node[act] (u1) at (-1.3,-1.3) {};
+  \node[act] (u2) at (1.3,-1.3) {};
+  \draw[->, very thick, orange!80!black] (x) -- (u1);
+  \draw[->, dashed, gray!60] (x) -- (u2);
+  \node[left] at (u1.west) {$u_1$: $2 + 0.8 \cdot 5 = 6$};
+  \node[right] at (u2.east) {$u_2$: $-1 + 0.8 \cdot 2 = 0.6$};
+  \node[st] (y1) at (-1.9,-2.7) {$x_1$};
+  \node[st] (y2) at (-0.7,-2.7) {$x_2$};
+  \node[st] (y3) at (1.3,-2.7) {$x_3$};
+  \draw[->, gray] (u1) -- node[left] {$0.5$} (y1);
+  \draw[->, gray] (u1) -- node[right] {$0.5$} (y2);
+  \draw[->, gray] (u2) -- node[right] {$1$} (y3);
+  \node[below] at (y1.south) {$v_1 = 4$};
+  \node[below] at (y2.south) {$v_2 = 6$};
+  \node[below] at (y3.south) {$v_3 = 2$};
+\end{tikzpicture}
+\caption{One step of $B$ at $x_1$, for the MDP of Figure~\ref{fig:ch02-induced} with $\gamma = 0.8$ and a guess $v$. Each action scores reward now $+$ $\gamma \times$ average next value (for $u_1$: $0.5 \cdot 4 + 0.5 \cdot 6 = 5$), as in Figure~\ref{fig:ch01-bellman}. $B$ keeps the best score (orange).}
+\label{fig:ch02-bellman-opt}
+\end{figure}
+
+Figure~\ref{fig:ch02-bellman-opt} shows one step of $B$.
+
 \begin{theorem}[Bellman contraction and optimal value; Vidyasagar Sec.~3.2.2, Thms.~3--4]\label{thm:ch02-bellman-opt}
-Let $(X, U, \{A^{u_k}\}, R, \gamma)$ be a finite discounted MDP with bounded rewards and $\gamma \in (0, 1)$. Then:
-\begin{enumerate}
-  \item $B$ is monotone ($v_1 \le v_2 \implies Bv_1 \le Bv_2$) and a $\gamma$-contraction in $\|\cdot\|_\infty$: $\|Bv_1 - Bv_2\|_\infty \le \gamma \|v_1 - v_2\|_\infty$.
-  \item For any $v_0 \in \R^n$, value iteration $v_{t+1} := Bv_t$ converges to the unique fixed point $\bar{v} = B\bar{v}$.
-  \item This fixed point equals the optimal value vector across all probabilistic policies: $\bar{v} = v^*$, where $v^*_i = V^*(x_i) := \max_{\pi \in \Pi_p} V_\pi(x_i) = \max_{\pi \in \Pi_d} V_\pi(x_i)$.
-\end{enumerate}
+\leavevmode
+\textbf{Assume:}
+\begin{itemize}
+  \item $(X, U, \{A^{u_k}\}, R, \gamma)$ is a finite discounted MDP,
+  \item rewards are bounded,
+  \item $\gamma \in (0, 1)$.
+\end{itemize}
+\textbf{Then:}
+
+\smallskip
+\noindent\textbf{1. Monotonicity} (order is kept).
+If $y_1 \le y_2$ componentwise, then $B y_1 \le B y_2$ componentwise.
+
+\smallskip
+\noindent\textbf{2. Contraction} (guesses get closer).
+For all $y_1, y_2 \in \R^n$,
+\[
+  \|B y_1 - B y_2\|_\infty \le \gamma \|y_1 - y_2\|_\infty.
+\]
+
+\smallskip
+\noindent\textbf{3. Convergence.}
+$B$ has exactly one fixed point $\bar{v} = B\bar{v}$.
+For any $v_0 \in \R^n$, \emph{value iteration} $v_{t+1} := B v_t$ converges to $\bar{v}$.
+
+\smallskip
+\noindent\textbf{4. Optimality.}
+$\bar{v} = v^*$, where $v^*_i := V^*(x_i)$.
+Moreover,
+\[
+  \max_{\pi \in \Pi_p} V_\pi(x_i) = \max_{\pi \in \Pi_d} V_\pi(x_i) \quad \forall x_i \in X.
+\]
 \end{theorem}
+
+In words: repeating $B$ from any start gives the best value $v^*$.
+Also, random choices never beat the best deterministic policy.
 
 \subsection{Action-Value Function and F-Iteration}
 
-Knowing $v^*$ alone does not yield $\pi^*$ unless the transition matrices $A^{u_k}$ are also known to compute $\arg\max_{u_k}$. To prepare for model-free learning, we evaluate state--action pairs directly.
+\begin{motivation}
+$v^*$ says how good each state is, but not which action to take.
+To find the action, we need the matrices $A^{u_k}$, and RL does not know them.
+The fix: store one value for each (state, action) pair.
+Then just pick the action with the largest value.
+\end{motivation}
 
 \begin{definition}[Action-value function; Vidyasagar Sec.~3.2.3]\label{def:ch02-qpi}
-For a deterministic policy $\pi \in \Pi_d$, define $Q_\pi : X \times U \to \R$ (viewed equivalently as a vector in $\R^{nm}$ or an $n \times m$ matrix) by
-\begin{align*}
-  Q_\pi(x_i, u_k) := R(x_i, u_k) &+ \\
-  \E_\pi\!\left[\sum_{t=1}^\infty \gamma^t R_\pi(X_t) \,\middle|\, X_0 = x_i, U_0 = u_k\right]&,
-\end{align*}
-where the first action $u_k$ is arbitrary and $U_t = \pi(X_t)$ for all $t \ge 1$.
+For a finite discounted MDP and a deterministic policy $\pi \in \Pi_d$, the \emph{action value} $Q_\pi : X \times U \to \R$ is
+\[
+  Q_\pi(x_i, u_k) := \E\!\left[\sum_{t=0}^\infty \gamma^t R_t \,\middle|\, X_0 = x_i,\ U_0 = u_k\right],
+\]
+where the first action is $u_k$ and every later action is $U_t = \pi(X_t)$ ($t \ge 1$).
+We view $Q_\pi$ as an $n \times m$ matrix.
 \end{definition}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize, >={Stealth[length=1.8mm]},
+  st/.style={circle, draw, thick, minimum size=7mm, inner sep=0pt}]
+  \node[st] (a) at (0,0) {$x_i$};
+  \node[st] (b) at (2.3,0) {$X_1$};
+  \node[st] (c) at (4.6,0) {$X_2$};
+  \node (d) at (6.2,0) {$\cdots$};
+  \draw[->, very thick, orange!80!black] (a) -- node[above] {$u_k$} (b);
+  \draw[->, thick, blue!70!black] (b) -- node[above] {$\pi(X_1)$} (c);
+  \draw[->, thick, blue!70!black] (c) -- node[above] {$\pi(X_2)$} (d);
+  \node[orange!80!black, align=center] at (1.15,0.95) {first step:\\ any action};
+  \node[blue!70!black, align=center] at (4.6,0.95) {afterwards:\\ follow $\pi$};
+  \node at (1.15,-0.65) {$R_0$};
+  \node at (3.45,-0.65) {$\gamma R_1$};
+  \node at (5.55,-0.65) {$\gamma^2 R_2$};
+  \node at (3.1,-1.25) {$Q_\pi(x_i,u_k) = \text{average of } R_0 + \gamma R_1 + \gamma^2 R_2 + \cdots$};
+\end{tikzpicture}
+\caption{The action value $Q_\pi(x_i,u_k)$. Take $u_k$ once, even if $\pi$ would choose another action. Then follow $\pi$ forever.}
+\label{fig:ch02-qpi}
+\end{figure}
+
+Figure~\ref{fig:ch02-qpi} shows the idea.
+
 \begin{theorem}[Consistency of $V_\pi$ and $Q_\pi$; Vidyasagar Sec.~3.2.3, Thms.~5--6]\label{thm:ch02-qpi-rec}
-Under the hypotheses of Theorem~\ref{thm:ch02-bellman-opt}, for every $\pi \in \Pi_d$, $x_i \in X$, and $u_k \in U$:
-\[
-  Q_\pi(x_i, u_k) = R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} Q_\pi(x_j, \pi(x_j)),
-\]
-and setting $u_k = \pi(x_i)$ recovers $V_\pi(x_i) = Q_\pi(x_i, \pi(x_i))$, hence $Q_\pi(x_i, u_k) = R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} V_\pi(x_j)$.
-\end{theorem}
-
-\begin{theorem}[Optimal action-value $Q^*$ and $F$-iteration; Vidyasagar Sec.~3.2.3, Thms.~7--8]\label{thm:ch02-qstar}
-Under the hypotheses of Theorem~\ref{thm:ch02-bellman-opt}, define $Q^*(x_i, u_k) := R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} V^*(x_j)$ and the operator $F : \R^{|X| \times |U|} \to \R^{|X| \times |U|}$ by
-\[
-  [F(Q)](x_i, u_k) := R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} \max_{w_l \in U} Q(x_j, w_l).
-\]
-Then:
-\begin{enumerate}
-  \item $Q^*$ is the unique fixed point of $F$, and $V^*(x_i) = \max_{u_k \in U} Q^*(x_i, u_k)$.
-  \item Any deterministic policy $\pi^*$ satisfying $\pi^*(x_i) \in \arg\max_{u_k \in U} Q^*(x_i, u_k)$ for all $x_i \in X$ is globally optimal for every initial state.
-  \item $F$ is monotone and a $\gamma$-contraction in $\|\cdot\|_\infty$, so $F^t(Q_0) \to Q^*$ as $t \to \infty$ for every initial $Q_0 \in \R^{|X|\times|U|}$.
-\end{enumerate}
-\end{theorem}
-
-Notice a structural contrast that enables model-free sampling: in $V^*$, maximization sits \emph{outside} expectation ($V^*(X_t) = \max_{u} \{R(X_t, u) + \gamma \E[V^*(X_{t+1}) \mid X_t, u]\}$), whereas in $Q^*$, maximization sits \emph{inside} expectation:
-\begin{align*}
-  Q^*(X_t, U_t) &= R(X_t, U_t) \\
-  &\quad + \gamma\,\E\!\left[\max_{U_{t+1} \in U} Q^*(X_{t+1}, U_{t+1}) \,\middle|\, X_t, U_t\right].
-\end{align*}
-
-\begin{example}[Row-by-row policy-induced matrix; Vidyasagar Sec.~3.1, Ex.~2]\label{ex:ch02-policy-matrix}
-Let $n = 4$ states and $m = 2$ actions with transition matrices $A^1, A^2 \in \R^{4\times 4}$ whose $i$-th rows are $(A^1)_i$ and $(A^2)_i$. A deterministic policy $\pi_1 = (u_2, u_2, u_1, u_2)$ produces $A^{\pi_1}$ with rows $(A^2)_1, (A^2)_2, (A^1)_3, (A^2)_4$. A randomized policy $\pi_2$ choosing $u_1$ with probabilities $(0.3, 0.2, 0.9, 0.4)$ gives rows $0.3(A^1)_1 + 0.7(A^2)_1$, etc. Yet by Theorem~\ref{thm:ch02-qstar}, at least one deterministic policy $\pi^* \in \Pi_d$ already achieves the maximum over all $\Pi_p$.
-\end{example}
-
-\begin{example}[Failure modes: $V^*$ without model and myopic $\gamma \to 0$]\label{ex:ch02-fail}
 \leavevmode
-\begin{enumerate}
-  \item \emph{Inability to extract $\pi^*$ from $V^*$}: If the learner stores only $V^*$, computing $\arg\max_{u_k}\bigl[R(x_i, u_k) + \gamma \sum_j a_{ij}^{u_k} V^*(x_j)\bigr]$ still requires knowing $A^{u_k}$. Only $Q^*$ yields $\pi^*(x_i) = \arg\max_{u_k} Q^*(x_i, u_k)$ directly without a model.
-  \item \emph{Myopic horizon collapse}: Setting $\gamma = 0$ destroys long-term planning: $Q^*(x_i, u_k) = R(x_i, u_k)$ selects whichever immediate reward is largest even if that action transitions permanently into a low-reward trap.
-\end{enumerate}
-\end{example}
+\textbf{Assume} the hypotheses of Theorem~\ref{thm:ch02-bellman-opt}, and $\pi \in \Pi_d$.
+
+\smallskip
+\noindent\textbf{Then} for every $x_i \in X$ and $u_k \in U$:
+
+\smallskip
+\noindent\textbf{1. Link to $V_\pi$.}
+Taking the policy's own action gives the state value:
+\[
+  V_\pi(x_i) = Q_\pi(x_i, \pi(x_i)).
+\]
+
+\noindent\textbf{2. Bellman equation for $Q_\pi$.}
+\[
+  Q_\pi(x_i, u_k) = R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} V_\pi(x_j).
+\]
+By item~1, $V_\pi(x_j)$ here may be replaced by $Q_\pi(x_j, \pi(x_j))$.
+\end{theorem}
+
+In words: $Q_\pi(x_i, u_k)$ is the expected total discounted reward if we take $u_k$ once, then follow $\pi$.
+
+\begin{definition}[Optimal action value and $F$; Vidyasagar Sec.~3.2.3]\label{def:ch02-qstar}
+For a finite discounted MDP, the \emph{optimal action value} is
+\[
+  Q^*(x_i, u_k) := R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} V^*(x_j).
+\]
+The operator $F : \R^{n \times m} \to \R^{n \times m}$ is
+\[
+  [F(Q)](x_i, u_k) := R(x_i, u_k) + \gamma \sum_{j=1}^n a_{ij}^{u_k} \max_{u \in U} Q(x_j, u).
+\]
+\end{definition}
+
+\begin{theorem}[Optimal action value and $F$-iteration; Vidyasagar Sec.~3.2.3, Thms.~7--8]\label{thm:ch02-qstar}
+\leavevmode
+\textbf{Assume} the hypotheses of Theorem~\ref{thm:ch02-bellman-opt}.
+
+\smallskip
+\noindent\textbf{Then:}
+
+\smallskip
+\noindent\textbf{1. Fixed point.}
+$Q^*$ is the unique fixed point of $F$.
+
+\smallskip
+\noindent\textbf{2. Link to $V^*$.}
+$V^*(x_i) = \max_{u_k \in U} Q^*(x_i, u_k)$ for every $x_i \in X$.
+
+\smallskip
+\noindent\textbf{3. Optimal policy.}
+Let $\pi^* \in \Pi_d$ satisfy $\pi^*(x_i) \in \arg\max_{u_k \in U} Q^*(x_i, u_k)$ for every $x_i \in X$.
+Then $V_{\pi^*}(x_i) = V^*(x_i)$ for every $x_i \in X$.
+
+\smallskip
+\noindent\textbf{4. Convergence.}
+$F$ is monotone and a $\gamma$-contraction in $\|\cdot\|_\infty$.
+So $F^t(Q_0) \to Q^*$ as $t \to \infty$ for every $Q_0 \in \R^{n \times m}$.
+\end{theorem}
+
+In words: repeating $F$ gives $Q^*$, and the best action in each state is the one with the largest $Q^*$.
+
+\begin{motivation}[Why $Q^*$ matters for learning]
+Without a model, $Q^*$ is a better target than $v^*$:
+
+\smallskip
+\noindent
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+ & Learn $v^*$ (with $B$) & Learn $Q^*$ (with $F$) \\
+\midrule
+To act & need $A^{u_k}$ & pick the largest $Q^*$ \\
+Max is & outside the average & inside the average \\
+One sample & not enough for this trick & gives a noisy estimate \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent
+In detail: for one observed next state $x_j$, the number
+$R(x_i, u_k) + \gamma \max_{u} Q(x_j, u)$
+is an unbiased noisy sample of $[F(Q)](x_i, u_k)$.
+\end{motivation}
